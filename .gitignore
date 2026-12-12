@@ -10,3 +10,23 @@ test-results/
 .vercel/
 .DS_Store
 Thumbs.db
+
+# Angular
+/out-tsc
+/.angular/cache
+.sass-cache/
+__screenshots__/
+
+# Éditeurs
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Environnement généré (contient les clés)
+src/environments/environment.generated.ts
+
+# Outils locaux
+.claude/

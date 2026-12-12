@@ -1,0 +1,52 @@
+.skip {
+  position: absolute;
+  left: -999px;
+
+  &:focus {
+    left: 1rem;
+    top: 1rem;
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  font: 700 1.5rem var(--font-title);
+  color: var(--brand);
+  margin-right: 0.75rem;
+}
+
+.tagline {
+  color: var(--muted);
+}
+
+.langs {
+  display: flex;
+  gap: 0.25rem;
+
+  button {
+    border: 1px solid var(--line);
+    background: transparent;
+    border-radius: 6px;
+    padding: 0.3rem 0.6rem;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+  }
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}

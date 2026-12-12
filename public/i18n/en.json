@@ -1,0 +1,15 @@
+{
+  "app": {
+    "tagline": "The social library",
+    "language": "Language",
+    "skipToContent": "Skip to content"
+  },
+  "offline": {
+    "banner": "You are offline. Your library is still available; everything else will sync when you are back online."
+  },
+  "catalogue": {
+    "title": "What are you reading today?",
+    "intro": "Search for a book, read a preview, add it to your favourites.",
+    "comingSoon": "Search is coming with story LIB-18."
+  }
+}

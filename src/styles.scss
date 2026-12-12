@@ -1,0 +1,35 @@
+// Styles globaux et variables de thème. Le thème sombre (bonus) redéfinira ces variables.
+:root {
+  --brand: #0e6f7f;
+  --ink: #1d2a30;
+  --muted: #5b6b72;
+  --line: #dfe6e8;
+  --bg: #fbfaf7;
+  --font-body: 'Segoe UI', system-ui, sans-serif;
+  --font-title: Georgia, 'Times New Roman', serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 1rem/1.5 var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+  line-height: 1.2;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
