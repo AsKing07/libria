@@ -1,0 +1,15 @@
+{
+  "app": {
+    "tagline": "La bibliothèque sociale",
+    "language": "Langue",
+    "skipToContent": "Aller au contenu"
+  },
+  "offline": {
+    "banner": "Vous êtes hors connexion. Votre bibliothèque reste disponible ; le reste se synchronisera au retour du réseau."
+  },
+  "catalogue": {
+    "title": "Que lisez-vous aujourd’hui ?",
+    "intro": "Cherchez un livre, lisez un aperçu, ajoutez-le à vos favoris.",
+    "comingSoon": "La recherche arrive avec la story LIB-18."
+  }
+}

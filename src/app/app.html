@@ -1,0 +1,18 @@
+<a class="skip" href="#contenu">{{ 'app.skipToContent' | transloco }}</a>
+<lib-offline-banner />
+<header class="top">
+  <div>
+    <span class="brand">Libria</span>
+    <span class="tagline">{{ 'app.tagline' | transloco }}</span>
+  </div>
+  <nav class="langs" [attr.aria-label]="'app.language' | transloco">
+    @for (locale of locales; track locale) {
+      <button type="button" [attr.aria-pressed]="language.locale() === locale" (click)="switchTo(locale)">
+        {{ locale.toUpperCase() }}
+      </button>
+    }
+  </nav>
+</header>
+<main id="contenu">
+  <router-outlet />
+</main>
