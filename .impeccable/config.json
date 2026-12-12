@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/app/shared/ui/book-cover.ts"
+        ],
+        "createdAt": "2026-12-12T21:00:33.107Z",
+        "reason": "Claude: src is an Angular binding [src]=src(), guarded by @if; the fallback renders when absent"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/app/shared/ui/reader-stack.ts"
+        ],
+        "createdAt": "2026-12-12T21:06:22.748Z",
+        "reason": "Claude: src bound to r.avatarUrl inside @if; initial fallback otherwise"
+      }
+    ]
+  }
+}

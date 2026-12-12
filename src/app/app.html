@@ -1,18 +1,37 @@
 <a class="skip" href="#contenu">{{ 'app.skipToContent' | transloco }}</a>
 <lib-offline-banner />
 <header class="top">
-  <div>
-    <span class="brand">Libria</span>
-    <span class="tagline">{{ 'app.tagline' | transloco }}</span>
-  </div>
-  <nav class="langs" [attr.aria-label]="'app.language' | transloco">
-    @for (locale of locales; track locale) {
-      <button type="button" [attr.aria-pressed]="language.locale() === locale" (click)="switchTo(locale)">
-        {{ locale.toUpperCase() }}
-      </button>
-    }
-  </nav>
+  <a class="brand" routerLink="/">Libria</a>
+  <!-- Jusqu'à 3 langues : boutons côte à côte. Au-delà : liste déroulante (ajouter la langue dans environment.locales et public/i18n). -->
+  @if (locales.length <= 3) {
+    <div class="langs" role="group" [attr.aria-label]="'app.language' | transloco">
+      @for (locale of locales; track locale) {
+        <button type="button" [attr.aria-pressed]="language.locale() === locale" [attr.lang]="locale" [attr.title]="nativeName(locale)" (click)="switchTo(locale)">
+          {{ locale.toUpperCase() }}
+        </button>
+      }
+    </div>
+  } @else {
+    <select class="lang-select" [attr.aria-label]="'app.language' | transloco" (change)="onLanguageSelect($event)">
+      @for (locale of locales; track locale) {
+        <option [value]="locale" [selected]="language.locale() === locale" [attr.lang]="locale">{{ nativeName(locale) }}</option>
+      }
+    </select>
+  }
 </header>
 <main id="contenu">
   <router-outlet />
 </main>
+<nav class="tabs" [attr.aria-label]="'nav.label' | transloco">
+  @for (item of nav; track item.path) {
+    <a
+      [routerLink]="item.path"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+    >
+      <lib-icon [name]="item.icon" [size]="22" />
+      <span>{{ item.label | transloco }}</span>
+    </a>
+  }
+</nav>

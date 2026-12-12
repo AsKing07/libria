@@ -14,9 +14,11 @@ import { OnlineService } from '../../core/network/online.service';
   styles: `
     .offline {
       margin: 0;
-      padding: 0.6rem 1rem;
-      background: #fff4dc;
-      color: #5a3d00;
+      padding: var(--space-3) var(--space-4);
+      background: var(--warning-soft);
+      color: var(--warning);
+      font-size: var(--text-sm);
+      font-weight: 600;
       text-align: center;
     }
   `,

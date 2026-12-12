@@ -30,3 +30,9 @@ src/environments/environment.generated.ts
 
 # Outils locaux
 .claude/
+
+# Impeccable (design) : fichiers de travail locaux
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
+.impeccable/build/

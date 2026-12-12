@@ -13,6 +13,7 @@ Projet Angular · M2 · B-School Coding Factory · Sprint 1 du 10 au **18 décem
 | Fiche projet (1 page, celle rendue au prof) | [docs/fiche-projet.pdf](docs/fiche-projet.pdf) |
 | **Fiche projet complète** (niveaux d’accès, valeur des fonctionnalités, versions, Definition of Done) | [docs/fiche-projet-complete.pdf](docs/fiche-projet-complete.pdf) |
 | **Modèle de données** (diagramme, tables par sprint, règles) | [docs/modele-donnees.md](docs/modele-donnees.md) |
+| **Design** (couleurs, typo, composants, règles) | [DESIGN.md](DESIGN.md) · page http://localhost:4200/design en local |
 | Règles de travail (branches, commits, PR, tests) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Tableau Jira (stories, sprints) | [bschool.atlassian.net · projet LIB](https://bschool.atlassian.net/jira/software/projects/LIB/boards/6) |
 | Dashboard de l’équipe | [Libria · Tableau Scrum](https://claude.ai/artifact/CwBifRD4fKi5gAGzyWwUG4) |
@@ -101,7 +102,7 @@ src/app/
     supabase/      client Supabase (inject(SUPABASE)) et types de la base
     i18n/          langue (LanguageService) et chargement des traductions
     network/       état en ligne / hors ligne (OnlineService)
-  shared/        composants réutilisables (bandeau hors connexion…)
+  shared/ui/     LA base visuelle : Button, Field, BookCard, EmptyState, ErrorState, LoadingCards, PageHeader, Mark, Icon
   features/      UNE FONCTIONNALITÉ = UN DOSSIER (catalogue/, auth/, bibliotheque/…)
   app.routes.ts  une route par fonctionnalité, chargée à la demande
 public/i18n/     fr.json et en.json : TOUS les textes affichés
@@ -110,7 +111,7 @@ docs/            fiches projet et modèle de données
 e2e/             tests de bout en bout (Playwright)
 ```
 
-**Les 6 règles qui font échouer la CI ou la relecture :**
+**Les 7 règles qui font échouer la CI ou la relecture :**
 
 1. **Aucun `any`.** Une réponse d’API arrive en `unknown`, puis passe par une garde de type.
 2. **Composants standalone, signals et `@if` / `@for`**. Pas de NgModule, pas de `*ngIf` / `*ngFor`.
@@ -118,6 +119,7 @@ e2e/             tests de bout en bout (Playwright)
 4. **Les droits passent par `AccessService` / `featureGuard`**, jamais par un test de rôle écrit à la main.
 5. **Tests unitaires sur la logique métier uniquement** (services, fonctions pures, validateurs) : au moins un test par règle de ta story.
 6. **La base ne change que par une nouvelle migration** dans `supabase/migrations/`, avec la mise à jour de [docs/modele-donnees.md](docs/modele-donnees.md).
+7. **Le design passe par la base commune** : composants de `src/app/shared/ui` et variables de `src/styles.scss`. Aucune couleur, taille ou rayon en dur. Avant de créer un composant, regarde la page http://localhost:4200/design ; règles dans [DESIGN.md](DESIGN.md). Cette base est un point de départ, pas un plan figé : un écran, un menu ou un composant peut s'ajouter ou changer, mais par une PR qui met aussi à jour `shared/ui`, la page `/design` et [DESIGN.md](DESIGN.md).
 
 Le détail est dans [CONTRIBUTING.md](CONTRIBUTING.md) ; les niveaux (visiteur, gratuit, Premium, admin) dans la [fiche projet complète](docs/fiche-projet-complete.pdf).
 
