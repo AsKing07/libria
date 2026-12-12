@@ -126,6 +126,8 @@ const required: ValidatorFn = (control) => Validators.required(control);
   styles: `
     :host {
       display: block;
+      max-width: var(--content-form);
+      margin-inline: auto;
     }
     .card {
       display: grid;

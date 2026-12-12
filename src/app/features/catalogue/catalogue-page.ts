@@ -48,6 +48,15 @@ import { Field, Mark, type Reader, TraceCard } from '../../shared/ui';
     </section>
   `,
   styles: `
+    /* Page large (future grille de cartes, LIB-20) ; recherche et texte restent à largeur de lecture. */
+    :host {
+      display: block;
+    }
+    .greeting,
+    lib-field,
+    section {
+      max-width: var(--content-narrow);
+    }
     .greeting {
       margin: 0 0 var(--space-4);
       font-size: var(--text-lg);

@@ -12,8 +12,8 @@
         >{{ 'auth.signup.cta' | transloco }}</a
       >
     }
-    <!-- Jusqu'à 3 langues : boutons côte à côte. Au-delà : liste déroulante (ajouter la langue dans environment.locales et public/i18n). -->
-    @if (locales.length <= 3) {
+    <!-- Jusqu'à 2 langues : boutons côte à côte. Au-delà : liste déroulante (ajouter la langue dans environment.locales et public/i18n). -->
+    @if (locales.length <= 2) {
       <div class="langs" role="group" [attr.aria-label]="'app.language' | transloco">
         @for (locale of locales; track locale) {
           <button

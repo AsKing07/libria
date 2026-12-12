@@ -231,7 +231,23 @@ Les titres utilisent `text-wrap: balance`, les paragraphes `text-wrap: pretty`. 
 
 ## Layout
 
-- **Mobile d'abord.** Une colonne, contenu centré, largeur maximale `--content-max` (46rem), marge intérieure `--space-4` (16 px).
+- **Mobile d'abord.** Sur téléphone, une colonne, marge intérieure `--space-4` (16 px) ; `--space-8` (32 px) à partir de 60rem.
+- **Trois largeurs de contenu.** `main` prend la plus large ; chaque page se resserre sur son `:host` selon ce qu'elle montre :
+
+  | Variable | Largeur | Pour |
+  |---|---|---|
+  | `--content-wide` | 72rem (1152 px) | Grilles de cartes : catalogue, découverte, bibliothèque |
+  | `--content-narrow` | 46rem (736 px) | Texte : fiche livre, lecture, profil, pages simples |
+  | `--content-form` | 30rem (480 px) | Formulaires courts : inscription, connexion |
+
+  ```scss
+  :host {
+    display: block;
+    max-width: var(--content-form);
+    margin-inline: auto;
+  }
+  ```
+  Un texte ne s'étire jamais sur toute la largeur large : dans une page large, les paragraphes et champs restent à `--content-narrow`.
 - **Rythme de 4 px** : `--space-1` (4) à `--space-12` (48). Écart courant entre cartes : `--space-3` ; marge intérieure d'une carte : `--space-4` (carte livre) ou `--space-5` (trace) ; écart avant une nouvelle section : `--space-6`.
 - **Structure de l'appli (`app.html`)** : lien d'évitement « aller au contenu », bandeau hors connexion, en-tête (« Libria » à gauche, sélecteur FR/EN à droite), contenu, barre d'onglets.
 - **Barre d'onglets en bas** sur téléphone (5 entrées, hauteur `--nav-height` 4.5rem, marge de sécurité iOS incluse). **À partir de 60rem (960 px)**, elle devient un **rail vertical à gauche** de 6rem de large.

@@ -11,6 +11,13 @@ import { Button, EmptyState, type IconName } from '../../shared/ui';
   selector: 'lib-a-venir-page',
   imports: [TranslocoPipe, RouterLink, Button, EmptyState],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    :host {
+      display: block;
+      max-width: var(--content-narrow);
+      margin-inline: auto;
+    }
+  `,
   template: `
     <h1 class="sr-only">{{ title() | transloco }}</h1>
     <lib-empty-state [icon]="icon()" [title]="title() | transloco" [text]="'soon.text' | transloco">
