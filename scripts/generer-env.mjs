@@ -24,5 +24,5 @@ if (!valeurs.supabaseUrl || !valeurs.supabaseAnonKey) {
 writeFileSync(
   'src/environments/environment.generated.ts',
   `// Fichier généré par scripts/generer-env.mjs. Ne pas modifier, ne pas commiter.\n` +
-    `export const generatedEnv = ${JSON.stringify(valeurs, null, 2)} as const;\n`,
+    `export const generatedEnv: { supabaseUrl: string; supabaseAnonKey: string } = ${JSON.stringify(valeurs, null, 2)};\n`,
 );

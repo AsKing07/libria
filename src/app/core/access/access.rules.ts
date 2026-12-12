@@ -69,10 +69,10 @@ export function remainingToday(level: Level, feature: Feature, usedToday: number
   return Math.max(0, quota - Math.max(0, usedToday));
 }
 
-/** Champs du profil utiles au calcul du niveau (sous-ensemble de la table profiles). */
+/** Champs du profil utiles au calcul du niveau (colonnes text de la table profiles, valeurs bornées par des CHECK). */
 export interface LevelSource {
-  role: 'user' | 'admin';
-  plan: 'free' | 'premium';
+  role: string;
+  plan: string;
 }
 
 export function levelOf(profile: LevelSource | null): Level {

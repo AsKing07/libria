@@ -15,7 +15,7 @@
     "prelint": "npm run env",
     "lint": "ng lint",
     "e2e": "playwright test",
-    "db:types": "supabase gen types typescript --linked --schema public > src/app/core/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --project-id gdjezdxsgawarexvgqsk --schema public > src/app/core/supabase/database.types.ts"
   },
   "private": true,
   "packageManager": "npm@11.21.3",

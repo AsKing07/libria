@@ -5,7 +5,7 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
 module.exports = defineConfig([
-  { ignores: ['dist/**', '.angular/**', 'src/environments/environment.generated.ts'] },
+  { ignores: ['dist/**', '.angular/**', 'src/environments/environment.generated.ts', 'src/app/core/supabase/database.types.ts'] },
   {
     files: ['**/*.ts'],
     extends: [

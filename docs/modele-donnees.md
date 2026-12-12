@@ -4,7 +4,7 @@ Base : **Supabase** (PostgreSQL). Les comptes sont gérés par Supabase Auth (`a
 
 - **Ce document** décrit le modèle **complet** (les 12 epics). Il se modifie par Pull Request, comme le code.
 - **Les tables réelles** sont créées sprint par sprint par les migrations de `supabase/migrations/`. On ne crée une table que quand une story en a besoin.
-- Après chaque migration : `npm run db:types` régénère `src/app/core/supabase/database.types.ts`, ce qui garde le code sans `any`.
+- Après chaque migration : `npm run db:types` (après `npx supabase login`) régénère `src/app/core/supabase/database.types.ts`, ce qui garde le code sans `any`.
 
 ## Principes
 
