@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { environment } from '../environments/environment';
+import { CurrentUserStore } from './core/access/current-user.store';
 import { LanguageService, type Locale } from './core/i18n/language.service';
 import { OfflineBanner } from './shared/offline-banner/offline-banner';
 import { Icon, type IconName } from './shared/ui';
@@ -21,6 +22,7 @@ interface NavItem {
 })
 export class App {
   protected readonly language = inject(LanguageService);
+  protected readonly user = inject(CurrentUserStore);
   protected readonly locales = environment.locales;
 
   /** Les 5 espaces de Libria. Une fonctionnalité pas encore livrée affiche la page « à venir ». */

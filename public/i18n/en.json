@@ -13,7 +13,8 @@
     "comingSoon": "Soon you will be able to search the whole catalogue.",
     "highlighted": "Highlighted this week",
     "example": "Example",
-    "exampleReaders": "@lina, @tom.r and 212 readers"
+    "exampleReaders": "@lina, @tom.r and 212 readers",
+    "greeting": "Hello {{name}}!"
   },
   "nav": {
     "label": "Main navigation",
@@ -29,5 +30,35 @@
   },
   "common": {
     "back": "Back"
+  },
+  "auth": {
+    "signup": {
+      "cta": "Sign up",
+      "title": "Create an account",
+      "subtitle": "To keep your books, favourites and reading traces.",
+      "submit": "Create my account",
+      "checkEmailTitle": "Check your inbox",
+      "checkEmailText": "We sent a confirmation link to {{email}}. Open it to activate your account."
+    },
+    "email": "Email address",
+    "password": "Password",
+    "confirm": "Confirm password",
+    "showPassword": "Show passwords",
+    "passwordHint": "At least {{min}} characters.",
+    "emailRequired": "Enter your email address.",
+    "emailInvalid": "This email address is not valid (example: name@domain.com).",
+    "passwordTooShort": "The password must be at least {{min}} characters long.",
+    "confirmRequired": "Confirm your password.",
+    "confirmMismatch": "The two passwords do not match.",
+    "offline": "You need an internet connection to create an account.",
+    "errors": {
+      "email-taken": "An account already exists with this address.",
+      "email-taken-field": "An account already exists with this address. Log in instead.",
+      "weak-password": "This password is too easy to guess. Choose another one.",
+      "invalid-email": "This email address was rejected. Please check it.",
+      "rate-limit": "Too many attempts. Try again in a few minutes.",
+      "network": "Libria can’t be reached. Check your connection and try again.",
+      "unknown": "Sign-up didn’t go through. Try again in a moment."
+    }
   }
 }

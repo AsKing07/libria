@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { CurrentUserStore } from '../../core/access/current-user.store';
 import { Field, Mark, type Reader, TraceCard } from '../../shared/ui';
 
 /**
@@ -12,7 +13,16 @@ import { Field, Mark, type Reader, TraceCard } from '../../shared/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="sr-only">{{ 'catalogue.title' | transloco }}</h1>
-    <lib-field [label]="'catalogue.searchLabel' | transloco" inputId="recherche" [hint]="'catalogue.comingSoon' | transloco">
+    @if (user.profile(); as me) {
+      <p class="greeting">
+        {{ 'catalogue.greeting' | transloco: { name: me.display_name ?? '@' + me.username } }}
+      </p>
+    }
+    <lib-field
+      [label]="'catalogue.searchLabel' | transloco"
+      inputId="recherche"
+      [hint]="'catalogue.comingSoon' | transloco"
+    >
       <input
         id="recherche"
         type="search"
@@ -38,6 +48,11 @@ import { Field, Mark, type Reader, TraceCard } from '../../shared/ui';
     </section>
   `,
   styles: `
+    .greeting {
+      margin: 0 0 var(--space-4);
+      font-size: var(--text-lg);
+      font-weight: 800;
+    }
     section {
       margin-top: var(--space-6);
     }
@@ -58,6 +73,7 @@ import { Field, Mark, type Reader, TraceCard } from '../../shared/ui';
   `,
 })
 export default class CataloguePage {
+  protected readonly user = inject(CurrentUserStore);
   /** Lecteurs fictifs, signalés « Exemple » à l'écran (aucun chiffre d'usage réel n'est inventé). */
   protected readonly exampleReaders: readonly Reader[] = [
     { username: 'lina', avatarUrl: null },
