@@ -213,7 +213,11 @@ Puis http://localhost:8080 → DevTools → onglet Network → **Offline**.
 
 ### Déploiement
 
-Front sur **Vercel**, relié au dépôt : chaque Pull Request reçoit une URL de prévisualisation, chaque fusion dans `main` part en production. *(Branchement en cours.)*
+Front sur **Vercel**, relié au dépôt :
+
+- **Production** : https://libria-rosy.vercel.app, mise à jour à chaque fusion dans `main`.
+- **Prévisualisation** : chaque Pull Request reçoit sa propre URL ; le bot Vercel la poste dans la PR. Teste-la avant de demander la relecture.
+- Les variables `SUPABASE_URL` et `SUPABASE_ANON_KEY` sont réglées dans Vercel (Settings → Environment Variables) : rien à faire de ton côté.
 
 ### Problèmes fréquents
 
