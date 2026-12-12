@@ -119,7 +119,7 @@ e2e/             tests de bout en bout (Playwright)
 4. **Les droits passent par `AccessService` / `featureGuard`**, jamais par un test de rôle écrit à la main.
 5. **Tests unitaires sur la logique métier uniquement** (services, fonctions pures, validateurs) : au moins un test par règle de ta story.
 6. **La base ne change que par une nouvelle migration** dans `supabase/migrations/`, avec la mise à jour de [docs/modele-donnees.md](docs/modele-donnees.md).
-7. **Le design passe par la base commune** : composants de `src/app/shared/ui` et variables de `src/styles.scss`. Aucune couleur, taille ou rayon en dur. Avant de créer un composant, regarde la page http://localhost:4200/design ; règles dans [DESIGN.md](DESIGN.md).
+7. **Le design passe par la base commune** : composants de `src/app/shared/ui` et variables de `src/styles.scss`. Aucune couleur, taille ou rayon en dur. Avant de créer un composant, regarde la page http://localhost:4200/design ; règles dans [DESIGN.md](DESIGN.md). Cette base est un point de départ, pas un plan figé : un écran, un menu ou un composant peut s'ajouter ou changer, mais par une PR qui met aussi à jour `shared/ui`, la page `/design` et [DESIGN.md](DESIGN.md).
 
 Le détail est dans [CONTRIBUTING.md](CONTRIBUTING.md) ; les niveaux (visiteur, gratuit, Premium, admin) dans la [fiche projet complète](docs/fiche-projet-complete.pdf).
 

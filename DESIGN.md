@@ -165,6 +165,8 @@ Deux polices : Figtree pour toute l'interface, Source Serif 4 uniquement pour le
 - Mobile d'abord : cibles tactiles de 44 px, barre d'onglets en bas, une action principale par écran.
 - Bilingue FR/EN, utilisable hors connexion, accessible (WCAG 2.1 AA).
 
+**Une base qui évolue.** Ce système est le point de départ du sprint 1, pas une maquette figée. Écrans, menus et composants peuvent s'ajouter ou changer ; chaque changement passe par une PR qui met à jour `shared/ui`, la page `/design` et ce fichier ensemble.
+
 ## Colors
 
 Une palette neutre (papier, blanc, encre) et quelques couleurs qui portent chacune un seul sens.
@@ -306,7 +308,7 @@ Tous les composants partagés sont dans `src/app/shared/ui/` et s'importent depu
 
 ### Navigation
 - **Barre d'onglets** (5 entrées) : icône 22 px + libellé court en méta. Inactif : encre douce. Actif : texte bleu-violet en 800 et pastille voile bleu-violet derrière l'icône. Survol : pastille gris creux. En bas sur téléphone, rail à gauche dès 60rem.
-- **Sélecteur FR/EN** : pilule blanche, deux boutons de 44 px ; la langue active prend le voile bleu-violet (`aria-pressed`).
+- **Sélecteur de langue** : jusqu'à 3 langues, pilule blanche de boutons de 44 px (la langue active prend le voile bleu-violet, `aria-pressed`) ; à partir de 4, il devient automatiquement une liste déroulante qui affiche chaque langue dans sa propre langue (« Français », « Español »…). Pour ajouter une langue : l'ajouter à `environment.locales` et créer `public/i18n/<code>.json`.
 - **Focus clavier** partout : contour bleu-violet de 3 px, décalé de 2 px.
 
 ### Trace de lecture (composant signature)

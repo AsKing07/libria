@@ -32,6 +32,16 @@ export class App {
     { path: '/profil', label: 'nav.profile', icon: 'user' },
   ];
 
+  /** Nom de la langue dans cette langue (« Français », « English », « Español »…). */
+  protected nativeName(locale: Locale): string {
+    const name = new Intl.DisplayNames([locale], { type: 'language' }).of(locale) ?? locale;
+    return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+  }
+
+  protected onLanguageSelect(event: Event): void {
+    if (event.target instanceof HTMLSelectElement) this.language.useCode(event.target.value);
+  }
+
   protected switchTo(locale: Locale): void {
     this.language.use(locale);
   }

@@ -20,6 +20,11 @@ export class LanguageService {
     this.use(isLocale(saved) ? saved : environment.defaultLocale);
   }
 
+  /** Pour un <select> : ignore toute valeur qui n'est pas une langue prise en charge. */
+  useCode(code: string): void {
+    if (isLocale(code)) this.use(code);
+  }
+
   use(locale: Locale): void {
     this._locale.set(locale);
     this.transloco.setActiveLang(locale);
