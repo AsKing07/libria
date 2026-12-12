@@ -127,7 +127,7 @@ Le détail est dans [CONTRIBUTING.md](CONTRIBUTING.md) ; les niveaux (visiteur, 
 
 Exemple avec LIB-18 « Recherche de livres ». Remplace la clé et le titre par les tiens.
 
-1. **Jira** : ouvre ta story, relis ses critères d’acceptation, passe-la **En cours**.
+1. **Jira** : ouvre ta story, relis ses critères d’acceptation et regarde la section **Tickets liés** : si un ticket « est bloqué par » n’est pas **Terminé**, ne commence pas seul (voir [Dépendances entre tickets](#dépendances-entre-tickets)). Sinon, passe-la **En cours**.
 2. **Crée ta branche** depuis `main` à jour :
    ```bash
    git switch main
@@ -155,19 +155,30 @@ Exemple avec LIB-18 « Recherche de livres ». Remplace la clé et le titre par 
 9. Le **PO de l’epic** vérifie les critères d’acceptation. Corrige si besoin (nouveaux commits sur la même branche).
 10. **CI verte + une approbation** → fusion (« Squash and merge »). Passe la story **Terminé** dans Jira.
 
-Jamais de commit direct sur `main`.
+Jamais de commit direct sur `main` : la branche est protégée (Pull Request, CI verte et une approbation obligatoires).
 
 ### Qui fait quoi au sprint 1
 
-| Story | Titre | Développeur·se |
-|---|---|---|
-| LIB-13 | Socle technique Angular + Supabase | Charbel |
-| LIB-14 | Inscription | Loïc |
-| LIB-15 | Connexion et déconnexion | Sabine |
-| LIB-18 | Recherche de livres | Dandara |
-| LIB-19 | Fiche livre | Sabine |
-| LIB-20 | Cartes dynamiques du catalogue | Loïc |
-| LIB-27 | Favoris | Charbel |
+| Story | Titre | Développeur·se | Bloquée par |
+|---|---|---|---|
+| LIB-13 | Socle technique + design system | Charbel | — |
+| LIB-14 | Inscription | Charbel | LIB-13 |
+| LIB-15 | Connexion et déconnexion | Charbel | LIB-13 |
+| LIB-18 | Consultation et recherche de livres | Loïc | LIB-13 |
+| LIB-19 | Fiche livre | Sabine | LIB-13 |
+| LIB-20 | Cartes dynamiques du catalogue | Sabine | LIB-13, LIB-18 |
+| LIB-27 | Favoris | Dandara | LIB-13, LIB-15, LIB-19 |
+
+Jira fait foi : si l’affectation change, c’est le tableau Jira qui compte.
+
+### Dépendances entre tickets
+
+Dans Jira, chaque story affiche dans **Tickets liés** les tickets qu’elle **bloque** et ceux par qui elle **est bloquée**.
+
+- **Avant de commencer** : si un ticket « est bloqué par » n’est pas **Terminé**, parle à son auteur·rice. Souvent, vous pouvez avancer en parallèle en vous mettant d’accord sur l’interface (le service, le modèle de données, la route) et en simulant le reste.
+- **Bloqué en cours de route** (attente d’une réponse, d’une revue, d’un accès) : mets un **drapeau** sur la story (menu « … » → *Ajouter un indicateur*) avec un commentaire qui dit ce qui bloque, et préviens l’équipe. Le drapeau rend la carte orange sur le tableau.
+- **Voir tout ce qui bloque** : recherche Jira `project = LIB AND issueLinkType = "is blocked by" AND statusCategory != Done`.
+- **Ton ticket bloque les autres ?** Il passe en priorité : livre-le d’abord, en petites PR si besoin.
 
 Objectif du sprint : *un visiteur crée un compte, cherche un livre, ouvre sa fiche et le met en favori.*
 
