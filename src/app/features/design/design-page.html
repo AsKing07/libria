@@ -1,0 +1,96 @@
+<lib-page-header title="Système de design" subtitle="Les composants partagés de Libria et leurs états. Règles complètes : DESIGN.md." />
+
+<section>
+  <h2>Couleurs</h2>
+  <p class="note">La couleur ne sert qu’à signifier. Les couvertures de livres sont le seul contenu coloré libre.</p>
+  <ul class="swatches">
+    @for (c of colors; track c.name) {
+      <li>
+        <span class="chip" [style.background]="'var(' + c.name + ')'"></span>
+        <code>{{ c.name }}</code>
+        <span>{{ c.use }}</span>
+      </li>
+    }
+  </ul>
+</section>
+
+<section>
+  <h2>Typographie</h2>
+  <p class="t-2xl">Titre principal · 28 px</p>
+  <p class="t-xl">Titre de page · 22 px</p>
+  <p class="t-lg">Titre de section · 18 px</p>
+  <p>Texte courant · 16 px, Figtree</p>
+  <p class="t-sm">Texte secondaire · 14 px</p>
+  <p class="reading">
+    Texte d’un livre, en Source Serif : « Il n’y a ni bonheur ni malheur en ce monde, il y a
+    <mark libMark>la comparaison d’un état à un autre</mark>, <mark libMark owner="mine">voilà tout</mark>. »
+  </p>
+  <p class="note">Lime : surligné par d’autres lecteurs. Rose : surligné par moi.</p>
+</section>
+
+<section>
+  <h2>Trace de lecture (signature)</h2>
+  <p class="note">Le passage surligné, les lecteurs qui l’ont surligné, le livre. Avatars sans couleur décorative.</p>
+  <lib-trace-card [readers]="readers" readersLabel="@lina, @tom.r et 212 lecteurs (exemple)" book="Le Comte de Monte-Cristo · Alexandre Dumas">
+    « Il n’y a ni bonheur ni malheur en ce monde, il y a <mark libMark>la comparaison d’un état à un autre</mark>, voilà tout. »
+  </lib-trace-card>
+</section>
+
+<section>
+  <h2>Boutons</h2>
+  <div class="row">
+    <button libButton type="button">Ajouter aux favoris</button>
+    <button libButton variant="secondary" type="button">Lire un aperçu</button>
+    <button libButton variant="ghost" type="button">Annuler</button>
+    <button libButton variant="danger" type="button">Supprimer</button>
+  </div>
+  <div class="row">
+    <button libButton type="button" [loading]="loading()" (click)="toggleLoading()">
+      @if (loading()) {
+        Enregistrement…
+      } @else {
+        Cliquer pour charger
+      }
+    </button>
+    <button libButton type="button" disabled>Désactivé</button>
+    <button libButton variant="secondary" type="button"><lib-icon name="heart" [size]="16" />Avec icône</button>
+  </div>
+  <button libButton type="button" [block]="true">Pleine largeur (formulaires mobiles)</button>
+</section>
+
+<section>
+  <h2>Champs</h2>
+  <div class="stack">
+    <lib-field label="Pseudo" inputId="d-pseudo" hint="3 à 30 caractères : lettres, chiffres, point, tiret.">
+      <input id="d-pseudo" aria-describedby="d-pseudo-msg" placeholder="lecteur.du.soir" />
+    </lib-field>
+    <lib-field label="E-mail" inputId="d-email" error="Cette adresse n’a pas le bon format.">
+      <input id="d-email" type="email" aria-describedby="d-email-msg" value="lina@" aria-invalid="true" />
+    </lib-field>
+  </div>
+</section>
+
+<section>
+  <h2>Cartes livres</h2>
+  <div class="stack">
+    <lib-book-card [book]="books[0]" coverAlt="Couverture du Comte de Monte-Cristo">
+      <p context><mark libMark class="num">48 notes</mark> dans les marges</p>
+      <button libButton actions type="button">Ajouter aux favoris</button>
+    </lib-book-card>
+    <lib-book-card [book]="books[1]" coverAlt="Couverture d’Orgueil et Préjugés (image absente)">
+      <p context>Sans couverture : composition typographique automatique</p>
+      <button libButton actions variant="secondary" type="button"><lib-icon name="check" [size]="16" />Dans mes favoris</button>
+    </lib-book-card>
+  </div>
+</section>
+
+<section>
+  <h2>États</h2>
+  <div class="stack">
+    <lib-loading-cards [count]="2" label="Chargement des livres" />
+    <lib-empty-state icon="heart" title="Aucun favori pour l’instant" text="Ajoutez un livre depuis sa fiche : il apparaîtra ici.">
+      <button libButton variant="secondary" type="button">Chercher un livre</button>
+    </lib-empty-state>
+    <lib-error-state message="La recherche n’a pas répondu. Vérifiez votre connexion." retryLabel="Réessayer" />
+  </div>
+</section>

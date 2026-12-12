@@ -1,12 +1,69 @@
-// Styles globaux et variables de thème. Le thème sombre (bonus) redéfinira ces variables.
+// Libria · styles globaux et variables de design.
+// Règle d'équipe : aucune couleur, taille ou rayon en dur dans un composant ; on utilise ces variables.
+// La couleur ne sert qu'à signifier quelque chose (action, trace de lecteur, état). Voir DESIGN.md.
+
 :root {
-  --brand: #0e6f7f;
-  --ink: #1d2a30;
-  --muted: #5b6b72;
-  --line: #dfe6e8;
-  --bg: #fbfaf7;
-  --font-body: 'Segoe UI', system-ui, sans-serif;
-  --font-title: Georgia, 'Times New Roman', serif;
+  // Fonds et texte
+  --paper: #f3f3f0; // fond de l'application
+  --surface: #ffffff; // cartes, champs, barre d'onglets
+  --surface-sunk: #e9e9e4; // zones en creux, squelettes de chargement
+  --ink: #17171a; // texte principal
+  --ink-soft: #4e4e55; // texte secondaire (contraste AA sur --surface et --paper)
+  --line: #dcdcd6; // séparateurs, contours
+
+  // Action : la seule couleur de ce qui se clique
+  --action: #3b2fd9;
+  --action-hover: #2f24b8;
+  --action-soft: #ecebf9; // action secondaire, élément sélectionné
+  --on-action: #ffffff;
+
+  // Traces de lecture (le cœur de Libria)
+  --mark-others: #e6f37a; // surlignage des autres lecteurs
+  --mark-mine: #ffc9dc; // mon surlignage
+
+  // États
+  --danger: #b3261e;
+  --danger-soft: #fbe9e7;
+  --success: #1e7a46;
+  --success-soft: #e4f3ea;
+  --warning: #7a4f00;
+  --warning-soft: #fdf0d2;
+
+  // Typographie
+  --font-ui: 'Figtree Variable', system-ui, sans-serif;
+  --font-read: 'Source Serif 4 Variable', Georgia, serif; // texte des livres uniquement
+  --text-xs: 0.8125rem; // 13 px : méta, badges
+  --text-sm: 0.875rem; // 14 px : texte secondaire
+  --text-md: 1rem; // 16 px : texte courant
+  --text-lg: 1.125rem; // 18 px : titres de section
+  --text-xl: 1.375rem; // 22 px : titres de page
+  --text-2xl: 1.75rem; // 28 px : titre principal
+
+  // Espacements (rythme de 4 px)
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  // Rayons
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  // Profondeur et mouvement
+  --shadow-raise: 0 1px 2px rgb(23 23 26 / 6%), 0 6px 16px rgb(23 23 26 / 6%);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration: 180ms;
+
+  // Mise en page
+  --tap: 2.75rem; // 44 px : taille minimale d'une cible tactile
+  --content-max: 46rem;
+  --nav-height: 4.5rem;
 }
 
 *,
@@ -15,21 +72,83 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--line) transparent;
+}
+
 body {
   margin: 0;
-  font: 1rem/1.5 var(--font-body);
+  font: 400 var(--text-md) / 1.5 var(--font-ui);
   color: var(--ink);
-  background: var(--bg);
+  background: var(--paper);
+  caret-color: var(--action);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-title);
+  margin: 0;
   line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-2xl);
+}
+
+h2 {
+  font-size: var(--text-lg);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--action);
+  text-underline-offset: 0.2em;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+::selection {
+  background: var(--mark-mine);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 3px solid var(--brand);
+  outline: 3px solid var(--action);
   outline-offset: 2px;
+}
+
+// Chiffres alignés dans les compteurs et tableaux.
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+// Texte réservé aux lecteurs d'écran.
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

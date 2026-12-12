@@ -1,10 +1,20 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+}
+
 .skip {
   position: absolute;
   left: -999px;
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius-pill);
 
   &:focus {
-    left: 1rem;
-    top: 1rem;
+    left: var(--space-4);
+    top: var(--space-4);
   }
 }
 
@@ -12,41 +22,118 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--line);
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-2);
 }
 
 .brand {
-  font: 700 1.5rem var(--font-title);
-  color: var(--brand);
-  margin-right: 0.75rem;
-}
-
-.tagline {
-  color: var(--muted);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .langs {
   display: flex;
-  gap: 0.25rem;
+  padding: 3px;
+  background: var(--surface);
+  border-radius: var(--radius-pill);
 
   button {
-    border: 1px solid var(--line);
+    min-width: var(--tap);
+    min-height: var(--tap);
+    border: 0;
+    border-radius: var(--radius-pill);
     background: transparent;
-    border-radius: 6px;
-    padding: 0.3rem 0.6rem;
+    color: var(--ink-soft);
+    font: 700 var(--text-xs) / 1 var(--font-ui);
     cursor: pointer;
 
     &[aria-pressed='true'] {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #fff;
+      background: var(--action-soft);
+      color: var(--action);
     }
   }
 }
 
 main {
-  max-width: 72rem;
+  max-width: var(--content-max);
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: var(--space-4);
+}
+
+.tabs {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -1px 0 var(--line);
+
+  a {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-height: var(--tap);
+    padding: var(--space-1) 0;
+    border-radius: var(--radius-md);
+    color: var(--ink-soft);
+    font-size: clamp(0.6875rem, 3.4vw, var(--text-xs));
+    font-weight: 600;
+
+    span {
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    text-decoration: none;
+
+    lib-icon {
+      padding: 2px 14px;
+      border-radius: var(--radius-pill);
+      transition: background-color var(--duration) var(--ease-out);
+    }
+
+    &:hover lib-icon {
+      background: var(--surface-sunk);
+    }
+
+    &.active {
+      color: var(--action);
+      font-weight: 800;
+
+      lib-icon {
+        background: var(--action-soft);
+      }
+    }
+  }
+}
+
+// Sur grand écran, la barre d'onglets devient un rail à gauche.
+@media (min-width: 60rem) {
+  :host {
+    padding-bottom: 0;
+    padding-left: 6rem;
+  }
+
+  .tabs {
+    inset: 0 auto 0 0;
+    width: 6rem;
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: var(--space-2);
+    border-radius: 0;
+    box-shadow: 1px 0 0 var(--line);
+
+    a {
+      padding: var(--space-3) 0;
+      font-size: var(--text-xs);
+    }
+  }
 }

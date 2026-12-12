@@ -1,15 +1,33 @@
 {
   "app": {
-    "tagline": "La bibliothèque sociale",
     "language": "Langue",
     "skipToContent": "Aller au contenu"
   },
   "offline": {
-    "banner": "Vous êtes hors connexion. Votre bibliothèque reste disponible ; le reste se synchronisera au retour du réseau."
+    "banner": "Vous êtes hors connexion. Les livres déjà ouverts restent lisibles ; la recherche et le partage demandent une connexion."
   },
   "catalogue": {
     "title": "Que lisez-vous aujourd’hui ?",
-    "intro": "Cherchez un livre, lisez un aperçu, ajoutez-le à vos favoris.",
-    "comingSoon": "La recherche arrive avec la story LIB-18."
+    "searchLabel": "Rechercher un livre",
+    "searchPlaceholder": "Titre, auteur, sujet…",
+    "comingSoon": "Bientôt, vous pourrez chercher dans tout le catalogue.",
+    "highlighted": "Surligné cette semaine",
+    "example": "Exemple",
+    "exampleReaders": "@lina, @tom.r et 212 lecteurs"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "catalogue": "Catalogue",
+    "discover": "Découvrir",
+    "library": "Mes livres",
+    "groups": "Groupes",
+    "profile": "Profil"
+  },
+  "soon": {
+    "text": "Cet espace arrive dans un prochain sprint.",
+    "back": "Retour au catalogue"
+  },
+  "common": {
+    "back": "Retour"
   }
 }

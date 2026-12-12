@@ -1,15 +1,33 @@
 {
   "app": {
-    "tagline": "The social library",
     "language": "Language",
     "skipToContent": "Skip to content"
   },
   "offline": {
-    "banner": "You are offline. Your library is still available; everything else will sync when you are back online."
+    "banner": "You are offline. Books you have already opened stay readable; search and sharing need a connection."
   },
   "catalogue": {
     "title": "What are you reading today?",
-    "intro": "Search for a book, read a preview, add it to your favourites.",
-    "comingSoon": "Search is coming with story LIB-18."
+    "searchLabel": "Search for a book",
+    "searchPlaceholder": "Title, author, subject…",
+    "comingSoon": "Soon you will be able to search the whole catalogue.",
+    "highlighted": "Highlighted this week",
+    "example": "Example",
+    "exampleReaders": "@lina, @tom.r and 212 readers"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "catalogue": "Catalogue",
+    "discover": "Discover",
+    "library": "My books",
+    "groups": "Groups",
+    "profile": "Profile"
+  },
+  "soon": {
+    "text": "This space arrives in an upcoming sprint.",
+    "back": "Back to the catalogue"
+  },
+  "common": {
+    "back": "Back"
   }
 }

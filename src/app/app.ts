@@ -1,13 +1,20 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { environment } from '../environments/environment';
 import { LanguageService, type Locale } from './core/i18n/language.service';
 import { OfflineBanner } from './shared/offline-banner/offline-banner';
+import { Icon, type IconName } from './shared/ui';
+
+interface NavItem {
+  path: string;
+  label: string;
+  icon: IconName;
+}
 
 @Component({
   selector: 'lib-root',
-  imports: [RouterOutlet, TranslocoPipe, OfflineBanner],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, OfflineBanner, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -15,6 +22,15 @@ import { OfflineBanner } from './shared/offline-banner/offline-banner';
 export class App {
   protected readonly language = inject(LanguageService);
   protected readonly locales = environment.locales;
+
+  /** Les 5 espaces de Libria. Une fonctionnalité pas encore livrée affiche la page « à venir ». */
+  protected readonly nav: readonly NavItem[] = [
+    { path: '/', label: 'nav.catalogue', icon: 'search' },
+    { path: '/decouvrir', label: 'nav.discover', icon: 'compass' },
+    { path: '/bibliotheque', label: 'nav.library', icon: 'library' },
+    { path: '/groupes', label: 'nav.groups', icon: 'users' },
+    { path: '/profil', label: 'nav.profile', icon: 'user' },
+  ];
 
   protected switchTo(locale: Locale): void {
     this.language.use(locale);
