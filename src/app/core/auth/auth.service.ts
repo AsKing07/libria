@@ -2,13 +2,15 @@ import { Injectable, inject } from '@angular/core';
 import { CurrentUserStore } from '../access/current-user.store';
 import type { Locale } from '../i18n/language.service';
 import { SUPABASE } from '../supabase/supabase.client';
-import { signUpFailureOf, type SignUpFailure } from './auth.errors';
+import { signInFailureOf, signUpFailureOf, type SignInFailure, type SignUpFailure } from './auth.errors';
 
 export type SignUpResult =
   | { status: 'signed-in' }
   /** Le projet Supabase exige une confirmation par e-mail : le compte est créé, pas encore connecté. */
   | { status: 'confirm-email' }
   | { status: 'error'; reason: SignUpFailure };
+
+export type SignInResult = { status: 'signed-in' } | { status: 'error'; reason: SignInFailure };
 
 /**
  * Authentification Supabase. Seul endroit qui parle à supabase.auth.
@@ -52,6 +54,27 @@ export class AuthService {
     } catch {
       return { status: 'error', reason: 'network' };
     }
+  }
+
+  async signIn(email: string, password: string): Promise<SignInResult> {
+    try {
+      const { data, error } = await this.supabase.auth.signInWithPassword({ email, password });
+      if (error) return { status: 'error', reason: signInFailureOf(error) };
+      await this.loadProfile(data.user.id);
+      return { status: 'signed-in' };
+    } catch {
+      return { status: 'error', reason: 'network' };
+    }
+  }
+
+  /** Vide la session, même hors connexion (la session locale est toujours effacée). */
+  async signOut(): Promise<void> {
+    try {
+      await this.supabase.auth.signOut();
+    } catch {
+      await this.supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    }
+    this.store.set(null);
   }
 
   /** Charge le profil (créé automatiquement en base à l'inscription, rôle « user »). */

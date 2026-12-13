@@ -3,13 +3,17 @@
 <header class="top">
   <a class="brand" routerLink="/">Libria</a>
   <div class="top-actions">
-    @if (!user.isLoggedIn()) {
+    @if (user.isLoggedIn()) {
+      <button type="button" class="account" (click)="signOut()">
+        {{ 'auth.logout' | transloco }}
+      </button>
+    } @else {
       <a
         class="account"
-        routerLink="/inscription"
+        routerLink="/connexion"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
-        >{{ 'auth.signup.cta' | transloco }}</a
+        >{{ 'auth.login.cta' | transloco }}</a
       >
     }
     <!-- Jusqu'à 2 langues : boutons côte à côte. Au-delà : liste déroulante (ajouter la langue dans environment.locales et public/i18n). -->

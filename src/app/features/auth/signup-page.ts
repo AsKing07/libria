@@ -7,7 +7,7 @@ import {
   type AbstractControl,
   type ValidatorFn,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { SignUpFailure } from '../../core/auth/auth.errors';
 import { AuthService } from '../../core/auth/auth.service';
@@ -25,7 +25,7 @@ const required: ValidatorFn = (control) => Validators.required(control);
 /** LIB-14 · Inscription par e-mail et mot de passe. Le profil (rôle « user ») est créé en base par un trigger. */
 @Component({
   selector: 'lib-signup-page',
-  imports: [ReactiveFormsModule, TranslocoPipe, Button, Field, Icon, PageHeader],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, Button, Field, Icon, PageHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (sentTo(); as email) {
@@ -121,6 +121,10 @@ const required: ValidatorFn = (control) => Validators.required(control);
           <p class="note">{{ 'auth.offline' | transloco }}</p>
         }
       </form>
+      <p class="switch">
+        {{ 'auth.signup.haveAccount' | transloco }}
+        <a routerLink="/connexion">{{ 'auth.login.cta' | transloco }}</a>
+      </p>
     }
   `,
   styles: `
@@ -163,6 +167,20 @@ const required: ValidatorFn = (control) => Validators.required(control);
       color: var(--ink-soft);
       font-size: var(--text-sm);
       text-align: center;
+    }
+    .switch {
+      margin: var(--space-5) 0 0;
+      color: var(--ink-soft);
+      font-size: var(--text-sm);
+      text-align: center;
+    }
+    .switch a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--tap);
+      padding-inline: var(--space-2);
+      color: var(--action);
+      font-weight: 700;
     }
     .done {
       justify-items: center;
