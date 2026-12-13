@@ -26,6 +26,11 @@ module.exports = defineConfig([
       '@typescript-eslint/no-unsafe-call': 'error',
       '@typescript-eslint/no-unsafe-member-access': 'error',
       '@typescript-eslint/no-unsafe-return': 'error',
+      // Supabase se charge à la demande (core/supabase/supabase.client.ts) : seuls les import type sont permis.
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        { paths: [{ name: '@supabase/supabase-js', message: 'Utilise await inject(SUPABASE)() : le client se charge à la demande.', allowTypeImports: true }] },
+      ],
       '@angular-eslint/prefer-standalone': 'error',
       '@angular-eslint/prefer-on-push-component-change-detection': 'error',
       '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix: 'lib', style: 'camelCase' }],

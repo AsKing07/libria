@@ -28,11 +28,15 @@ describe('erreurs d’inscription', () => {
 
 describe('erreurs de connexion', () => {
   it('reconnaît des identifiants faux', () => {
-    expect(signInFailureOf({ code: 'invalid_credentials', status: 400 })).toBe('invalid-credentials');
+    expect(signInFailureOf({ code: 'invalid_credentials', status: 400 })).toBe(
+      'invalid-credentials',
+    );
   });
 
   it('reconnaît un e-mail pas encore confirmé', () => {
-    expect(signInFailureOf({ code: 'email_not_confirmed', status: 400 })).toBe('email-not-confirmed');
+    expect(signInFailureOf({ code: 'email_not_confirmed', status: 400 })).toBe(
+      'email-not-confirmed',
+    );
   });
 
   it('reconnaît une coupure réseau et une limite de fréquence', () => {

@@ -31,8 +31,8 @@ export const appConfig: ApplicationConfig = {
       loader: TranslocoHttpLoader,
     }),
     provideAppInitializer(() => inject(LanguageService).init()),
-    // Session restaurée avant la première navigation : les gardes de route connaissent l'utilisateur.
-    provideAppInitializer(() => inject(AuthService).init()),
+    // Restaure la session sans bloquer le premier affichage ; les gardes de route attendent AuthService.restored.
+    provideAppInitializer(() => void inject(AuthService).init()),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',

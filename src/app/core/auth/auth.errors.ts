@@ -29,7 +29,8 @@ export function signUpFailureOf(error: AuthErrorLike): SignUpFailure {
 }
 
 /** Raisons d'échec de connexion (clé auth.errors.<raison>). */
-export type SignInFailure = 'invalid-credentials' | 'email-not-confirmed' | 'rate-limit' | 'network' | 'unknown';
+export type SignInFailure =
+  'invalid-credentials' | 'email-not-confirmed' | 'rate-limit' | 'network' | 'unknown';
 
 /** Traduit une erreur Supabase Auth de connexion. Ne dit jamais si c'est l'e-mail ou le mot de passe qui est faux. */
 export function signInFailureOf(error: AuthErrorLike): SignInFailure {
@@ -52,5 +53,7 @@ export function signInFailureOf(error: AuthErrorLike): SignInFailure {
  * un chemin interne, jamais « //autre-site », « /\autre-site » ni une URL complète.
  */
 export function safeReturnUrl(value: string | null | undefined): string {
-  return value && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\') ? value : '/';
+  return value && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')
+    ? value
+    : '/';
 }

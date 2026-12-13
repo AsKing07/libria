@@ -99,7 +99,7 @@ Si l’une de ces étapes échoue, regarde [Problèmes fréquents](#problèmes-f
 src/app/
   core/          services communs à toute l'appli (ne pas dupliquer)
     access/        niveaux d'accès : AccessService, featureGuard, access.rules.ts (+ tests)
-    supabase/      client Supabase (inject(SUPABASE)) et types de la base
+    supabase/      client Supabase chargé à la demande (`const supabase = await inject(SUPABASE)();`) et types de la base
     i18n/          langue (LanguageService) et chargement des traductions
     network/       état en ligne / hors ligne (OnlineService)
   shared/ui/     LA base visuelle : Button, Field, BookCard, EmptyState, ErrorState, LoadingCards, PageHeader, Mark, Icon

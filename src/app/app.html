@@ -3,7 +3,9 @@
 <header class="top">
   <a class="brand" routerLink="/">Libria</a>
   <div class="top-actions">
-    @if (user.isLoggedIn()) {
+    @if (!user.restored()) {
+      <!-- Session en cours de restauration : on n'affiche ni « Se connecter » ni « Se déconnecter ». -->
+    } @else if (user.isLoggedIn()) {
       <button type="button" class="account" (click)="signOut()">
         {{ 'auth.logout' | transloco }}
       </button>

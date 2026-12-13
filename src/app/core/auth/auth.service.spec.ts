@@ -15,7 +15,10 @@ function fakeSupabase(signUpResponse: unknown) {
         Promise.resolve(
           password === 'bon-mot-de-passe'
             ? { data: { user: { id: 'u1' }, session: {} }, error: null }
-            : { data: { user: null, session: null }, error: { code: 'invalid_credentials', status: 400 } },
+            : {
+                data: { user: null, session: null },
+                error: { code: 'invalid_credentials', status: 400 },
+              },
         ),
       signOut: () => Promise.resolve({ error: null }),
     },
@@ -27,7 +30,9 @@ function fakeSupabase(signUpResponse: unknown) {
 
 function setup(signUpResponse: unknown): AuthService {
   TestBed.configureTestingModule({
-    providers: [{ provide: SUPABASE, useValue: fakeSupabase(signUpResponse) }],
+    providers: [
+      { provide: SUPABASE, useValue: () => Promise.resolve(fakeSupabase(signUpResponse)) },
+    ],
   });
   return TestBed.inject(AuthService);
 }
@@ -85,13 +90,18 @@ describe('connexion et déconnexion', () => {
 
   it('connecte avec les bons identifiants et charge le profil', async () => {
     const auth = setup(null);
-    expect(await auth.signIn('lina@exemple.fr', 'bon-mot-de-passe')).toEqual({ status: 'signed-in' });
+    expect(await auth.signIn('lina@exemple.fr', 'bon-mot-de-passe')).toEqual({
+      status: 'signed-in',
+    });
     expect(TestBed.inject(CurrentUserStore).profile()?.username).toBe('lina');
   });
 
   it('refuse des identifiants faux sans connecter', async () => {
     const auth = setup(null);
-    expect(await auth.signIn('lina@exemple.fr', 'faux')).toEqual({ status: 'error', reason: 'invalid-credentials' });
+    expect(await auth.signIn('lina@exemple.fr', 'faux')).toEqual({
+      status: 'error',
+      reason: 'invalid-credentials',
+    });
     expect(TestBed.inject(CurrentUserStore).isLoggedIn()).toBe(false);
   });
 

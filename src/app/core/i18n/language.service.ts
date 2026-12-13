@@ -16,7 +16,8 @@ export class LanguageService {
   readonly locale = this._locale.asReadonly();
 
   init(): void {
-    const saved: unknown = typeof localStorage === 'undefined' ? null : localStorage.getItem(STORAGE_KEY);
+    const saved: unknown =
+      typeof localStorage === 'undefined' ? null : localStorage.getItem(STORAGE_KEY);
     this.use(isLocale(saved) ? saved : environment.defaultLocale);
   }
 
