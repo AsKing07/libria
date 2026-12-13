@@ -376,9 +376,19 @@
         "purpose": "Cible tactile minimale (44 px)."
       },
       {
-        "name": "content-max",
+        "name": "content-wide",
+        "value": "72rem",
+        "purpose": "Pages à grilles de cartes : catalogue, découverte, bibliothèque. Largeur de main."
+      },
+      {
+        "name": "content-narrow",
         "value": "46rem",
-        "purpose": "Largeur maximale du contenu."
+        "purpose": "Pages de texte : fiche livre, lecture, profil."
+      },
+      {
+        "name": "content-form",
+        "value": "30rem",
+        "purpose": "Formulaires courts : inscription, connexion."
       },
       {
         "name": "nav-height",

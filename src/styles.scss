@@ -62,7 +62,10 @@
 
   // Mise en page
   --tap: 2.75rem; // 44 px : taille minimale d'une cible tactile
-  --content-max: 46rem;
+  // Largeur du contenu : chaque page choisit la sienne sur son :host (voir DESIGN.md, « Layout »).
+  --content-wide: 72rem; // grilles de cartes : catalogue, découverte, bibliothèque
+  --content-narrow: 46rem; // texte : fiche livre, lecture, profil, pages simples
+  --content-form: 30rem; // formulaires courts : inscription, connexion
   --nav-height: 4.5rem;
 }
 

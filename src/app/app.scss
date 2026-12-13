@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: var(--content-max);
+  max-width: var(--content-wide);
   margin: 0 auto;
   padding: var(--space-5) var(--space-4) var(--space-2);
 }
@@ -33,6 +33,29 @@
   letter-spacing: -0.02em;
   color: var(--ink);
   text-decoration: none;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.account {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--action);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover,
+  &.active {
+    background: var(--action-soft);
+  }
 }
 
 .langs {
@@ -68,8 +91,9 @@
   font: 600 var(--text-sm) / 1 var(--font-ui);
 }
 
+/* main prend la largeur large ; chaque page se resserre si besoin (:host { max-width: var(--content-narrow) }). */
 main {
-  max-width: var(--content-max);
+  max-width: var(--content-wide);
   margin: 0 auto;
   padding: var(--space-4);
 }
@@ -127,6 +151,11 @@ main {
 
 // Sur grand écran, la barre d'onglets devient un rail à gauche.
 @media (min-width: 60rem) {
+  .top,
+  main {
+    padding-inline: var(--space-8);
+  }
+
   :host {
     padding-bottom: 0;
     padding-left: 6rem;

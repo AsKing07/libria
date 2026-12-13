@@ -13,7 +13,8 @@
     "comingSoon": "Bientôt, vous pourrez chercher dans tout le catalogue.",
     "highlighted": "Surligné cette semaine",
     "example": "Exemple",
-    "exampleReaders": "@lina, @tom.r et 212 lecteurs"
+    "exampleReaders": "@lina, @tom.r et 212 lecteurs",
+    "greeting": "Bonjour {{name}} !"
   },
   "nav": {
     "label": "Navigation principale",
@@ -29,5 +30,35 @@
   },
   "common": {
     "back": "Retour"
+  },
+  "auth": {
+    "signup": {
+      "cta": "Créer un compte",
+      "title": "Créer un compte",
+      "subtitle": "Pour garder vos livres, vos favoris et vos traces de lecture.",
+      "submit": "Créer mon compte",
+      "checkEmailTitle": "Vérifiez votre boîte mail",
+      "checkEmailText": "Nous avons envoyé un lien de confirmation à {{email}}. Ouvrez-le pour activer votre compte."
+    },
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "confirm": "Confirmer le mot de passe",
+    "showPassword": "Afficher les mots de passe",
+    "passwordHint": "{{min}} caractères minimum.",
+    "emailRequired": "Indiquez votre adresse e-mail.",
+    "emailInvalid": "Cette adresse e-mail n’est pas valide (exemple : nom@domaine.fr).",
+    "passwordTooShort": "Le mot de passe doit faire au moins {{min}} caractères.",
+    "confirmRequired": "Confirmez votre mot de passe.",
+    "confirmMismatch": "Les deux mots de passe ne sont pas identiques.",
+    "offline": "Une connexion internet est nécessaire pour créer un compte.",
+    "errors": {
+      "email-taken": "Un compte existe déjà avec cette adresse.",
+      "email-taken-field": "Un compte existe déjà avec cette adresse. Connectez-vous plutôt.",
+      "weak-password": "Ce mot de passe est trop facile à deviner. Choisissez-en un autre.",
+      "invalid-email": "Cette adresse e-mail est refusée. Vérifiez-la.",
+      "rate-limit": "Trop de tentatives. Réessayez dans quelques minutes.",
+      "network": "Impossible de joindre Libria. Vérifiez votre connexion et réessayez.",
+      "unknown": "L’inscription n’a pas abouti. Réessayez dans un instant."
+    }
   }
 }
