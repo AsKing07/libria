@@ -33,6 +33,14 @@ module.exports = defineConfig([
     },
   },
   {
+    // Règle du projet : une page = un dossier avec ses fichiers .ts, .html et .scss séparés.
+    // (Les petits composants partagés de shared/ui gardent leur template dans le .ts.)
+    files: ['src/app/app.ts', 'src/app/features/**/*.ts'],
+    rules: {
+      '@angular-eslint/component-max-inline-declarations': ['error', { template: 0, styles: 0 }],
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {

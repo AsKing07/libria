@@ -11,19 +11,8 @@ import { Button, EmptyState, type IconName } from '../../shared/ui';
   selector: 'lib-a-venir-page',
   imports: [TranslocoPipe, RouterLink, Button, EmptyState],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    :host {
-      display: block;
-      max-width: var(--content-narrow);
-      margin-inline: auto;
-    }
-  `,
-  template: `
-    <h1 class="sr-only">{{ title() | transloco }}</h1>
-    <lib-empty-state [icon]="icon()" [title]="title() | transloco" [text]="'soon.text' | transloco">
-      <a libButton variant="secondary" routerLink="/">{{ 'soon.back' | transloco }}</a>
-    </lib-empty-state>
-  `,
+  styleUrl: './a-venir-page.scss',
+  templateUrl: './a-venir-page.html',
 })
 export default class AVenirPage {
   readonly title = input.required<string>();

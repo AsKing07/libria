@@ -1,0 +1,4 @@
+<h1 class="sr-only">{{ title() | transloco }}</h1>
+<lib-empty-state [icon]="icon()" [title]="title() | transloco" [text]="'soon.text' | transloco">
+  <a libButton variant="secondary" routerLink="/">{{ 'soon.back' | transloco }}</a>
+</lib-empty-state>

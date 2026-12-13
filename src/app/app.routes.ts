@@ -13,8 +13,8 @@ const aVenir = () => import('./features/a-venir/a-venir-page');
  */
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./features/catalogue/catalogue-page') },
-  { path: 'inscription', canMatch: [guestGuard], loadComponent: () => import('./features/auth/signup-page') },
-  { path: 'connexion', canMatch: [guestGuard], loadComponent: () => import('./features/auth/login-page') },
+  { path: 'inscription', canMatch: [guestGuard], loadComponent: () => import('./features/auth/signup/signup-page') },
+  { path: 'connexion', canMatch: [guestGuard], loadComponent: () => import('./features/auth/login/login-page') },
   { path: 'decouvrir', canMatch: [featureGuard('match')], loadComponent: aVenir, data: { title: 'nav.discover', icon: 'compass' } },
   { path: 'bibliotheque', canMatch: [featureGuard('library')], loadComponent: aVenir, data: { title: 'nav.library', icon: 'library' } },
   { path: 'groupes', canMatch: [featureGuard('groupsJoin')], loadComponent: aVenir, data: { title: 'nav.groups', icon: 'users' } },

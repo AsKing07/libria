@@ -1,0 +1,98 @@
+@if (sentTo(); as email) {
+  <section class="card done" aria-live="polite">
+    <lib-icon name="check" [size]="28" />
+    <h1>{{ 'auth.signup.checkEmailTitle' | transloco }}</h1>
+    <p>{{ 'auth.signup.checkEmailText' | transloco: { email } }}</p>
+  </section>
+} @else {
+  <lib-page-header
+    [title]="'auth.signup.title' | transloco"
+    [subtitle]="'auth.signup.subtitle' | transloco"
+    [back]="['/']"
+    [backLabel]="'common.back' | transloco"
+  />
+
+  @let emailErr = emailError();
+  @let passwordErr = passwordError();
+  @let confirmErr = confirmError();
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (failure(); as reason) {
+      @if (reason !== 'email-taken') {
+        <p class="alert" role="alert">{{ 'auth.errors.' + reason | transloco }}</p>
+      }
+    }
+
+    <lib-field
+      [label]="'auth.email' | transloco"
+      inputId="email"
+      [error]="emailErr ? (emailErr | transloco) : null"
+    >
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        inputmode="email"
+        aria-describedby="email-msg"
+        [attr.aria-invalid]="!!emailErr"
+      />
+    </lib-field>
+
+    <lib-field
+      [label]="'auth.password' | transloco"
+      inputId="password"
+      [hint]="'auth.passwordHint' | transloco: { min }"
+      [error]="passwordErr ? (passwordErr | transloco: { min }) : null"
+    >
+      <input
+        id="password"
+        [type]="showPassword() ? 'text' : 'password'"
+        formControlName="password"
+        autocomplete="new-password"
+        aria-describedby="password-msg"
+        [attr.aria-invalid]="!!passwordErr"
+      />
+    </lib-field>
+
+    <lib-field
+      [label]="'auth.confirm' | transloco"
+      inputId="confirm"
+      [error]="confirmErr ? (confirmErr | transloco) : null"
+    >
+      <input
+        id="confirm"
+        [type]="showPassword() ? 'text' : 'password'"
+        formControlName="confirm"
+        autocomplete="new-password"
+        aria-describedby="confirm-msg"
+        [attr.aria-invalid]="!!confirmErr"
+      />
+    </lib-field>
+
+    <label class="toggle">
+      <input
+        type="checkbox"
+        [checked]="showPassword()"
+        (change)="showPassword.set(!showPassword())"
+      />
+      {{ 'auth.showPassword' | transloco }}
+    </label>
+
+    <button
+      libButton
+      type="submit"
+      [block]="true"
+      [loading]="pending()"
+      [disabled]="!online.online()"
+    >
+      {{ 'auth.signup.submit' | transloco }}
+    </button>
+    @if (!online.online()) {
+      <p class="note">{{ 'auth.offline' | transloco }}</p>
+    }
+  </form>
+  <p class="switch">
+    {{ 'auth.signup.haveAccount' | transloco }}
+    <a routerLink="/connexion">{{ 'auth.login.cta' | transloco }}</a>
+  </p>
+}

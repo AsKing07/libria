@@ -33,7 +33,7 @@ Types de commit : `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `style`.
 - **Angular 22** : composants standalone uniquement, état en signals (`signal`, `computed`, `input()`, `output()`), control flow `@if` / `@for` (avec `track`) / `@switch` / `@defer`. Pas de NgModule, pas de `*ngIf`.
 - **Aucun `any`** : la CI échoue. Les réponses d’API arrivent en `unknown` et passent par une garde de type.
 - **Aucun texte en dur** dans les templates : tout passe par les fichiers de traduction `public/i18n/fr.json` et `en.json`.
-- **Une fonctionnalité = un dossier** dans `src/app/features/`.
+- **Une fonctionnalité = un dossier** dans `src/app/features/`, **une page = un sous-dossier** avec ses trois fichiers séparés : `ma-page.ts`, `ma-page.html`, `ma-page.scss` (ESLint refuse `template:` et `styles:` dans le `.ts` d’Ne page). Un style partagé entre pages d’Ne même fonctionnalité va dans un partiel `_nom.scss` inclus avec `@use` (exemple : `features/auth/_auth-form.scss`).
 - **Accès par niveau** : utilise `AccessService` et `featureGuard`, jamais un test de rôle écrit à la main dans un composant.
 - **Clés et secrets** : jamais dans le dépôt. Seule la clé publique (`anon`) de Supabase va dans `src/environments/`.
 

@@ -21,7 +21,18 @@ import {
  */
 @Component({
   selector: 'lib-design-page',
-  imports: [BookCard, Button, EmptyState, ErrorState, Field, Icon, LoadingCards, Mark, PageHeader, TraceCard],
+  imports: [
+    BookCard,
+    Button,
+    EmptyState,
+    ErrorState,
+    Field,
+    Icon,
+    LoadingCards,
+    Mark,
+    PageHeader,
+    TraceCard,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './design-page.html',
   styleUrl: './design-page.scss',
@@ -30,7 +41,12 @@ export default class DesignPage {
   protected readonly loading = signal(false);
 
   protected readonly books: readonly BookCardData[] = [
-    { title: 'Le Comte de Monte-Cristo', authors: ['Alexandre Dumas'], coverUrl: 'https://covers.openlibrary.org/b/isbn/9780140449266-M.jpg', year: 1844 },
+    {
+      title: 'Le Comte de Monte-Cristo',
+      authors: ['Alexandre Dumas'],
+      coverUrl: 'https://covers.openlibrary.org/b/isbn/9780140449266-M.jpg',
+      year: 1844,
+    },
     { title: 'Orgueil et Préjugés', authors: ['Jane Austen'], coverUrl: null, year: 1813 },
   ];
 

@@ -1,0 +1,34 @@
+<h1 class="sr-only">{{ 'catalogue.title' | transloco }}</h1>
+@if (user.profile(); as me) {
+  <p class="greeting">
+    {{ 'catalogue.greeting' | transloco: { name: me.display_name ?? '@' + me.username } }}
+  </p>
+}
+<lib-field
+  [label]="'catalogue.searchLabel' | transloco"
+  inputId="recherche"
+  [hint]="'catalogue.comingSoon' | transloco"
+>
+  <input
+    id="recherche"
+    type="search"
+    aria-describedby="recherche-msg"
+    disabled
+    [placeholder]="'catalogue.searchPlaceholder' | transloco"
+  />
+</lib-field>
+
+<section aria-labelledby="surligne">
+  <h2 id="surligne">
+    {{ 'catalogue.highlighted' | transloco }}
+    <span class="example">{{ 'catalogue.example' | transloco }}</span>
+  </h2>
+  <lib-trace-card
+    [readers]="exampleReaders"
+    [readersLabel]="'catalogue.exampleReaders' | transloco"
+    book="Le Comte de Monte-Cristo · Alexandre Dumas"
+  >
+    « Il n’y a ni bonheur ni malheur en ce monde, il y a
+    <mark libMark>la comparaison d’un état à un autre</mark>, voilà tout. »
+  </lib-trace-card>
+</section>
