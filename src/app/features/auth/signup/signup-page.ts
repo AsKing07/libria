@@ -1,0 +1,112 @@
+import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+  type AbstractControl,
+  type ValidatorFn,
+} from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import type { SignUpFailure } from '../../../core/auth/auth.errors';
+import { AuthService } from '../../../core/auth/auth.service';
+import { LanguageService } from '../../../core/i18n/language.service';
+import { OnlineService } from '../../../core/network/online.service';
+import { Button, Field, Icon, PageHeader } from '../../../shared/ui';
+import { passwordsMatch } from './passwords-match';
+
+/** E-mail avec un domaine pointé (Validators.email seul accepte « a@b »). */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const PASSWORD_MIN_LENGTH = 8;
+/** required est une méthode statique : on l'enveloppe pour la passer sans perdre son contexte. */
+const required: ValidatorFn = (control) => Validators.required(control);
+
+/** LIB-14 · Inscription par e-mail et mot de passe. Le profil (rôle « user ») est créé en base par un trigger. */
+@Component({
+  selector: 'lib-signup-page',
+  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, Button, Field, Icon, PageHeader],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './signup-page.html',
+  styleUrl: './signup-page.scss',
+})
+export default class SignupPage {
+  private readonly auth = inject(AuthService);
+  private readonly language = inject(LanguageService);
+  private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly online = inject(OnlineService);
+
+  protected readonly min = PASSWORD_MIN_LENGTH;
+  protected readonly form = inject(NonNullableFormBuilder).group(
+    {
+      email: ['', [required, Validators.pattern(EMAIL_PATTERN)]],
+      password: ['', [required, Validators.minLength(PASSWORD_MIN_LENGTH)]],
+      confirm: ['', required],
+    },
+    { validators: passwordsMatch('password', 'confirm') },
+  );
+
+  protected readonly submitted = signal(false);
+  protected readonly pending = signal(false);
+  protected readonly failure = signal<SignUpFailure | null>(null);
+  protected readonly showPassword = signal(false);
+  /** E-mail auquel la confirmation a été envoyée (projet Supabase avec confirmation obligatoire). */
+  protected readonly sentTo = signal<string | null>(null);
+
+  constructor() {
+    // Dès que l'utilisateur corrige sa saisie, l'erreur renvoyée par le serveur disparaît.
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.failure.set(null));
+  }
+
+  /** Les erreurs s'affichent après avoir quitté le champ ou tenté d'envoyer : pas de rouge pendant la saisie. */
+  private shown(control: AbstractControl): boolean {
+    return control.invalid && (control.touched || this.submitted());
+  }
+
+  protected emailError(): string | null {
+    const c = this.form.controls.email;
+    if (this.failure() === 'email-taken') return 'auth.errors.email-taken-field';
+    if (!this.shown(c)) return null;
+    return c.hasError('required') ? 'auth.emailRequired' : 'auth.emailInvalid';
+  }
+
+  protected passwordError(): string | null {
+    const c = this.form.controls.password;
+    return this.shown(c) ? 'auth.passwordTooShort' : null;
+  }
+
+  protected confirmError(): string | null {
+    const c = this.form.controls.confirm;
+    const mismatch = this.form.hasError('passwordsMismatch') && (c.touched || this.submitted());
+    if (mismatch) return 'auth.confirmMismatch';
+    return this.shown(c) ? 'auth.confirmRequired' : null;
+  }
+
+  /** Accessibilité : le curseur va sur le premier champ à corriger. */
+  private focusFirstError(): void {
+    const first = (['email', 'password', 'confirm'] as const).find((name) =>
+      name === 'confirm' ? this.confirmError() !== null : this.form.controls[name].invalid,
+    );
+    if (first) this.host.nativeElement.querySelector<HTMLInputElement>('#' + first)?.focus();
+  }
+
+  protected async submit(): Promise<void> {
+    this.submitted.set(true);
+    this.failure.set(null);
+    if (this.pending()) return;
+    if (this.form.invalid) {
+      this.focusFirstError();
+      return;
+    }
+
+    this.pending.set(true);
+    const { email, password } = this.form.getRawValue();
+    const result = await this.auth.signUp(email.trim(), password, this.language.locale());
+    this.pending.set(false);
+
+    if (result.status === 'signed-in') await this.router.navigateByUrl('/');
+    else if (result.status === 'confirm-email') this.sentTo.set(email.trim());
+    else this.failure.set(result.reason);
+  }
+}

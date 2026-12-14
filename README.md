@@ -99,7 +99,7 @@ Si l’une de ces étapes échoue, regarde [Problèmes fréquents](#problèmes-f
 src/app/
   core/          services communs à toute l'appli (ne pas dupliquer)
     access/        niveaux d'accès : AccessService, featureGuard, access.rules.ts (+ tests)
-    supabase/      client Supabase (inject(SUPABASE)) et types de la base
+    supabase/      client Supabase chargé à la demande (`const supabase = await inject(SUPABASE)();`) et types de la base
     i18n/          langue (LanguageService) et chargement des traductions
     network/       état en ligne / hors ligne (OnlineService)
   shared/ui/     LA base visuelle : Button, Field, BookCard, EmptyState, ErrorState, LoadingCards, PageHeader, Mark, Icon
@@ -111,7 +111,7 @@ docs/            fiches projet et modèle de données
 e2e/             tests de bout en bout (Playwright)
 ```
 
-**Les 7 règles qui font échouer la CI ou la relecture :**
+**Les 8 règles qui font échouer la CI ou la relecture :**
 
 1. **Aucun `any`.** Une réponse d’API arrive en `unknown`, puis passe par une garde de type.
 2. **Composants standalone, signals et `@if` / `@for`**. Pas de NgModule, pas de `*ngIf` / `*ngFor`.
@@ -120,6 +120,7 @@ e2e/             tests de bout en bout (Playwright)
 5. **Tests unitaires sur la logique métier uniquement** (services, fonctions pures, validateurs) : au moins un test par règle de ta story.
 6. **La base ne change que par une nouvelle migration** dans `supabase/migrations/`, avec la mise à jour de [docs/modele-donnees.md](docs/modele-donnees.md).
 7. **Le design passe par la base commune** : composants de `src/app/shared/ui` et variables de `src/styles.scss`. Aucune couleur, taille ou rayon en dur. Avant de créer un composant, regarde la page http://localhost:4200/design ; règles dans [DESIGN.md](DESIGN.md). Cette base est un point de départ, pas un plan figé : un écran, un menu ou un composant peut s'ajouter ou changer, mais par une PR qui met aussi à jour `shared/ui`, la page `/design` et [DESIGN.md](DESIGN.md).
+8. **Une page = un dossier, trois fichiers.** Chaque page de `src/app/features` a son `.ts`, son `.html` et son `.scss` séparés (exemple : `features/auth/login/login-page.ts`, `.html`, `.scss`). `ng generate component` le fait déjà ; ESLint refuse un `template:` ou des `styles:` écrits dans le `.ts` d'une page. Seuls les petits composants de `shared/ui` gardent tout dans un fichier.
 
 Le détail est dans [CONTRIBUTING.md](CONTRIBUTING.md) ; les niveaux (visiteur, gratuit, Premium, admin) dans la [fiche projet complète](docs/fiche-projet-complete.pdf).
 

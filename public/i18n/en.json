@@ -38,7 +38,8 @@
       "subtitle": "To keep your books, favourites and reading traces.",
       "submit": "Create my account",
       "checkEmailTitle": "Check your inbox",
-      "checkEmailText": "We sent a confirmation link to {{email}}. Open it to activate your account."
+      "checkEmailText": "We sent a confirmation link to {{email}}. Open it to activate your account.",
+      "haveAccount": "Already have an account?"
     },
     "email": "Email address",
     "password": "Password",
@@ -58,7 +59,20 @@
       "invalid-email": "This email address was rejected. Please check it.",
       "rate-limit": "Too many attempts. Try again in a few minutes.",
       "network": "Libria can’t be reached. Check your connection and try again.",
-      "unknown": "Sign-up didn’t go through. Try again in a moment."
-    }
+      "unknown": "Sign-up didn’t go through. Try again in a moment.",
+      "invalid-credentials": "Incorrect email or password.",
+      "email-not-confirmed": "First confirm your email address with the link we sent you."
+    },
+    "login": {
+      "cta": "Log in",
+      "title": "Log in",
+      "subtitle": "Get back to your books, favourites and reading traces.",
+      "subtitleRequired": "Log in to access this space.",
+      "submit": "Log me in",
+      "noAccount": "No account yet?"
+    },
+    "passwordRequired": "Enter your password.",
+    "offlineLogin": "You need an internet connection to log in.",
+    "logout": "Log out"
   }
 }

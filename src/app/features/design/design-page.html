@@ -1,8 +1,13 @@
-<lib-page-header title="Système de design" subtitle="Les composants partagés de Libria et leurs états. Règles complètes : DESIGN.md." />
+<lib-page-header
+  title="Système de design"
+  subtitle="Les composants partagés de Libria et leurs états. Règles complètes : DESIGN.md."
+/>
 
 <section>
   <h2>Couleurs</h2>
-  <p class="note">La couleur ne sert qu’à signifier. Les couvertures de livres sont le seul contenu coloré libre.</p>
+  <p class="note">
+    La couleur ne sert qu’à signifier. Les couvertures de livres sont le seul contenu coloré libre.
+  </p>
   <ul class="swatches">
     @for (c of colors; track c.name) {
       <li>
@@ -16,11 +21,23 @@
 
 <section>
   <h2>Largeurs de page</h2>
-  <p class="note">Chaque page choisit sa largeur sur son <code>:host</code>. Les barres ci-dessous sont à l’échelle (réduites si l’écran est plus étroit).</p>
+  <p class="note">
+    Chaque page choisit sa largeur sur son <code>:host</code>. Les barres ci-dessous sont à
+    l’échelle (réduites si l’écran est plus étroit).
+  </p>
   <ul class="widths">
-    <li><span style="max-width: var(--content-form)"></span><code>--content-form</code> 30rem · inscription, connexion</li>
-    <li><span style="max-width: var(--content-narrow)"></span><code>--content-narrow</code> 46rem · fiche livre, lecture, profil</li>
-    <li><span style="max-width: var(--content-wide)"></span><code>--content-wide</code> 72rem · catalogue, grilles de cartes</li>
+    <li>
+      <span style="max-width: var(--content-form)"></span><code>--content-form</code> 30rem ·
+      inscription, connexion
+    </li>
+    <li>
+      <span style="max-width: var(--content-narrow)"></span><code>--content-narrow</code> 46rem ·
+      fiche livre, lecture, profil
+    </li>
+    <li>
+      <span style="max-width: var(--content-wide)"></span><code>--content-wide</code> 72rem ·
+      catalogue, grilles de cartes
+    </li>
   </ul>
 </section>
 
@@ -33,16 +50,24 @@
   <p class="t-sm">Texte secondaire · 14 px</p>
   <p class="reading">
     Texte d’un livre, en Source Serif : « Il n’y a ni bonheur ni malheur en ce monde, il y a
-    <mark libMark>la comparaison d’un état à un autre</mark>, <mark libMark owner="mine">voilà tout</mark>. »
+    <mark libMark>la comparaison d’un état à un autre</mark>,
+    <mark libMark owner="mine">voilà tout</mark>. »
   </p>
   <p class="note">Lime : surligné par d’autres lecteurs. Rose : surligné par moi.</p>
 </section>
 
 <section>
   <h2>Trace de lecture (signature)</h2>
-  <p class="note">Le passage surligné, les lecteurs qui l’ont surligné, le livre. Avatars sans couleur décorative.</p>
-  <lib-trace-card [readers]="readers" readersLabel="@lina, @tom.r et 212 lecteurs (exemple)" book="Le Comte de Monte-Cristo · Alexandre Dumas">
-    « Il n’y a ni bonheur ni malheur en ce monde, il y a <mark libMark>la comparaison d’un état à un autre</mark>, voilà tout. »
+  <p class="note">
+    Le passage surligné, les lecteurs qui l’ont surligné, le livre. Avatars sans couleur décorative.
+  </p>
+  <lib-trace-card
+    [readers]="readers"
+    readersLabel="@lina, @tom.r et 212 lecteurs (exemple)"
+    book="Le Comte de Monte-Cristo · Alexandre Dumas"
+  >
+    « Il n’y a ni bonheur ni malheur en ce monde, il y a
+    <mark libMark>la comparaison d’un état à un autre</mark>, voilà tout. »
   </lib-trace-card>
 </section>
 
@@ -63,7 +88,9 @@
       }
     </button>
     <button libButton type="button" disabled>Désactivé</button>
-    <button libButton variant="secondary" type="button"><lib-icon name="heart" [size]="16" />Avec icône</button>
+    <button libButton variant="secondary" type="button">
+      <lib-icon name="heart" [size]="16" />Avec icône
+    </button>
   </div>
   <button libButton type="button" [block]="true">Pleine largeur (formulaires mobiles)</button>
 </section>
@@ -71,11 +98,21 @@
 <section>
   <h2>Champs</h2>
   <div class="stack">
-    <lib-field label="Pseudo" inputId="d-pseudo" hint="3 à 30 caractères : lettres, chiffres, point, tiret.">
+    <lib-field
+      label="Pseudo"
+      inputId="d-pseudo"
+      hint="3 à 30 caractères : lettres, chiffres, point, tiret."
+    >
       <input id="d-pseudo" aria-describedby="d-pseudo-msg" placeholder="lecteur.du.soir" />
     </lib-field>
     <lib-field label="E-mail" inputId="d-email" error="Cette adresse n’a pas le bon format.">
-      <input id="d-email" type="email" aria-describedby="d-email-msg" value="lina@" aria-invalid="true" />
+      <input
+        id="d-email"
+        type="email"
+        aria-describedby="d-email-msg"
+        value="lina@"
+        aria-invalid="true"
+      />
     </lib-field>
   </div>
 </section>
@@ -89,7 +126,9 @@
     </lib-book-card>
     <lib-book-card [book]="books[1]" coverAlt="Couverture d’Orgueil et Préjugés (image absente)">
       <p context>Sans couverture : composition typographique automatique</p>
-      <button libButton actions variant="secondary" type="button"><lib-icon name="check" [size]="16" />Dans mes favoris</button>
+      <button libButton actions variant="secondary" type="button">
+        <lib-icon name="check" [size]="16" />Dans mes favoris
+      </button>
     </lib-book-card>
   </div>
 </section>
@@ -98,9 +137,16 @@
   <h2>États</h2>
   <div class="stack">
     <lib-loading-cards [count]="2" label="Chargement des livres" />
-    <lib-empty-state icon="heart" title="Aucun favori pour l’instant" text="Ajoutez un livre depuis sa fiche : il apparaîtra ici.">
+    <lib-empty-state
+      icon="heart"
+      title="Aucun favori pour l’instant"
+      text="Ajoutez un livre depuis sa fiche : il apparaîtra ici."
+    >
       <button libButton variant="secondary" type="button">Chercher un livre</button>
     </lib-empty-state>
-    <lib-error-state message="La recherche n’a pas répondu. Vérifiez votre connexion." retryLabel="Réessayer" />
+    <lib-error-state
+      message="La recherche n’a pas répondu. Vérifiez votre connexion."
+      retryLabel="Réessayer"
+    />
   </div>
 </section>

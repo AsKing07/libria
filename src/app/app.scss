@@ -43,6 +43,10 @@
 
 .account {
   display: inline-flex;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
   align-items: center;
   min-height: var(--tap);
   padding: 0 var(--space-4);

@@ -38,7 +38,8 @@
       "subtitle": "Pour garder vos livres, vos favoris et vos traces de lecture.",
       "submit": "Créer mon compte",
       "checkEmailTitle": "Vérifiez votre boîte mail",
-      "checkEmailText": "Nous avons envoyé un lien de confirmation à {{email}}. Ouvrez-le pour activer votre compte."
+      "checkEmailText": "Nous avons envoyé un lien de confirmation à {{email}}. Ouvrez-le pour activer votre compte.",
+      "haveAccount": "Déjà un compte ?"
     },
     "email": "Adresse e-mail",
     "password": "Mot de passe",
@@ -58,7 +59,20 @@
       "invalid-email": "Cette adresse e-mail est refusée. Vérifiez-la.",
       "rate-limit": "Trop de tentatives. Réessayez dans quelques minutes.",
       "network": "Impossible de joindre Libria. Vérifiez votre connexion et réessayez.",
-      "unknown": "L’inscription n’a pas abouti. Réessayez dans un instant."
-    }
+      "unknown": "L’inscription n’a pas abouti. Réessayez dans un instant.",
+      "invalid-credentials": "E-mail ou mot de passe incorrect.",
+      "email-not-confirmed": "Confirmez d’abord votre adresse e-mail avec le lien reçu par mail."
+    },
+    "login": {
+      "cta": "Se connecter",
+      "title": "Se connecter",
+      "subtitle": "Retrouvez vos livres, vos favoris et vos traces de lecture.",
+      "subtitleRequired": "Connectez-vous pour accéder à cet espace.",
+      "submit": "Me connecter",
+      "noAccount": "Pas encore de compte ?"
+    },
+    "passwordRequired": "Indiquez votre mot de passe.",
+    "offlineLogin": "Une connexion internet est nécessaire pour se connecter.",
+    "logout": "Se déconnecter"
   }
 }

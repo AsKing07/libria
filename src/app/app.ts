@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { environment } from '../environments/environment';
 import { CurrentUserStore } from './core/access/current-user.store';
+import { AuthService } from './core/auth/auth.service';
 import { LanguageService, type Locale } from './core/i18n/language.service';
 import { OfflineBanner } from './shared/offline-banner/offline-banner';
 import { Icon, type IconName } from './shared/ui';
@@ -23,6 +24,8 @@ interface NavItem {
 export class App {
   protected readonly language = inject(LanguageService);
   protected readonly user = inject(CurrentUserStore);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   protected readonly locales = environment.locales;
 
   /** Les 5 espaces de Libria. Une fonctionnalité pas encore livrée affiche la page « à venir ». */
@@ -42,6 +45,12 @@ export class App {
 
   protected onLanguageSelect(event: Event): void {
     if (event.target instanceof HTMLSelectElement) this.language.useCode(event.target.value);
+  }
+
+  /** LIB-15 : vide la session et renvoie à l'accueil. */
+  protected async signOut(): Promise<void> {
+    await this.auth.signOut();
+    await this.router.navigateByUrl('/');
   }
 
   protected switchTo(locale: Locale): void {
