@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink, type Params } from '@angular/router';
 import { BookCover } from './book-cover';
-import { FavoriteButton } from '../../features/favoris/favorite-button/favorite-button';
-import { workId } from '../../features/favoris/favorites.service';
 
 /** Ce qu'une carte livre affiche. Les fonctionnalités adaptent leurs données à ce format. */
 export interface BookCardData {
+  /** Identifiant du livre (contrat docs/contrat-identifiants-livres.md), utile aux actions de la page. */
   source?: string;
   sourceId?: string;
   title: string;
@@ -18,16 +17,22 @@ export interface BookCardData {
  * Carte livre : le mobilier est toujours le même (couverture, titre, auteurs, une ligne de contexte, actions).
  *   <lib-book-card [book]="b" [link]="['/livre', b.sourceId]" coverAlt="…">
  *     <p context>48 notes dans les marges</p>
- *     <!-- Le cœur est automatique avec source et sourceId. -->
+ *     <lib-favorite-button actions [book]="b" />
  *   </lib-book-card>
- * Le lien couvre le titre ; les boutons d'action restent indépendants.
+ * Le lien couvre le titre ; les boutons d'action restent indépendants. La carte reste générique :
+ * c'est la page qui choisit ses actions (shared/ui ne dépend d'aucune fonctionnalité).
  */
 @Component({
   selector: 'lib-book-card',
-  imports: [RouterLink, BookCover, FavoriteButton],
+  imports: [RouterLink, BookCover],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lib-book-cover [src]="book().coverUrl" [title]="book().title" [alt]="coverAlt()" [width]="72" />
+    <lib-book-cover
+      [src]="book().coverUrl"
+      [title]="book().title"
+      [alt]="coverAlt()"
+      [width]="72"
+    />
     <div class="body">
       <h3 class="title">
         @if (link(); as target) {
@@ -38,12 +43,7 @@ export interface BookCardData {
       </h3>
       <p class="meta">{{ meta() }}</p>
       <div class="context"><ng-content select="[context]" /></div>
-      <div class="actions">
-        @if (favoriteBook(); as item) {
-          <lib-favorite-button [book]="item" />
-        }
-        <ng-content select="[actions]" />
-      </div>
+      <div class="actions"><ng-content select="[actions]" /></div>
     </div>
   `,
   styles: `
@@ -92,12 +92,6 @@ export interface BookCardData {
   `,
 })
 export class BookCard {
-  protected readonly favoriteBook = computed(() => {
-    const book = this.book();
-    const { source, sourceId } = book;
-    if (!source || !sourceId || !workId({ source, sourceId })) return null;
-    return { ...book, source, sourceId };
-  });
   readonly book = input.required<BookCardData>();
   /** Destination du titre (commands du routerLink), ou null pour une carte non cliquable. */
   readonly link = input<readonly (string | number)[] | null>(null);

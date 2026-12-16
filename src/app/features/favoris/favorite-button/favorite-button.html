@@ -30,7 +30,7 @@
   </button>
 }
 @if (!favorites.network.online()) {
-  <span role="status">{{ 'favorites.offline' | transloco }}</span>
+  <span class="offline" role="status">{{ 'favorites.offline' | transloco }}</span>
 } @else if (error() && favorites.loggedIn()) {
-  <span role="alert">{{ 'favorites.error' | transloco }}</span>
+  <span class="error" role="alert">{{ 'favorites.error' | transloco }}</span>
 }

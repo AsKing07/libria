@@ -9,6 +9,7 @@ import {
   LoadingCards,
   PageHeader,
 } from '../../../shared/ui';
+import { FavoriteButton } from '../favorite-button/favorite-button';
 import { FavoritesService } from '../favorites.service';
 
 @Component({
@@ -22,6 +23,7 @@ import { FavoritesService } from '../favorites.service';
     ErrorState,
     LoadingCards,
     PageHeader,
+    FavoriteButton,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './favorites-page.html',

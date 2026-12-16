@@ -13,6 +13,8 @@ import {
   type Reader,
   TraceCard,
 } from '../../shared/ui';
+import { FavoriteButton } from '../favoris/favorite-button/favorite-button';
+import type { FavoriteBook } from '../favoris/favorites.service';
 
 /**
  * Catalogue visuel des composants partagés et de leurs états (route /design, développement seulement).
@@ -23,6 +25,7 @@ import {
   selector: 'lib-design-page',
   imports: [
     BookCard,
+    FavoriteButton,
     Button,
     EmptyState,
     ErrorState,
@@ -40,7 +43,7 @@ import {
 export default class DesignPage {
   protected readonly loading = signal(false);
 
-  protected readonly favoriteExample: BookCardData = {
+  protected readonly favoriteExample: FavoriteBook = {
     title: 'Fantastic Mr. Fox',
     authors: ['Roald Dahl'],
     source: 'openlibrary',

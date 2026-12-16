@@ -24,7 +24,15 @@ readonly subjects = computed(() => [
 
 ## Carte et fiche
 
-Fournir à `lib-book-card` le couple `source: 'openlibrary'` et `sourceId: 'OL45804W'` en plus des champs visuels. Aucun second bouton à ajouter. Les identifiants temporaires, ISBN et éditions ne déclenchent pas de cœur. La fiche réutilise le même bouton. Voir le [contrat de LIB-19](contrat-identifiants-livres.md).
+La carte livre (`shared/ui`) ne connaît pas les favoris : c'est la page qui ajoute le bouton dans l'emplacement `actions` :
+
+```html
+<lib-book-card [book]="book" [link]="['/livre', book.sourceId]" coverAlt="…">
+  <lib-favorite-button actions [book]="book" />
+</lib-book-card>
+```
+
+Le livre doit porter `source: 'openlibrary'` et `sourceId: 'OL45804W'` ; avec un identifiant d'édition ou un ISBN, le service refuse l'ajout. La fiche réutilise le même bouton. Voir le [contrat de LIB-19](contrat-identifiants-livres.md).
 
 Le bouton du visiteur ouvre la connexion et conserve la page de retour. Le lecteur confirme ensuite son choix. `isFavorite(book)` lit l’état local. `toggle(book)` renvoie une promesse de booléen et bloque les clics concurrents pendant l’écriture.
 

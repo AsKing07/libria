@@ -4,5 +4,11 @@
 }
 span {
   font-size: var(--text-sm);
+}
+/* Hors connexion : une information, pas une erreur. */
+.offline {
+  color: var(--ink-soft);
+}
+.error {
   color: var(--danger);
 }

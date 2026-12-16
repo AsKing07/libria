@@ -124,7 +124,9 @@
     [book]="favoriteExample"
     [link]="['/livre', 'OL45804W']"
     coverAlt="Couverture de Fantastic Mr. Fox"
-  />
+  >
+    <lib-favorite-button actions [book]="favoriteExample" />
+  </lib-book-card>
   <div class="stack">
     <lib-book-card [book]="books[0]" coverAlt="Couverture du Comte de Monte-Cristo">
       <p context><mark libMark class="num">48 notes</mark> dans les marges</p>

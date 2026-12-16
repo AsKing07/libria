@@ -5,12 +5,12 @@
     "remove": "Retirer des favoris",
     "label": "{{action}} — {{title}}",
     "retry": "Recharger les favoris",
-    "error": "Impossible de mettre à jour les favoris. Réessaie.",
-    "offline": "Reconnecte-toi à Internet pour gérer tes favoris.",
+    "error": "Impossible de mettre à jour les favoris. Réessayez.",
+    "offline": "Reconnectez-vous à Internet pour gérer vos favoris.",
     "loading": "Chargement des favoris",
     "catalogue": "Voir le catalogue",
     "empty": "Aucun favori",
-    "hint": "Utilise le cœur sur une fiche ou une carte pour retrouver le livre ici.",
+    "hint": "Utilisez le cœur sur une fiche livre pour retrouver le livre ici.",
     "cover": "Couverture de {{title}}"
   },
   "app": {

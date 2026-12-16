@@ -10,7 +10,7 @@
     "loading": "Loading favourites",
     "catalogue": "Browse catalogue",
     "empty": "No favourites yet",
-    "hint": "Use the heart on a book page or card to save it here.",
+    "hint": "Use the heart on a book page to save it here.",
     "cover": "Cover of {{title}}"
   },
   "app": {
