@@ -1,0 +1,147 @@
+@switch (state().type) {
+  @case ('loading') {
+    <lib-loading-cards [count]="1" [label]="'bookDetail.loading' | transloco" />
+  }
+  @case ('loaded') {
+    @if (loadedBook(); as detail) {
+      <article class="detail" [attr.aria-label]="detail.title">
+        <div class="cover-column">
+          <lib-book-cover
+            [src]="detail.coverUrl"
+            [title]="detail.title"
+            [alt]="'bookDetail.coverAlt' | transloco: { title: detail.title }"
+            [width]="240"
+          />
+        </div>
+
+        <div class="content">
+          <lib-page-header
+            [title]="detail.title"
+            [subtitle]="
+              detail.authors.length
+                ? detail.authors.join(', ')
+                : ('bookDetail.authorUnknown' | transloco)
+            "
+            [back]="['/']"
+            [backLabel]="'common.back' | transloco"
+          />
+
+          <dl class="metadata">
+            @if (detail.publishedYear; as year) {
+              <div>
+                <dt>{{ 'bookDetail.year' | transloco }}</dt>
+                <dd class="num">{{ year }}</dd>
+              </div>
+            }
+            @if (detail.pageCount; as pages) {
+              <div>
+                <dt>{{ 'bookDetail.pagesEdition' | transloco }}</dt>
+                <dd class="num">{{ pages }}</dd>
+              </div>
+            }
+          </dl>
+
+          @if (detail.subjects.length) {
+            <ul class="genres" [attr.aria-label]="'bookDetail.genres' | transloco">
+              @for (subject of detail.subjects; track subject) {
+                <li>{{ subject }}</li>
+              }
+            </ul>
+          }
+
+          <div
+            class="actions"
+            role="group"
+            [attr.aria-label]="'bookDetail.actions.label' | transloco"
+          >
+            <a libButton variant="primary" [href]="readUrl(detail)" target="_blank" rel="noopener">
+              <lib-icon name="book-open" [size]="18" />
+              {{ 'bookDetail.actions.consultOpenLibrary' | transloco }}
+            </a>
+            <button libButton variant="secondary" type="button" disabled>
+              <lib-icon name="heart" [size]="18" />
+              {{ 'bookDetail.actions.favoriteSoon' | transloco }}
+            </button>
+            <button libButton variant="secondary" type="button" disabled>
+              <lib-icon name="library" [size]="18" />
+              {{ 'bookDetail.actions.librarySoon' | transloco }}
+            </button>
+          </div>
+
+          <section class="description">
+            <h2>{{ 'bookDetail.description' | transloco }}</h2>
+            @if (detail.description; as description) {
+              <p>{{ description }}</p>
+            } @else {
+              <p class="muted">{{ 'bookDetail.descriptionMissing' | transloco }}</p>
+            }
+          </section>
+
+          <section class="formats" [attr.aria-labelledby]="'formats-heading'">
+            <h2 id="formats-heading">{{ 'bookDetail.formats.title' | transloco }}</h2>
+            <ul>
+              <li>
+                <span>{{ 'bookDetail.formats.ebook' | transloco }}</span>
+                <strong>{{ formatKey(detail.formats.ebook) | transloco }}</strong>
+              </li>
+              <li>
+                <span>{{ 'bookDetail.formats.audiobook' | transloco }}</span>
+                <strong>{{ formatKey(detail.formats.audiobook) | transloco }}</strong>
+              </li>
+              <li>
+                <span>{{ 'bookDetail.formats.preview' | transloco }}</span>
+                <strong>{{ formatKey(detail.formats.preview) | transloco }}</strong>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </article>
+    }
+  }
+  @case ('invalid') {
+    <lib-empty-state
+      icon="book-open"
+      [title]="'bookDetail.invalidTitle' | transloco"
+      [text]="'bookDetail.invalidText' | transloco"
+    >
+      <a libButton variant="secondary" routerLink="/">{{ 'soon.back' | transloco }}</a>
+    </lib-empty-state>
+  }
+  @case ('not-found') {
+    <lib-empty-state
+      icon="book-open"
+      [title]="'bookDetail.notFoundTitle' | transloco"
+      [text]="'bookDetail.notFoundText' | transloco"
+    >
+      <a libButton variant="secondary" routerLink="/">{{ 'soon.back' | transloco }}</a>
+    </lib-empty-state>
+  }
+  @case ('network') {
+    <lib-error-state
+      [message]="'bookDetail.networkError' | transloco"
+      [retryLabel]="'bookDetail.retry' | transloco"
+      (retry)="retry()"
+    />
+  }
+  @case ('timeout') {
+    <lib-error-state
+      [message]="'bookDetail.timeoutError' | transloco"
+      [retryLabel]="'bookDetail.retry' | transloco"
+      (retry)="retry()"
+    />
+  }
+  @case ('invalid-data') {
+    <lib-error-state
+      [message]="'bookDetail.invalidDataError' | transloco"
+      [retryLabel]="'bookDetail.retry' | transloco"
+      (retry)="retry()"
+    />
+  }
+  @case ('api') {
+    <lib-error-state
+      [message]="'bookDetail.apiError' | transloco"
+      [retryLabel]="'bookDetail.retry' | transloco"
+      (retry)="retry()"
+    />
+  }
+}
