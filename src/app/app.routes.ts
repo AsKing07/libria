@@ -13,14 +13,47 @@ const aVenir = () => import('./features/a-venir/a-venir-page');
  */
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./features/catalogue/catalogue-page') },
-  { path: 'livre/:id', loadComponent: () => import('./features/catalogue/book-detail/book-detail-page') },
-  { path: 'inscription', canMatch: [guestGuard], loadComponent: () => import('./features/auth/signup/signup-page') },
-  { path: 'connexion', canMatch: [guestGuard], loadComponent: () => import('./features/auth/login/login-page') },
-  { path: 'decouvrir', canMatch: [featureGuard('match')], loadComponent: aVenir, data: { title: 'nav.discover', icon: 'compass' } },
-  { path: 'bibliotheque', canMatch: [featureGuard('library')], loadComponent: aVenir, data: { title: 'nav.library', icon: 'library' } },
-  { path: 'groupes', canMatch: [featureGuard('groupsJoin')], loadComponent: aVenir, data: { title: 'nav.groups', icon: 'users' } },
-  { path: 'profil', canMatch: [authGuard], loadComponent: aVenir, data: { title: 'nav.profile', icon: 'user' } },
+  {
+    path: 'livre/:id',
+    loadComponent: () => import('./features/catalogue/book-detail/book-detail-page'),
+  },
+  {
+    path: 'inscription',
+    canMatch: [guestGuard],
+    loadComponent: () => import('./features/auth/signup/signup-page'),
+  },
+  {
+    path: 'connexion',
+    canMatch: [guestGuard],
+    loadComponent: () => import('./features/auth/login/login-page'),
+  },
+  {
+    path: 'decouvrir',
+    canMatch: [featureGuard('match')],
+    loadComponent: aVenir,
+    data: { title: 'nav.discover', icon: 'compass' },
+  },
+  { path: 'bibliotheque', pathMatch: 'full', redirectTo: 'bibliotheque/favoris' },
+  {
+    path: 'bibliotheque/favoris',
+    canMatch: [featureGuard('library')],
+    loadComponent: () => import('./features/favoris/favorites-page/favorites-page'),
+  },
+  {
+    path: 'groupes',
+    canMatch: [featureGuard('groupsJoin')],
+    loadComponent: aVenir,
+    data: { title: 'nav.groups', icon: 'users' },
+  },
+  {
+    path: 'profil',
+    canMatch: [authGuard],
+    loadComponent: aVenir,
+    data: { title: 'nav.profile', icon: 'user' },
+  },
   // Catalogue des composants partagés, pour l'équipe : disponible en développement seulement.
-  ...(isDevMode() ? [{ path: 'design', loadComponent: () => import('./features/design/design-page') }] : []),
+  ...(isDevMode()
+    ? [{ path: 'design', loadComponent: () => import('./features/design/design-page') }]
+    : []),
   { path: '**', redirectTo: '' },
 ];

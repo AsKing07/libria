@@ -1,0 +1,34 @@
+<lib-page-header
+  [title]="'favorites.title' | transloco"
+  [back]="['/']"
+  [backLabel]="'favorites.catalogue' | transloco"
+/>
+@if (!favorites.network.online()) {
+  <p role="status">{{ 'favorites.offline' | transloco }}</p>
+} @else if (favorites.loading()) {
+  <lib-loading-cards [label]="'favorites.loading' | transloco" />
+} @else if (favorites.failed()) {
+  <lib-error-state
+    [message]="'favorites.error' | transloco"
+    [retryLabel]="'favorites.retry' | transloco"
+    (retry)="favorites.reload()"
+  />
+} @else {
+  @for (book of favorites.books(); track book.id) {
+    <lib-book-card
+      [book]="book"
+      [link]="['/livre', book.sourceId]"
+      [coverAlt]="'favorites.cover' | transloco: { title: book.title }"
+    >
+      <lib-favorite-button actions [book]="book" />
+    </lib-book-card>
+  } @empty {
+    <lib-empty-state
+      icon="heart"
+      [title]="'favorites.empty' | transloco"
+      [text]="'favorites.hint' | transloco"
+    >
+      <a libButton routerLink="/">{{ 'favorites.catalogue' | transloco }}</a>
+    </lib-empty-state>
+  }
+}

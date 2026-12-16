@@ -74,11 +74,7 @@
                 </span>
               </a>
             }
-            <button libButton variant="secondary" type="button" disabled>
-              <lib-icon name="heart" [size]="18" />
-              {{ 'bookDetail.actions.favorite' | transloco }}
-              <span class="soon">{{ 'bookDetail.actions.soon' | transloco }}</span>
-            </button>
+            <lib-favorite-button [book]="detail" />
             <button libButton variant="secondary" type="button" disabled>
               <lib-icon name="library" [size]="18" />
               {{ 'bookDetail.actions.library' | transloco }}

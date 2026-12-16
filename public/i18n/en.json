@@ -1,4 +1,18 @@
 {
+  "favorites": {
+    "title": "My favourites",
+    "add": "Add to favourites",
+    "remove": "Remove from favourites",
+    "label": "{{action}} — {{title}}",
+    "retry": "Reload favourites",
+    "error": "Could not update favourites. Try again.",
+    "offline": "Go online to manage your favourites.",
+    "loading": "Loading favourites",
+    "catalogue": "Browse catalogue",
+    "empty": "No favourites yet",
+    "hint": "Use the heart on a book page to save it here.",
+    "cover": "Cover of {{title}}"
+  },
   "app": {
     "language": "Language",
     "skipToContent": "Skip to content"

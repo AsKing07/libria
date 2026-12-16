@@ -4,6 +4,9 @@ import { BookCover } from './book-cover';
 
 /** Ce qu'une carte livre affiche. Les fonctionnalités adaptent leurs données à ce format. */
 export interface BookCardData {
+  /** Identifiant du livre (contrat docs/contrat-identifiants-livres.md), utile aux actions de la page. */
+  source?: string;
+  sourceId?: string;
   title: string;
   authors: readonly string[];
   coverUrl: string | null;
@@ -12,18 +15,24 @@ export interface BookCardData {
 
 /**
  * Carte livre : le mobilier est toujours le même (couverture, titre, auteurs, une ligne de contexte, actions).
- *   <lib-book-card [book]="b" [link]="['/livre', b.id]" coverAlt="…">
+ *   <lib-book-card [book]="b" [link]="['/livre', b.sourceId]" coverAlt="…">
  *     <p context>48 notes dans les marges</p>
- *     <button libButton actions type="button">Ajouter aux favoris</button>
+ *     <lib-favorite-button actions [book]="b" />
  *   </lib-book-card>
- * Le lien couvre le titre ; les boutons d'action restent indépendants.
+ * Le lien couvre le titre ; les boutons d'action restent indépendants. La carte reste générique :
+ * c'est la page qui choisit ses actions (shared/ui ne dépend d'aucune fonctionnalité).
  */
 @Component({
   selector: 'lib-book-card',
   imports: [RouterLink, BookCover],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lib-book-cover [src]="book().coverUrl" [title]="book().title" [alt]="coverAlt()" [width]="72" />
+    <lib-book-cover
+      [src]="book().coverUrl"
+      [title]="book().title"
+      [alt]="coverAlt()"
+      [width]="72"
+    />
     <div class="body">
       <h3 class="title">
         @if (link(); as target) {

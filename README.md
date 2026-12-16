@@ -84,6 +84,13 @@ npm run test:ci
 
 Si l’une de ces étapes échoue, regarde [Problèmes fréquents](#problèmes-fréquents) avant de demander de l’aide.
 
+### Tester les favoris (LIB-27)
+
+Ouvre [une fiche](http://localhost:4200/livre/OL45804W). Le cœur invite le visiteur à se connecter.
+Une fois connecté, ajoute le livre, puis ouvre **Bibliothèque → Mes favoris** et recharge la page.
+Le titre rouvre la fiche. Retire le livre avec le cœur de sa carte et vérifie la liste vide si c’était le dernier.
+Voir le [contrat des favoris](docs/contrat-favoris.md) pour les identifiants et les tests entre comptes.
+
 ## Étape 6 · Comprendre le projet en 5 minutes
 
 **Un seul dépôt, deux parties :**
