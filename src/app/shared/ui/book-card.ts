@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, type Params } from '@angular/router';
 import { BookCover } from './book-cover';
 
 /** Ce qu'une carte livre affiche. Les fonctionnalités adaptent leurs données à ce format. */
@@ -27,7 +27,7 @@ export interface BookCardData {
     <div class="body">
       <h3 class="title">
         @if (link(); as target) {
-          <a [routerLink]="target">{{ book().title }}</a>
+          <a [routerLink]="target" [queryParams]="queryParams()">{{ book().title }}</a>
         } @else {
           {{ book().title }}
         }
@@ -86,6 +86,7 @@ export class BookCard {
   readonly book = input.required<BookCardData>();
   /** Destination du titre (commands du routerLink), ou null pour une carte non cliquable. */
   readonly link = input<readonly (string | number)[] | null>(null);
+  readonly queryParams = input<Params | null>(null);
   readonly coverAlt = input.required<string>();
 
   protected readonly meta = computed(() => {

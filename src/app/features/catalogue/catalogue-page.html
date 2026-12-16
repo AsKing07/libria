@@ -4,31 +4,124 @@
     {{ 'catalogue.greeting' | transloco: { name: me.display_name ?? '@' + me.username } }}
   </p>
 }
+
 <lib-field
   [label]="'catalogue.searchLabel' | transloco"
   inputId="recherche"
-  [hint]="'catalogue.comingSoon' | transloco"
+  [hint]="'catalogue.searchHint' | transloco"
 >
   <input
     id="recherche"
     type="search"
-    aria-describedby="recherche-msg"
-    disabled
+    [formControl]="catalogue.searchControl"
     [placeholder]="'catalogue.searchPlaceholder' | transloco"
+    autocomplete="off"
   />
 </lib-field>
 
-<section aria-labelledby="surligne">
-  <h2 id="surligne">
-    {{ 'catalogue.highlighted' | transloco }}
-    <span class="example">{{ 'catalogue.example' | transloco }}</span>
-  </h2>
-  <lib-trace-card
-    [readers]="exampleReaders"
-    [readersLabel]="'catalogue.exampleReaders' | transloco"
-    book="Le Comte de Monte-Cristo · Alexandre Dumas"
-  >
-    « Il n’y a ni bonheur ni malheur en ce monde, il y a
-    <mark libMark>la comparaison d’un état à un autre</mark>, voilà tout. »
-  </lib-trace-card>
-</section>
+@if (catalogue.loading() && catalogue.books().length === 0) {
+  <lib-loading-cards [count]="4" [label]="'catalogue.searching' | transloco" />
+}
+
+@if (catalogue.loading() && catalogue.books().length > 0) {
+  <p class="searching" role="status">{{ 'catalogue.searching' | transloco }}</p>
+}
+
+@if (catalogue.error() === 'offline') {
+  <div class="offline-state" role="status">
+    <p>{{ 'catalogue.offlineSearch' | transloco }}</p>
+    <button libButton variant="secondary" type="button" (click)="catalogue.retry()">
+      {{ 'catalogue.retry' | transloco }}
+    </button>
+  </div>
+} @else if (catalogue.error(); as errorMessage) {
+  <lib-error-state
+    [message]="errorMessage | transloco"
+    [retryLabel]="'catalogue.retry' | transloco"
+    (retry)="catalogue.retry()"
+  />
+}
+
+@if (
+  catalogue.hasSearched() &&
+  !catalogue.loading() &&
+  !catalogue.error() &&
+  catalogue.books().length === 0
+) {
+  <lib-empty-state
+    icon="search"
+    [title]="'catalogue.noResultsTitle' | transloco"
+    [text]="'catalogue.noResultsText' | transloco: { query: catalogue.query() }"
+  />
+}
+
+@if (catalogue.books().length > 0) {
+  <section class="results" aria-labelledby="resultats">
+    <h2 id="resultats">
+      @if (catalogue.query()) {
+        {{ 'catalogue.resultsTitle' | transloco }}
+      } @else {
+        {{ 'catalogue.browsingGenre' | transloco: { genre: catalogue.subject() } }}
+      }
+    </h2>
+    <p class="result-count" aria-live="polite">
+      {{ resultLabel(catalogue.totalResults()) | transloco: { count: catalogue.totalResults() } }}
+    </p>
+    <div class="book-grid">
+      @for (book of catalogue.books(); track book.source + ':' + book.sourceId) {
+        <lib-book-card
+          [book]="book"
+          [coverAlt]="'catalogue.coverAlt' | transloco: { title: book.title }"
+          [link]="['/livre', book.source, book.sourceId]"
+          [queryParams]="{ q: catalogue.query() || null }"
+        />
+      }
+    </div>
+    @if (catalogue.totalPages() > 1) {
+      <nav class="pagination" [attr.aria-label]="'catalogue.pagination' | transloco">
+        <button
+          libButton
+          variant="secondary"
+          type="button"
+          [disabled]="catalogue.currentPage() <= 1"
+          (click)="catalogue.loadPreviousPage()"
+        >
+          {{ 'catalogue.previousPage' | transloco }}
+        </button>
+        <span aria-live="polite">
+          {{
+            'catalogue.pageIndicator'
+              | transloco: { current: catalogue.currentPage(), total: catalogue.totalPages() }
+          }}
+        </span>
+        <button
+          libButton
+          variant="secondary"
+          type="button"
+          [loading]="catalogue.loading()"
+          [disabled]="!catalogue.hasMore()"
+          (click)="catalogue.loadNextPage()"
+        >
+          {{ 'catalogue.nextPage' | transloco }}
+        </button>
+      </nav>
+    }
+  </section>
+}
+
+@if (!catalogue.query()) {
+  <section class="highlights d-none" aria-labelledby="surligne">
+    <h2 id="surligne">
+      {{ 'catalogue.highlighted' | transloco }}
+      <span class="example">{{ 'catalogue.example' | transloco }}</span>
+    </h2>
+    <lib-trace-card
+      [readers]="exampleReaders"
+      [readersLabel]="'catalogue.exampleReaders' | transloco"
+      book="Le Comte de Monte-Cristo · Alexandre Dumas"
+     >
+      « Il n’y a ni bonheur ni malheur en ce monde, il y a
+      <mark libMark>la comparaison d’un état à un autre</mark>, voilà tout. »
+    </lib-trace-card>
+  </section>
+}
