@@ -52,11 +52,12 @@
     "notFoundText": "No book matches this identifier.",
     "actions": {
       "label": "Book actions",
-      "consultOpenLibrary": "View on Open Library",
       "read": "Read",
-      "readUnavailable": "Reading not verified",
-      "favoriteSoon": "Favourite coming soon",
-      "librarySoon": "Library coming soon"
+      "preview": "Preview",
+      "onOpenLibrary": "on Open Library",
+      "favorite": "Favourite",
+      "library": "Library",
+      "soon": "Soon"
     },
     "formats": {
       "title": "Available formats",
@@ -66,7 +67,12 @@
       "available": "Available",
       "unavailable": "Unavailable",
       "unverified": "Not verified"
-    }
+    },
+    "descriptionLoading": "Looking for a summary…",
+    "descriptionOtherLanguage": "This summary is only available in {{language}}.",
+    "sourceWikipedia": "Source: Wikipedia",
+    "originalDescription": "Original summary (Open Library)",
+    "originalDescriptionIn": "Original summary in {{language}} (Open Library)"
   },
   "auth": {
     "signup": {

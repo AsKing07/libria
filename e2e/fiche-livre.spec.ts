@@ -2,6 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 /** La fiche interroge aussi la recherche Open Library (année, formats) : réponse vide par défaut. */
 async function mockSearch(page: Page, doc: Record<string, unknown> | null = null): Promise<void> {
+  await page.route('https://www.wikidata.org/**', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ query: { search: [] } }),
+    }),
+  );
   await page.route('https://openlibrary.org/search.json**', (route) =>
     route.fulfill({
       contentType: 'application/json',
@@ -57,7 +63,7 @@ test('affiche une fiche complète, se recharge et passe en anglais', async ({ pa
   await expect(page.getByText('Roald Dahl')).toBeVisible();
   await expect(page.getByText('Pages (édition)')).toBeVisible();
   await expect(page.getByText('1970')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Consulter sur Open Library' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Lire/ })).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Fantastic Mr. Fox' })).toBeVisible();
@@ -67,7 +73,7 @@ test('affiche une fiche complète, se recharge et passe en anglais', async ({ pa
   await page.screenshot({ path: testInfo.outputPath('lib-19-mobile.png'), fullPage: true });
 
   await page.getByRole('button', { name: 'EN', exact: true }).click();
-  await expect(page.getByRole('link', { name: 'View on Open Library' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Read/ })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
 
@@ -83,7 +89,7 @@ test('charge un livre par les véritables endpoints Open Library', async ({ page
   await expect(page.getByRole('heading', { name: 'Fantastic Mr Fox' })).toBeVisible({
     timeout: 20_000,
   });
-  await expect(page.getByRole('link', { name: 'Consulter sur Open Library' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Lire/ })).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath('lib-19-live-desktop.png'),
     fullPage: true,
