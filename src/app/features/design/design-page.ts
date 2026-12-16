@@ -40,6 +40,14 @@ import {
 export default class DesignPage {
   protected readonly loading = signal(false);
 
+  protected readonly favoriteExample: BookCardData = {
+    title: 'Fantastic Mr. Fox',
+    authors: ['Roald Dahl'],
+    source: 'openlibrary',
+    sourceId: 'OL45804W',
+    coverUrl: null,
+  };
+
   protected readonly books: readonly BookCardData[] = [
     {
       title: 'Le Comte de Monte-Cristo',

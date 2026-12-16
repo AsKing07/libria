@@ -1,0 +1,36 @@
+@if (favorites.failed() && favorites.network.online()) {
+  <button libButton variant="secondary" type="button" (click)="favorites.reload()">
+    {{ 'favorites.retry' | transloco }}
+  </button>
+} @else {
+  <button
+    libButton
+    type="button"
+    [variant]="selected() ? 'primary' : 'secondary'"
+    [disabled]="
+      !favorites.restored() ||
+      favorites.loading() ||
+      !!favorites.pending() ||
+      !favorites.network.online()
+    "
+    [loading]="saving() || (favorites.loading() && favorites.network.online())"
+    [attr.aria-pressed]="selected()"
+    [attr.aria-label]="
+      'favorites.label'
+        | transloco
+          : {
+              action: ((selected() ? 'favorites.remove' : 'favorites.add') | transloco),
+              title: book().title,
+            }
+    "
+    (click)="toggle()"
+  >
+    <lib-icon name="heart" [size]="18" />
+    {{ (selected() ? 'favorites.remove' : 'favorites.add') | transloco }}
+  </button>
+}
+@if (!favorites.network.online()) {
+  <span role="status">{{ 'favorites.offline' | transloco }}</span>
+} @else if (error() && favorites.loggedIn()) {
+  <span role="alert">{{ 'favorites.error' | transloco }}</span>
+}

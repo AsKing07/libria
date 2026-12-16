@@ -1,0 +1,8 @@
+:host {
+  display: grid;
+  gap: var(--space-1);
+}
+span {
+  font-size: var(--text-sm);
+  color: var(--danger);
+}

@@ -13,6 +13,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { OnlineService } from '../../../core/network/online.service';
+import { FavoriteButton } from '../../favoris/favorite-button/favorite-button';
 import {
   BookCover,
   Button,
@@ -45,6 +46,7 @@ type DetailState =
 @Component({
   selector: 'lib-book-detail-page',
   imports: [
+    FavoriteButton,
     TranslocoPipe,
     RouterLink,
     BookCover,

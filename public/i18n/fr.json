@@ -1,4 +1,18 @@
 {
+  "favorites": {
+    "title": "Mes favoris",
+    "add": "Ajouter aux favoris",
+    "remove": "Retirer des favoris",
+    "label": "{{action}} — {{title}}",
+    "retry": "Recharger les favoris",
+    "error": "Impossible de mettre à jour les favoris. Réessaie.",
+    "offline": "Reconnecte-toi à Internet pour gérer tes favoris.",
+    "loading": "Chargement des favoris",
+    "catalogue": "Voir le catalogue",
+    "empty": "Aucun favori",
+    "hint": "Utilise le cœur sur une fiche ou une carte pour retrouver le livre ici.",
+    "cover": "Couverture de {{title}}"
+  },
   "app": {
     "language": "Langue",
     "skipToContent": "Aller au contenu"
