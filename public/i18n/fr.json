@@ -21,16 +21,23 @@
     "resultCountSingular": "{{count}} livre trouvé",
     "resultCountPlural": "{{count}} livres trouvés",
     "browsingGenre": "Sélection · {{genre}}",
-    "bookDetails": "Fiche du livre",
     "coverAlt": "Couverture de {{title}}",
     "pagination": "Pagination du catalogue",
     "previousPage": "Précédent",
     "nextPage": "Suivant",
     "pageIndicator": "Page {{current}} sur {{total}}",
-    "highlighted": "Surligné cette semaine",
-    "example": "Exemple",
-    "exampleReaders": "@lina, @tom.r et 212 lecteurs",
-    "greeting": "Bonjour {{name}} !"
+    "greeting": "Bonjour {{name}} !",
+    "genres": {
+      "label": "Genres",
+      "fantasy": "Fantasy",
+      "scienceFiction": "Science-fiction",
+      "mystery": "Policier",
+      "thriller": "Thriller",
+      "romance": "Romance",
+      "horror": "Horreur",
+      "youth": "Jeunesse",
+      "comics": "BD et romans graphiques"
+    }
   },
   "nav": {
     "label": "Navigation principale",

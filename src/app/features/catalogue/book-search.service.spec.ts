@@ -23,13 +23,17 @@ describe('BookSearchService', () => {
     service.search('Alexandre Dumas', 2).subscribe((page) => (result = page));
 
     const request = http.expectOne(
-      (req) => req.url === 'https://openlibrary.org/search.json' && req.params.get('q') === 'Alexandre Dumas',
+      (req) =>
+        req.url === 'https://openlibrary.org/search.json' &&
+        req.params.get('q') === 'Alexandre Dumas',
     );
     expect(request.request.params.get('page')).toBe('2');
     expect(request.request.params.get('limit')).toBe('20');
     request.flush({ numFound: 0, docs: [] });
     expect(result).toEqual({ items: [], totalResults: 0, totalPages: 0, hasMore: false });
-    expect(request.request.params.get('fields')).toContain('key,title,author_name,first_publish_year,cover_i');
+    expect(request.request.params.get('fields')).toContain(
+      'key,title,author_name,first_publish_year,cover_i',
+    );
   });
 
   it('uses the ISBN search parameter for ISBN-shaped input', () => {
@@ -46,7 +50,9 @@ describe('BookSearchService', () => {
     service.browseBySubject('fantasy', 2).subscribe((page) => (totalResults = page.totalResults));
 
     const request = http.expectOne(
-      (req) => req.url === 'https://openlibrary.org/search.json' && req.params.get('subject') === 'fantasy',
+      (req) =>
+        req.url === 'https://openlibrary.org/search.json' &&
+        req.params.get('subject') === 'fantasy',
     );
     expect(request.request.params.get('page')).toBe('2');
     request.flush({ numFound: 45, docs: [] });

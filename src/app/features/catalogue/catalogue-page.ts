@@ -1,24 +1,19 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type ElementRef,
+  effect,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CurrentUserStore } from '../../core/access/current-user.store';
-import {
-  BookCard,
-  Button,
-  EmptyState,
-  ErrorState,
-  Field,
-  LoadingCards,
-  Mark,
-  type Reader,
-  TraceCard,
-} from '../../shared/ui';
+import { BookCard, Button, EmptyState, ErrorState, Field, LoadingCards } from '../../shared/ui';
+import { CATALOGUE_GENRES } from './catalogue-genres';
 import { CatalogueSearchStore } from './catalogue-search.store';
 
-/**
- * Catalogue de livres Open Library. La trace d'exemple sera remplacée par les vrais
- * surlignages dans l'epic Annotations.
- */
+/** Catalogue de livres Open Library : recherche (titre, auteur, ISBN) et consultation par genre. */
 @Component({
   selector: 'lib-catalogue-page',
   imports: [
@@ -30,8 +25,6 @@ import { CatalogueSearchStore } from './catalogue-search.store';
     ErrorState,
     Field,
     LoadingCards,
-    Mark,
-    TraceCard,
   ],
   providers: [CatalogueSearchStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,15 +34,29 @@ import { CatalogueSearchStore } from './catalogue-search.store';
 export default class CataloguePage {
   protected readonly user = inject(CurrentUserStore);
   protected readonly catalogue = inject(CatalogueSearchStore);
+  protected readonly genres = CATALOGUE_GENRES;
+  private readonly resultsHeading = viewChild<ElementRef<HTMLElement>>('resultsHeading');
+  /** Après « Précédent » ou « Suivant », on ramène l'utilisateur en haut des nouveaux résultats. */
+  private pageChangePending = false;
+
+  constructor() {
+    effect(() => {
+      this.catalogue.currentPage();
+      if (this.catalogue.loading() || !this.pageChangePending) {
+        return;
+      }
+      this.pageChangePending = false;
+      // Le focus suit le défilement : un lecteur d'écran annonce le titre des résultats.
+      this.resultsHeading()?.nativeElement.focus();
+    });
+  }
+
+  protected goToPage(page: number): void {
+    this.pageChangePending = true;
+    this.catalogue.loadPage(page);
+  }
 
   protected resultLabel(count: number): string {
     return count === 1 ? 'catalogue.resultCountSingular' : 'catalogue.resultCountPlural';
   }
-
-  /** Lecteurs fictifs, signalés « Exemple » à l'écran (aucun chiffre d'usage réel n'est inventé). */
-  protected readonly exampleReaders: readonly Reader[] = [
-    { username: 'lina', avatarUrl: null },
-    { username: 'tom.r', avatarUrl: null },
-    { username: 'soraya', avatarUrl: null },
-  ];
 }

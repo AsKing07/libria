@@ -21,16 +21,23 @@
     "resultCountSingular": "{{count}} book found",
     "resultCountPlural": "{{count}} books found",
     "browsingGenre": "Selection · {{genre}}",
-    "bookDetails": "Book details",
     "coverAlt": "Cover of {{title}}",
     "pagination": "Catalogue pagination",
     "previousPage": "Previous",
     "nextPage": "Next",
     "pageIndicator": "Page {{current}} of {{total}}",
-    "highlighted": "Highlighted this week",
-    "example": "Example",
-    "exampleReaders": "@lina, @tom.r and 212 readers",
-    "greeting": "Hello {{name}}!"
+    "greeting": "Hello {{name}}!",
+    "genres": {
+      "label": "Genres",
+      "fantasy": "Fantasy",
+      "scienceFiction": "Science fiction",
+      "mystery": "Mystery",
+      "thriller": "Thriller",
+      "romance": "Romance",
+      "horror": "Horror",
+      "youth": "Children & young adult",
+      "comics": "Comics & graphic novels"
+    }
   },
   "nav": {
     "label": "Main navigation",

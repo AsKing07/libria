@@ -9,6 +9,7 @@ import { OnlineService } from '../../core/network/online.service';
 import { BookSearchService } from './book-search.service';
 import type { BookSearchPage, BookSearchResult } from './book-search.model';
 import { uniqueBooks } from './book-search.model';
+import { DEFAULT_GENRE, findGenre, type CatalogueGenreId } from './catalogue-genres';
 
 type SearchError = 'offline' | 'searchError';
 type RequestMode = 'search' | 'subject';
@@ -21,7 +22,7 @@ interface CatalogueRequest {
   debounce: boolean;
 }
 
-const DEFAULT_SUBJECT = 'fantasy';
+const DEFAULT_SUBJECT: string = DEFAULT_GENRE.subject;
 
 function queryFrom(params: ParamMap): string {
   return params.get('q')?.trim() ?? '';
@@ -39,6 +40,8 @@ export class CatalogueSearchStore {
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly query = signal('');
   readonly subject = signal(DEFAULT_SUBJECT);
+  /** Genre Libria affiché quand aucune recherche n'est saisie (libellé traduit). */
+  readonly genre = signal<CatalogueGenreId>(DEFAULT_GENRE.id);
   readonly books = signal<readonly BookSearchResult[]>([]);
   readonly totalResults = signal(0);
   readonly totalPages = signal(0);
@@ -84,11 +87,7 @@ export class CatalogueSearchStore {
       .subscribe();
 
     this.route.queryParamMap
-      .pipe(
-        map(queryFrom),
-        distinctUntilChanged(),
-        takeUntilDestroyed(this.destroyRef),
-      )
+      .pipe(map(queryFrom), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe((query) => {
         if (!this.routeInitialized) {
           this.routeInitialized = true;
@@ -158,6 +157,16 @@ export class CatalogueSearchStore {
       page: this.requestedPage(),
       debounce: false,
     });
+  }
+
+  /** Parcourt un genre de la liste Libria (voir catalogue-genres.ts). */
+  browseGenre(id: CatalogueGenreId): void {
+    const genre = findGenre(id);
+    if (!genre) {
+      return;
+    }
+    this.genre.set(genre.id);
+    this.browseBySubject(genre.subject);
   }
 
   browseBySubject(subject: string): void {

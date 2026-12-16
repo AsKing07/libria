@@ -13,11 +13,7 @@ const aVenir = () => import('./features/a-venir/a-venir-page');
  */
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./features/catalogue/catalogue-page') },
-  {
-    path: 'livre/:source/:sourceId',
-    loadComponent: aVenir,
-    data: { title: 'catalogue.bookDetails', icon: 'book-open' },
-  },
+  { path: 'livre/:id', loadComponent: () => import('./features/catalogue/book-detail/book-detail-page') },
   { path: 'inscription', canMatch: [guestGuard], loadComponent: () => import('./features/auth/signup/signup-page') },
   { path: 'connexion', canMatch: [guestGuard], loadComponent: () => import('./features/auth/login/login-page') },
   { path: 'decouvrir', canMatch: [featureGuard('match')], loadComponent: aVenir, data: { title: 'nav.discover', icon: 'compass' } },

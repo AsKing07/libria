@@ -18,12 +18,12 @@ describe('CatalogueSearchStore', () => {
   function setup(online = true, initialQuery = ''): void {
     routeParams = new BehaviorSubject(convertToParamMap(initialQuery ? { q: initialQuery } : {}));
     router = { navigate: vi.fn().mockResolvedValue(true) };
-    search = vi.fn<BookSearchService['search']>().mockReturnValue(
-      of({ items: [], totalResults: 0, totalPages: 0, hasMore: false }),
-    );
-    browseBySubject = vi.fn<BookSearchService['browseBySubject']>().mockReturnValue(
-      of({ items: [], totalResults: 0, totalPages: 0, hasMore: false }),
-    );
+    search = vi
+      .fn<BookSearchService['search']>()
+      .mockReturnValue(of({ items: [], totalResults: 0, totalPages: 0, hasMore: false }));
+    browseBySubject = vi
+      .fn<BookSearchService['browseBySubject']>()
+      .mockReturnValue(of({ items: [], totalResults: 0, totalPages: 0, hasMore: false }));
 
     TestBed.configureTestingModule({
       providers: [
@@ -155,5 +155,13 @@ describe('CatalogueSearchStore', () => {
 
     expect(store.error()).toBe('offline');
     expect(browseBySubject).not.toHaveBeenCalled();
+  });
+
+  it('browses a Libria genre through its Open Library subject', () => {
+    setup();
+    store.browseGenre('scienceFiction');
+
+    expect(store.genre()).toBe('scienceFiction');
+    expect(browseBySubject).toHaveBeenLastCalledWith('science fiction', 1);
   });
 });

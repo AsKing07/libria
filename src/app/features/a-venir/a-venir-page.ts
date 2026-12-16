@@ -17,5 +17,4 @@ import { Button, EmptyState, type IconName } from '../../shared/ui';
 export default class AVenirPage {
   readonly title = input.required<string>();
   readonly icon = input<IconName>('book-open');
-  readonly q = input<string | null>(null);
 }
