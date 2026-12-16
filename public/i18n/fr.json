@@ -47,6 +47,49 @@
   "common": {
     "back": "Retour"
   },
+  "bookDetail": {
+    "loading": "Chargement de la fiche livre",
+    "coverAlt": "Couverture de {{title}}",
+    "authorUnknown": "Auteur non renseigné",
+    "year": "Année",
+    "pages": "Pages",
+    "pagesEdition": "Pages (édition)",
+    "genres": "Genres",
+    "description": "Résumé",
+    "descriptionMissing": "Aucun résumé n’est disponible pour ce livre.",
+    "retry": "Réessayer",
+    "networkError": "Impossible de charger le livre. Vérifiez votre connexion et réessayez.",
+    "apiError": "Le service des livres ne répond pas. Réessayez dans un instant.",
+    "timeoutError": "Le service des livres met trop longtemps à répondre.",
+    "invalidDataError": "Open Library a renvoyé des données de livre invalides.",
+    "invalidTitle": "Identifiant invalide",
+    "invalidText": "Cette adresse ne contient pas un identifiant Open Library valide.",
+    "notFoundTitle": "Livre introuvable",
+    "notFoundText": "Aucun livre ne correspond à cet identifiant.",
+    "actions": {
+      "label": "Actions sur le livre",
+      "read": "Lire",
+      "preview": "Aperçu",
+      "onOpenLibrary": "sur Open Library",
+      "favorite": "Favori",
+      "library": "Bibliothèque",
+      "soon": "Bientôt"
+    },
+    "formats": {
+      "title": "Formats disponibles",
+      "ebook": "Ebook",
+      "audiobook": "Audio",
+      "preview": "Aperçu",
+      "available": "Disponible",
+      "unavailable": "Non disponible",
+      "unverified": "Non vérifié"
+    },
+    "descriptionLoading": "Recherche d’un résumé en {{language}}…",
+    "descriptionOtherLanguage": "Ce résumé n’existe qu’en {{language}}.",
+    "sourceWikipedia": "Source : Wikipédia",
+    "originalDescription": "Résumé d’origine (Open Library)",
+    "originalDescriptionIn": "Résumé d’origine en {{language}} (Open Library)"
+  },
   "auth": {
     "signup": {
       "cta": "Créer un compte",

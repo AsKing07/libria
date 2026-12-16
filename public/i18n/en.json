@@ -47,6 +47,49 @@
   "common": {
     "back": "Back"
   },
+  "bookDetail": {
+    "loading": "Loading book details",
+    "coverAlt": "Cover of {{title}}",
+    "authorUnknown": "Author not specified",
+    "year": "Year",
+    "pages": "Pages",
+    "pagesEdition": "Pages (edition)",
+    "genres": "Genres",
+    "description": "Summary",
+    "descriptionMissing": "No summary is available for this book.",
+    "retry": "Try again",
+    "networkError": "The book could not be loaded. Check your connection and try again.",
+    "apiError": "The book service is not responding. Try again in a moment.",
+    "timeoutError": "The book service is taking too long to respond.",
+    "invalidDataError": "Open Library returned invalid book data.",
+    "invalidTitle": "Invalid identifier",
+    "invalidText": "This address does not contain a valid Open Library identifier.",
+    "notFoundTitle": "Book not found",
+    "notFoundText": "No book matches this identifier.",
+    "actions": {
+      "label": "Book actions",
+      "read": "Read",
+      "preview": "Preview",
+      "onOpenLibrary": "on Open Library",
+      "favorite": "Favourite",
+      "library": "Library",
+      "soon": "Soon"
+    },
+    "formats": {
+      "title": "Available formats",
+      "ebook": "Ebook",
+      "audiobook": "Audiobook",
+      "preview": "Preview",
+      "available": "Available",
+      "unavailable": "Unavailable",
+      "unverified": "Not verified"
+    },
+    "descriptionLoading": "Looking for a summary in {{language}}…",
+    "descriptionOtherLanguage": "This summary is only available in {{language}}.",
+    "sourceWikipedia": "Source: Wikipedia",
+    "originalDescription": "Original summary (Open Library)",
+    "originalDescriptionIn": "Original summary in {{language}} (Open Library)"
+  },
   "auth": {
     "signup": {
       "cta": "Sign up",
