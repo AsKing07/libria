@@ -114,6 +114,18 @@ export function wikipediaExtract(value: unknown): { text: string; url: string | 
   return { text: extract.trim(), url: typeof page === 'string' ? page : null };
 }
 
+/** Résumé fourni par Open Library, avec sa langue devinée. */
+function originalText(book: BookDetail): DescriptionText | null {
+  return book.description
+    ? {
+        text: book.description,
+        lang: detectTextLanguage(book.description),
+        source: 'openlibrary',
+        url: null,
+      }
+    : null;
+}
+
 /**
  * Résumé dans la langue de l'utilisateur. Open Library n'en fournit qu'un, presque toujours en anglais :
  * si sa langue ne correspond pas, on cherche l'article Wikipédia relié au livre
@@ -124,28 +136,39 @@ export class BookDescriptionService {
   private readonly http = inject(HttpClient);
   private readonly cache = new Map<string, Promise<BookDescription>>();
 
+  /** Résumé Open Library seul, disponible sans attendre : la page l'affiche pendant la recherche Wikipédia. */
+  original(book: BookDetail): BookDescription {
+    return { main: originalText(book), original: null };
+  }
+
+  /** Vrai si le résumé d'origine n'est pas (ou pas sûrement) dans la langue de l'interface. */
+  needsLookup(book: BookDetail, locale: Locale): boolean {
+    return originalText(book)?.lang !== locale;
+  }
+
+  /**
+   * Résumé final. Les appels simultanés pour un même livre et une même langue partagent la même requête.
+   * Une réponse (article trouvé ou non) reste en cache ; un échec réseau est retiré du cache pour être
+   * retenté à la prochaine consultation, et on se rabat alors sur le résumé d'origine.
+   */
   describe(book: BookDetail, locale: Locale): Promise<BookDescription> {
     const key = `${book.sourceId}|${locale}`;
     let result = this.cache.get(key);
     if (!result) {
-      result = this.resolve(book, locale);
+      result = this.resolve(book, locale).catch(() => {
+        this.cache.delete(key);
+        return this.original(book);
+      });
       this.cache.set(key, result);
     }
     return result;
   }
 
   private async resolve(book: BookDetail, locale: Locale): Promise<BookDescription> {
-    const original: DescriptionText | null = book.description
-      ? {
-          text: book.description,
-          lang: detectTextLanguage(book.description),
-          source: 'openlibrary',
-          url: null,
-        }
-      : null;
+    const original = originalText(book);
     if (original?.lang === locale) return { main: original, original: null };
 
-    const wiki = await this.fromWikipedia(book.sourceId, locale).catch(() => null);
+    const wiki = await this.fromWikipedia(book.sourceId, locale);
     if (wiki) return { main: wiki, original };
     return { main: original, original: null };
   }

@@ -68,7 +68,7 @@
       "unavailable": "Non disponible",
       "unverified": "Non vérifié"
     },
-    "descriptionLoading": "Recherche du résumé…",
+    "descriptionLoading": "Recherche d’un résumé en {{language}}…",
     "descriptionOtherLanguage": "Ce résumé n’existe qu’en {{language}}.",
     "sourceWikipedia": "Source : Wikipédia",
     "originalDescription": "Résumé d’origine (Open Library)",

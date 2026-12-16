@@ -124,9 +124,17 @@
 
         <section class="description" aria-labelledby="description-heading">
           <h2 id="description-heading">{{ 'bookDetail.description' | transloco }}</h2>
+          @if (descriptionPending()) {
+            <p class="note pending" role="status">
+              {{
+                'bookDetail.descriptionLoading'
+                  | transloco: { language: languageName(language.locale()) }
+              }}
+            </p>
+          }
           @if (description(); as desc) {
             @if (desc.main; as main) {
-              @if (main.lang && main.lang !== language.locale()) {
+              @if (!descriptionPending() && main.lang && main.lang !== language.locale()) {
                 <p class="note">
                   {{
                     'bookDetail.descriptionOtherLanguage'
@@ -158,11 +166,9 @@
                   <p class="text" [attr.lang]="original.lang">{{ original.text }}</p>
                 </details>
               }
-            } @else {
+            } @else if (!descriptionPending()) {
               <p class="muted">{{ 'bookDetail.descriptionMissing' | transloco }}</p>
             }
-          } @else {
-            <p class="muted" role="status">{{ 'bookDetail.descriptionLoading' | transloco }}</p>
           }
         </section>
       </article>

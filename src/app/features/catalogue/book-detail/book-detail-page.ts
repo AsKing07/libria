@@ -71,8 +71,10 @@ export default class BookDetailPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly descriptions = inject(BookDescriptionService);
   protected readonly language = inject(LanguageService);
-  /** Résumé dans la langue choisie ; null pendant sa recherche. */
+  /** Résumé affiché : celui d'Open Library tout de suite, remplacé par Wikipédia s'il en trouve un. */
   protected readonly description = signal<BookDescription | null>(null);
+  /** Recherche d'un résumé dans la langue choisie en cours (indicateur discret). */
+  protected readonly descriptionPending = signal(false);
   private requestSequence = 0;
   private descriptionSequence = 0;
 
@@ -85,11 +87,21 @@ export default class BookDetailPage {
     effect(() => {
       const book = this.loadedBook();
       const locale = this.language.locale();
+      // descriptionSequence : une réponse arrivée après un changement de livre ou de langue est ignorée.
       const sequence = ++this.descriptionSequence;
-      this.description.set(null);
-      if (!book) return;
+      if (!book) {
+        this.description.set(null);
+        this.descriptionPending.set(false);
+        return;
+      }
+      this.description.set(this.descriptions.original(book));
+      const pending = this.descriptions.needsLookup(book, locale);
+      this.descriptionPending.set(pending);
+      if (!pending) return;
       void this.descriptions.describe(book, locale).then((result) => {
-        if (sequence === this.descriptionSequence) this.description.set(result);
+        if (sequence !== this.descriptionSequence) return;
+        this.description.set(result);
+        this.descriptionPending.set(false);
       });
     });
   }

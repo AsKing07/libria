@@ -144,4 +144,42 @@ describe('BookDescriptionService', () => {
     const result = await promise;
     expect(result.main?.source).toBe('openlibrary');
   });
+
+  it('affiche tout de suite le résumé d’origine et sait s’il faut chercher ailleurs', () => {
+    expect(service.original(book(ENGLISH)).main).toMatchObject({
+      source: 'openlibrary',
+      lang: 'en',
+    });
+    expect(service.needsLookup(book(ENGLISH), 'fr')).toBe(true);
+    expect(service.needsLookup(book(ENGLISH), 'en')).toBe(false);
+    expect(service.needsLookup(book(null), 'en')).toBe(true);
+  });
+
+  it('retente Wikipédia après un échec réseau', async () => {
+    const first = service.describe(book(ENGLISH), 'fr');
+    http
+      .expectOne((req) => req.url.includes('haswbstatement'))
+      .flush('indisponible', { status: 503, statusText: 'Unavailable' });
+    expect((await first).main?.source).toBe('openlibrary');
+
+    const second = service.describe(book(ENGLISH), 'fr');
+    http.expectOne((req) => req.url.includes('haswbstatement')).flush({ query: { search: [] } });
+    await second;
+  });
+
+  it('garde en cache un livre sans article Wikipédia', async () => {
+    const first = service.describe(book(ENGLISH), 'fr');
+    http.expectOne((req) => req.url.includes('haswbstatement')).flush({ query: { search: [] } });
+    await first;
+
+    await service.describe(book(ENGLISH), 'fr');
+    http.expectNone((req) => req.url.includes('haswbstatement'));
+  });
+
+  it('partage une seule requête entre deux demandes simultanées', async () => {
+    const first = service.describe(book(ENGLISH), 'fr');
+    const second = service.describe(book(ENGLISH), 'fr');
+    http.expectOne((req) => req.url.includes('haswbstatement')).flush({ query: { search: [] } });
+    expect(await first).toEqual(await second);
+  });
 });
