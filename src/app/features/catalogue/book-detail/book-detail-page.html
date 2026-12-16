@@ -4,8 +4,10 @@
   }
   @case ('loaded') {
     @if (loadedBook(); as detail) {
+      <!-- Mobile : couverture, en-tête, informations et actions, puis résumé.
+           Grand écran : couverture | en-tête et résumé | informations et actions. -->
       <article class="detail" [attr.aria-label]="detail.title">
-        <div class="cover-column">
+        <div class="cover">
           <lib-book-cover
             [src]="detail.coverUrl"
             [title]="detail.title"
@@ -14,7 +16,7 @@
           />
         </div>
 
-        <div class="content">
+        <div class="head">
           <lib-page-header
             [title]="detail.title"
             [subtitle]="
@@ -26,21 +28,6 @@
             [backLabel]="'common.back' | transloco"
           />
 
-          <dl class="metadata">
-            @if (detail.publishedYear; as year) {
-              <div>
-                <dt>{{ 'bookDetail.year' | transloco }}</dt>
-                <dd class="num">{{ year }}</dd>
-              </div>
-            }
-            @if (detail.pageCount; as pages) {
-              <div>
-                <dt>{{ 'bookDetail.pagesEdition' | transloco }}</dt>
-                <dd class="num">{{ pages }}</dd>
-              </div>
-            }
-          </dl>
-
           @if (detail.subjects.length) {
             <ul class="genres" [attr.aria-label]="'bookDetail.genres' | transloco">
               @for (subject of detail.subjects; track subject) {
@@ -48,36 +35,75 @@
               }
             </ul>
           }
+        </div>
 
+        <aside class="side">
           <div
             class="actions"
             role="group"
             [attr.aria-label]="'bookDetail.actions.label' | transloco"
           >
-            <a libButton variant="primary" [href]="readUrl(detail)" target="_blank" rel="noopener">
-              <lib-icon name="book-open" [size]="18" />
-              {{ 'bookDetail.actions.consultOpenLibrary' | transloco }}
-            </a>
+            @if (detail.formats.ebook === 'available') {
+              <a
+                libButton
+                variant="primary"
+                [href]="readUrl(detail)"
+                target="_blank"
+                rel="noopener"
+              >
+                <lib-icon name="book-open" [size]="18" />
+                {{ 'bookDetail.actions.read' | transloco }}
+                <span class="external">
+                  {{ 'bookDetail.actions.onOpenLibrary' | transloco }}
+                  <lib-icon name="external-link" [size]="14" />
+                </span>
+              </a>
+            } @else if (detail.formats.preview === 'available') {
+              <a
+                libButton
+                variant="secondary"
+                [href]="readUrl(detail)"
+                target="_blank"
+                rel="noopener"
+              >
+                <lib-icon name="book-open" [size]="18" />
+                {{ 'bookDetail.actions.preview' | transloco }}
+                <span class="external">
+                  {{ 'bookDetail.actions.onOpenLibrary' | transloco }}
+                  <lib-icon name="external-link" [size]="14" />
+                </span>
+              </a>
+            }
             <button libButton variant="secondary" type="button" disabled>
               <lib-icon name="heart" [size]="18" />
-              {{ 'bookDetail.actions.favoriteSoon' | transloco }}
+              {{ 'bookDetail.actions.favorite' | transloco }}
+              <span class="soon">{{ 'bookDetail.actions.soon' | transloco }}</span>
             </button>
             <button libButton variant="secondary" type="button" disabled>
               <lib-icon name="library" [size]="18" />
-              {{ 'bookDetail.actions.librarySoon' | transloco }}
+              {{ 'bookDetail.actions.library' | transloco }}
+              <span class="soon">{{ 'bookDetail.actions.soon' | transloco }}</span>
             </button>
           </div>
 
-          <section class="description">
-            <h2>{{ 'bookDetail.description' | transloco }}</h2>
-            @if (detail.description; as description) {
-              <p>{{ description }}</p>
-            } @else {
-              <p class="muted">{{ 'bookDetail.descriptionMissing' | transloco }}</p>
-            }
-          </section>
+          @if (detail.publishedYear || detail.pageCount) {
+            <dl class="metadata">
+              @if (detail.publishedYear; as year) {
+                <div>
+                  <dt>{{ 'bookDetail.year' | transloco }}</dt>
+                  <dd class="num">{{ year }}</dd>
+                </div>
+              }
+              @if (detail.pageCount; as pages) {
+                <div>
+                  <dt>{{ 'bookDetail.pagesEdition' | transloco }}</dt>
+                  <dd class="num">{{ pages }}</dd>
+                </div>
+              }
+            </dl>
+          }
 
-          <section class="formats" [attr.aria-labelledby]="'formats-heading'">
+          <section class="formats" aria-labelledby="formats-heading">
             <h2 id="formats-heading">{{ 'bookDetail.formats.title' | transloco }}</h2>
             <ul>
               <li>
@@ -94,7 +120,57 @@
               </li>
             </ul>
           </section>
-        </div>
+        </aside>
+
+        <section class="description" aria-labelledby="description-heading">
+          <h2 id="description-heading">{{ 'bookDetail.description' | transloco }}</h2>
+          @if (descriptionPending()) {
+            <p class="note pending" role="status">
+              {{
+                'bookDetail.descriptionLoading'
+                  | transloco: { language: languageName(language.locale()) }
+              }}
+            </p>
+          }
+          @if (description(); as desc) {
+            @if (desc.main; as main) {
+              @if (!descriptionPending() && main.lang && main.lang !== language.locale()) {
+                <p class="note">
+                  {{
+                    'bookDetail.descriptionOtherLanguage'
+                      | transloco: { language: languageName(main.lang) }
+                  }}
+                </p>
+              }
+              <p class="text" [attr.lang]="main.lang">{{ main.text }}</p>
+              @if (main.source === 'wikipedia' && main.url) {
+                <p class="credit">
+                  <a [href]="main.url" target="_blank" rel="noopener">
+                    {{ 'bookDetail.sourceWikipedia' | transloco }}
+                  </a>
+                  · CC BY-SA
+                </p>
+              }
+              @if (desc.original; as original) {
+                <details class="original">
+                  <summary>
+                    @if (original.lang && original.lang !== language.locale()) {
+                      {{
+                        'bookDetail.originalDescriptionIn'
+                          | transloco: { language: languageName(original.lang) }
+                      }}
+                    } @else {
+                      {{ 'bookDetail.originalDescription' | transloco }}
+                    }
+                  </summary>
+                  <p class="text" [attr.lang]="original.lang">{{ original.text }}</p>
+                </details>
+              }
+            } @else if (!descriptionPending()) {
+              <p class="muted">{{ 'bookDetail.descriptionMissing' | transloco }}</p>
+            }
+          }
+        </section>
       </article>
     }
   }

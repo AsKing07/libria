@@ -4,12 +4,14 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { LanguageService } from '../../../core/i18n/language.service';
 import { OnlineService } from '../../../core/network/online.service';
 import {
   BookCover,
@@ -20,6 +22,7 @@ import {
   PageHeader,
   Icon,
 } from '../../../shared/ui';
+import { BookDescriptionService, type BookDescription } from './book-description.service';
 import type { BookDetail } from './book-detail.model';
 import {
   ApiTimeoutError,
@@ -66,12 +69,46 @@ export default class BookDetailPage {
   private readonly route = inject(ActivatedRoute);
   private readonly books = inject(BookDetailService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly descriptions = inject(BookDescriptionService);
+  protected readonly language = inject(LanguageService);
+  /** Résumé affiché : celui d'Open Library tout de suite, remplacé par Wikipédia s'il en trouve un. */
+  protected readonly description = signal<BookDescription | null>(null);
+  /** Recherche d'un résumé dans la langue choisie en cours (indicateur discret). */
+  protected readonly descriptionPending = signal(false);
   private requestSequence = 0;
+  private descriptionSequence = 0;
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       void this.load(params.get('id'));
     });
+
+    // Le résumé dépend aussi de la langue : on le recherche à chaque changement de livre ou de langue.
+    effect(() => {
+      const book = this.loadedBook();
+      const locale = this.language.locale();
+      // descriptionSequence : une réponse arrivée après un changement de livre ou de langue est ignorée.
+      const sequence = ++this.descriptionSequence;
+      if (!book) {
+        this.description.set(null);
+        this.descriptionPending.set(false);
+        return;
+      }
+      this.description.set(this.descriptions.original(book));
+      const pending = this.descriptions.needsLookup(book, locale);
+      this.descriptionPending.set(pending);
+      if (!pending) return;
+      void this.descriptions.describe(book, locale).then((result) => {
+        if (sequence !== this.descriptionSequence) return;
+        this.description.set(result);
+        this.descriptionPending.set(false);
+      });
+    });
+  }
+
+  /** Nom d'une langue dans la langue de l'interface (« anglais », "English"). */
+  protected languageName(code: string): string {
+    return new Intl.DisplayNames([this.language.locale()], { type: 'language' }).of(code) ?? code;
   }
 
   protected retry(): void {
