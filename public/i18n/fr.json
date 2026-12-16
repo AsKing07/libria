@@ -33,7 +33,7 @@
   },
   "bookDetail": {
     "loading": "Chargement de la fiche livre",
-    "coverAlt": "Couverture de",
+    "coverAlt": "Couverture de {{title}}",
     "authorUnknown": "Auteur non renseigné",
     "year": "Année",
     "pages": "Pages",

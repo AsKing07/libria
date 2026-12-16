@@ -1,6 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
 
+/** La fiche interroge aussi la recherche Open Library (année, formats) : réponse vide par défaut. */
+async function mockSearch(page: Page, doc: Record<string, unknown> | null = null): Promise<void> {
+  await page.route('https://openlibrary.org/search.json**', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ docs: doc ? [doc] : [] }),
+    }),
+  );
+}
+
 async function mockCompleteBook(page: Page): Promise<void> {
+  await mockSearch(page, {
+    first_publish_year: 1970,
+    ebook_access: 'borrowable',
+    has_fulltext: true,
+  });
   await page.route('https://openlibrary.org/works/OL45804W.json', (route) =>
     route.fulfill({
       contentType: 'application/json',
@@ -41,6 +56,7 @@ test('affiche une fiche complète, se recharge et passe en anglais', async ({ pa
   await expect(page.getByRole('heading', { name: 'Fantastic Mr. Fox' })).toBeVisible();
   await expect(page.getByText('Roald Dahl')).toBeVisible();
   await expect(page.getByText('Pages (édition)')).toBeVisible();
+  await expect(page.getByText('1970')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Consulter sur Open Library' })).toBeVisible();
 
   await page.reload();
@@ -56,6 +72,8 @@ test('affiche une fiche complète, se recharge et passe en anglais', async ({ pa
 });
 
 test('charge un livre par les véritables endpoints Open Library', async ({ page }, testInfo) => {
+  // Dépend du vrai Open Library (lent ou indisponible parfois) : lancé seulement avec E2E_LIVE=1.
+  test.skip(!process.env['E2E_LIVE'], 'Test réseau réel : définir E2E_LIVE=1 pour le lancer.');
   const consoleErrors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
@@ -78,7 +96,10 @@ test('charge un livre par les véritables endpoints Open Library', async ({ page
   expect(consoleErrors).toEqual([]);
 });
 
-test('affiche les métadonnées partielles sans inventer les données manquantes', async ({ page }) => {
+test('affiche les métadonnées partielles sans inventer les données manquantes', async ({
+  page,
+}) => {
+  await mockSearch(page);
   await page.route('https://openlibrary.org/works/OL45804W.json', (route) =>
     route.fulfill({
       contentType: 'application/json',

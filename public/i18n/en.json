@@ -33,7 +33,7 @@
   },
   "bookDetail": {
     "loading": "Loading book details",
-    "coverAlt": "Cover of",
+    "coverAlt": "Cover of {{title}}",
     "authorUnknown": "Author not specified",
     "year": "Year",
     "pages": "Pages",

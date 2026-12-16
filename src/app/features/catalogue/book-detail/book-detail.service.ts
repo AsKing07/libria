@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { TimeoutError, firstValueFrom, timeout } from 'rxjs';
-import type { BookDetail, FormatAvailability } from './book-detail.model';
+import type { BookDetail, BookFormats, FormatAvailability } from './book-detail.model';
 
 interface OpenLibraryWork {
   key?: unknown;
@@ -101,9 +101,7 @@ export function normalizePageCount(value: unknown): number | null {
 export function normalizePublishedYear(value: unknown): number | null {
   const text = readString(value);
   if (!text) return null;
-  const candidates = [...text.matchAll(/(?<!\d)\d{3,4}(?!\d)/g)].map((match) =>
-    Number(match[0]),
-  );
+  const candidates = [...text.matchAll(/(?<!\d)\d{3,4}(?!\d)/g)].map((match) => Number(match[0]));
   return candidates.find((candidate) => candidate >= 1 && candidate <= 2100) ?? null;
 }
 
@@ -129,6 +127,62 @@ export function determineFormats(editions: readonly unknown[]): {
   }
 
   return { ebook, audiobook, preview };
+}
+
+/**
+ * Disponibilité d'après la recherche Open Library (champs ebook_access et has_fulltext du Work).
+ * L'API des éditions ne renvoie pas ces informations. L'audio reste « non vérifié » jusqu'à LibriVox.
+ * Retourne null si la recherche ne dit rien, pour se rabattre sur les éditions.
+ */
+export function formatsFromSearch(doc: unknown): BookFormats | null {
+  if (!isRecord(doc)) return null;
+  const access = doc['ebook_access'];
+  const fulltext = doc['has_fulltext'];
+  if (typeof access !== 'string' && typeof fulltext !== 'boolean') return null;
+
+  let ebook: FormatAvailability = 'unverified';
+  if (access === 'public' || access === 'borrowable') ebook = 'available';
+  else if (access === 'printdisabled' || access === 'no_ebook') ebook = 'unavailable';
+
+  let preview: FormatAvailability = 'unverified';
+  if (fulltext === true) preview = 'available';
+  else if (fulltext === false) preview = 'unavailable';
+
+  return { ebook, audiobook: 'unverified', preview };
+}
+
+/** Année de première publication d'après la recherche (plus fiable que first_publish_date du Work). */
+export function searchPublishedYear(doc: unknown): number | null {
+  if (!isRecord(doc)) return null;
+  const year = doc['first_publish_year'];
+  return typeof year === 'number' && Number.isInteger(year) && year >= 1 && year <= 2100
+    ? year
+    : null;
+}
+
+/** Sujets Open Library qui ne sont pas des genres (listes internes, accessibilité, formats…). */
+const NOISY_SUBJECT =
+  /staff picks|accessible book|protected daisy|in library|lending library|large type|interviews?|reading level|open library|overdrive|award|bestseller|translations? into/i;
+const MAX_SUBJECTS = 8;
+
+/** Garde des genres lisibles : sans doublon (casse ignorée), sans sujet technique ni sujet trop long. */
+export function normalizeSubjects(value: unknown, title = ''): string[] {
+  // Le titre du livre revient souvent comme sujet : ce n'est pas un genre.
+  const seen = new Set<string>([title.trim().toLowerCase()]);
+  const subjects: string[] = [];
+  for (const subject of readStringArray(value)) {
+    const key = subject.toLowerCase();
+    if (seen.has(key) || subject.length > 40 || /[:=]/.test(subject) || NOISY_SUBJECT.test(subject))
+      continue;
+    seen.add(key);
+    subjects.push(subject);
+    if (subjects.length === MAX_SUBJECTS) break;
+  }
+  return subjects;
+}
+
+function firstSearchDoc(value: unknown): unknown {
+  return isRecord(value) && Array.isArray(value['docs']) ? (value['docs'][0] as unknown) : null;
 }
 
 function editionsEntries(value: unknown): readonly unknown[] {
@@ -160,15 +214,18 @@ export class BookDetailService {
 
     const authorKeys = Array.isArray(work.authors)
       ? work.authors
-            .filter(isRecord)
-            .map((author) => (isRecord(author['author']) ? readString(author['author']['key']) : null))
-            .filter((key): key is string => key !== null)
-            .filter((key) => /^\/authors\/OL\d+A$/i.test(key))
-            .filter((key, index, keys) => keys.indexOf(key) === index)
+          .filter(isRecord)
+          .map((author) =>
+            isRecord(author['author']) ? readString(author['author']['key']) : null,
+          )
+          .filter((key): key is string => key !== null)
+          .filter((key) => /^\/authors\/OL\d+A$/i.test(key))
+          .filter((key, index, keys) => keys.indexOf(key) === index)
       : [];
-    const [editions, authors] = await Promise.all([
+    const [editions, authors, search] = await Promise.all([
       this.fetchEditions(normalizedId),
       this.fetchAuthorNames(authorKeys),
+      this.fetchSearchDoc(normalizedId),
     ]);
     const editionList = editions.filter(isRecord) as readonly OpenLibraryEdition[];
     let pageCount: number | null = null;
@@ -176,7 +233,8 @@ export class BookDetailService {
       pageCount = normalizePageCount(edition.number_of_pages);
       if (pageCount) break;
     }
-    const publishedYear = normalizePublishedYear(work.first_publish_date);
+    const publishedYear =
+      searchPublishedYear(search) ?? normalizePublishedYear(work.first_publish_date);
     const coverUrl = normalizeCoverUrl([
       ...readCoverIds(work.covers),
       ...editionList.flatMap((edition) => readCoverIds(edition.covers)),
@@ -189,10 +247,10 @@ export class BookDetailService {
       authors,
       coverUrl,
       description: normalizeDescription(work.description),
-      subjects: [...new Set(readStringArray(work.subjects))].slice(0, 12),
+      subjects: normalizeSubjects(work.subjects, title),
       publishedYear,
       pageCount,
-      formats: determineFormats(editions),
+      formats: formatsFromSearch(search) ?? determineFormats(editions),
     };
   }
 
@@ -211,11 +269,22 @@ export class BookDetailService {
     return [...new Set(names.filter((name): name is string => name !== null))];
   }
 
-  private async fetchEditions(workId: string): Promise<readonly unknown[]> {
+  /** Une seule ligne de recherche, réduite aux champs utiles : année et disponibilité. */
+  private async fetchSearchDoc(workId: string): Promise<unknown> {
+    const query = encodeURIComponent(`key:/works/${workId}`);
     try {
       const value = await this.getJson(
-        `https://openlibrary.org/works/${workId}/editions.json`,
+        `https://openlibrary.org/search.json?q=${query}&fields=first_publish_year,ebook_access,has_fulltext&limit=1`,
       );
+      return firstSearchDoc(value);
+    } catch {
+      return null;
+    }
+  }
+
+  private async fetchEditions(workId: string): Promise<readonly unknown[]> {
+    try {
+      const value = await this.getJson(`https://openlibrary.org/works/${workId}/editions.json`);
       return editionsEntries(value);
     } catch {
       return [];

@@ -9,14 +9,11 @@
   gap: var(--space-6);
 }
 
+/* align-items: flex-start : sans lui, la couverture s'étire sur toute la hauteur du texte. */
 .cover-column {
   display: flex;
   justify-content: center;
-}
-
-.cover-column lib-book-cover {
-  width: min(15rem, 70vw);
-  max-width: 240px;
+  align-items: flex-start;
 }
 
 .content {

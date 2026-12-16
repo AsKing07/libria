@@ -8,6 +8,9 @@ import {
   BookNotFoundError,
   InvalidBookDataError,
   determineFormats,
+  formatsFromSearch,
+  normalizeSubjects,
+  searchPublishedYear,
   normalizeCoverUrl,
   normalizeOpenLibraryId,
   normalizePageCount,
@@ -66,9 +69,7 @@ describe('normalisation des métadonnées', () => {
   });
 
   it('construit une couverture depuis un identifiant valide', () => {
-    expect(normalizeCoverUrl([6498519])).toBe(
-      'https://covers.openlibrary.org/b/id/6498519-L.jpg',
-    );
+    expect(normalizeCoverUrl([6498519])).toBe('https://covers.openlibrary.org/b/id/6498519-L.jpg');
   });
 });
 
@@ -86,9 +87,7 @@ describe('détermination des formats', () => {
   });
 
   it('ne considère pas PDF ou EPUB comme accessible', () => {
-    expect(determineFormats([{ format: 'EPUB', ocaid: 'archive-id' }]).ebook).toBe(
-      'unverified',
-    );
+    expect(determineFormats([{ format: 'EPUB', ocaid: 'archive-id' }]).ebook).toBe('unverified');
   });
 
   it('ne transforme pas is_previewable en ebook complet', () => {
@@ -107,6 +106,65 @@ describe('détermination des formats', () => {
     });
   });
 });
+
+describe('recherche Open Library (année et formats)', () => {
+  it("prend l'année de première publication de la recherche", () => {
+    expect(searchPublishedYear({ first_publish_year: 1954 })).toBe(1954);
+    expect(searchPublishedYear({})).toBeNull();
+    expect(searchPublishedYear(null)).toBeNull();
+  });
+
+  it('déclare un ebook public ou empruntable disponible', () => {
+    expect(formatsFromSearch({ ebook_access: 'public', has_fulltext: true })).toEqual({
+      ebook: 'available',
+      audiobook: 'unverified',
+      preview: 'available',
+    });
+    expect(formatsFromSearch({ ebook_access: 'borrowable' })?.ebook).toBe('available');
+  });
+
+  it('déclare un livre sans ebook indisponible', () => {
+    expect(formatsFromSearch({ ebook_access: 'no_ebook', has_fulltext: false })).toEqual({
+      ebook: 'unavailable',
+      audiobook: 'unverified',
+      preview: 'unavailable',
+    });
+  });
+
+  it('ne conclut rien sans information de disponibilité', () => {
+    expect(formatsFromSearch({ first_publish_year: 1970 })).toBeNull();
+    expect(formatsFromSearch(undefined)).toBeNull();
+  });
+});
+
+describe('genres', () => {
+  it('retire les sujets techniques et les doublons', () => {
+    expect(
+      normalizeSubjects([
+        'Foxes',
+        'foxes',
+        'Open Library Staff Picks',
+        'Interviews',
+        'Accessible book',
+        'nyt:childrens=2010',
+        'Fiction',
+      ]),
+    ).toEqual(['Foxes', 'Fiction']);
+  });
+
+  it('ne reprend pas le titre du livre comme genre', () => {
+    expect(
+      normalizeSubjects(['The Lord of the Rings', 'Fiction'], 'The Lord of the Rings'),
+    ).toEqual(['Fiction']);
+  });
+
+  it('limite le nombre de genres affichés', () => {
+    expect(normalizeSubjects(Array.from({ length: 20 }, (_, i) => `Genre ${i}`))).toHaveLength(8);
+  });
+});
+
+const isSearch = (req: { url: string }) =>
+  req.url.startsWith('https://openlibrary.org/search.json');
 
 describe('récupération HTTP', () => {
   let http: HttpTestingController;
@@ -135,11 +193,16 @@ describe('récupération HTTP', () => {
     http
       .expectOne('https://openlibrary.org/works/OL45804W/editions.json')
       .flush({ entries: [{ number_of_pages: 96 }] });
+    http
+      .expectOne(isSearch)
+      .flush({ docs: [{ first_publish_year: 1970, ebook_access: 'borrowable' }] });
 
     const book = await promise;
     expect(book.title).toBe('Fantastic Mr. Fox');
     expect(book.pageCount).toBe(96);
     expect(book.subjects).toEqual(['Foxes']);
+    expect(book.publishedYear).toBe(1970);
+    expect(book.formats.ebook).toBe('available');
   });
 
   it('propage une 404 sur le Work', async () => {
@@ -159,6 +222,7 @@ describe('récupération HTTP', () => {
     http
       .expectOne('https://openlibrary.org/works/OL45804W/editions.json')
       .flush({ error: 'unavailable' }, { status: 503, statusText: 'Unavailable' });
+    http.expectOne(isSearch).flush({ docs: [] });
 
     const book = await promise;
     expect(book.title).toBe('Fantastic Mr. Fox');
@@ -171,19 +235,16 @@ describe('récupération HTTP', () => {
 
   it('conserve la fiche si un auteur échoue', async () => {
     const promise = service.getBySourceId('OL45804W');
-    http
-      .expectOne('https://openlibrary.org/works/OL45804W.json')
-      .flush({
-        title: 'Fantastic Mr. Fox',
-        authors: [{ author: { key: '/authors/OL34184A' } }],
-      });
+    http.expectOne('https://openlibrary.org/works/OL45804W.json').flush({
+      title: 'Fantastic Mr. Fox',
+      authors: [{ author: { key: '/authors/OL34184A' } }],
+    });
     await new Promise((resolve) => setTimeout(resolve, 10));
-      const editionsRequest = http.expectOne(
-        'https://openlibrary.org/works/OL45804W/editions.json',
-      );
-      const authorRequest = http.expectOne('https://openlibrary.org/authors/OL34184A.json');
-      editionsRequest.flush({ entries: [] });
-      authorRequest.flush({ error: 'unavailable' }, { status: 503, statusText: 'Unavailable' });
+    const editionsRequest = http.expectOne('https://openlibrary.org/works/OL45804W/editions.json');
+    const authorRequest = http.expectOne('https://openlibrary.org/authors/OL34184A.json');
+    editionsRequest.flush({ entries: [] });
+    authorRequest.flush({ error: 'unavailable' }, { status: 503, statusText: 'Unavailable' });
+    http.expectOne(isSearch).flush({ docs: [] });
 
     const book = await promise;
     expect(book.authors).toEqual([]);

@@ -9,7 +9,7 @@
           <lib-book-cover
             [src]="detail.coverUrl"
             [title]="detail.title"
-            [alt]="('bookDetail.coverAlt' | transloco) + ' ' + detail.title"
+            [alt]="'bookDetail.coverAlt' | transloco: { title: detail.title }"
             [width]="240"
           />
         </div>
@@ -17,7 +17,11 @@
         <div class="content">
           <lib-page-header
             [title]="detail.title"
-            [subtitle]="detail.authors.length ? detail.authors.join(', ') : ('bookDetail.authorUnknown' | transloco)"
+            [subtitle]="
+              detail.authors.length
+                ? detail.authors.join(', ')
+                : ('bookDetail.authorUnknown' | transloco)
+            "
             [back]="['/']"
             [backLabel]="'common.back' | transloco"
           />
@@ -45,14 +49,12 @@
             </ul>
           }
 
-          <div class="actions" [attr.aria-label]="'bookDetail.actions.label' | transloco">
-            <a
-              libButton
-              variant="primary"
-              [href]="readUrl(detail)"
-              target="_blank"
-              rel="noopener"
-            >
+          <div
+            class="actions"
+            role="group"
+            [attr.aria-label]="'bookDetail.actions.label' | transloco"
+          >
+            <a libButton variant="primary" [href]="readUrl(detail)" target="_blank" rel="noopener">
               <lib-icon name="book-open" [size]="18" />
               {{ 'bookDetail.actions.consultOpenLibrary' | transloco }}
             </a>
