@@ -1,0 +1,233 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { TimeoutError, firstValueFrom, timeout } from 'rxjs';
+import type { BookDetail, FormatAvailability } from './book-detail.model';
+
+interface OpenLibraryWork {
+  key?: unknown;
+  title?: unknown;
+  description?: unknown;
+  subjects?: unknown;
+  covers?: unknown;
+  first_publish_date?: unknown;
+  authors?: unknown;
+}
+
+interface OpenLibraryEdition {
+  number_of_pages?: unknown;
+  publish_date?: unknown;
+  covers?: unknown;
+  languages?: unknown;
+  format?: unknown;
+  formats?: unknown;
+  ocaid?: unknown;
+  ia?: unknown;
+  has_fulltext?: unknown;
+  public_scan_b?: unknown;
+  lending_edition_s?: unknown;
+  lending_identifier_s?: unknown;
+  availability?: unknown;
+}
+
+export class InvalidBookIdentifierError extends Error {
+  override name = 'InvalidBookIdentifierError';
+}
+
+export class BookNotFoundError extends Error {
+  override name = 'BookNotFoundError';
+}
+
+export class ApiTimeoutError extends Error {
+  override name = 'ApiTimeoutError';
+}
+
+export class InvalidBookDataError extends Error {
+  override name = 'InvalidBookDataError';
+}
+
+const HTTP_TIMEOUT_MS = 8_000;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const readString = (value: unknown): string | null =>
+  typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
+
+const readStringArray = (value: unknown): string[] =>
+  Array.isArray(value) ? value.map(readString).filter((item): item is string => item !== null) : [];
+
+const readCoverIds = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value
+        .map((item) => (typeof item === 'number' ? String(item) : readString(item)))
+        .filter((item): item is string => item !== null && /^[1-9]\d*$/.test(item))
+    : [];
+
+export function normalizeCoverUrl(value: unknown): string | null {
+  const ids = readCoverIds(value);
+  const id = ids.find((candidate) => /^[1-9]\d*$/.test(candidate));
+  return id ? `https://covers.openlibrary.org/b/id/${id}-L.jpg` : null;
+}
+
+export function normalizeOpenLibraryId(value: string): string | null {
+  let id = value.trim();
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    return null;
+  }
+  id = id.replace(/^\/?works\//, '');
+  return /^OL\d+W$/i.test(id) ? id.toUpperCase() : null;
+}
+
+export function normalizeDescription(value: unknown): string | null {
+  if (typeof value === 'string') return readString(value);
+  if (isRecord(value)) return readString(value['value']);
+  return null;
+}
+
+export function normalizePageCount(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isInteger(value) && value > 0) return value;
+  if (typeof value === 'string') {
+    const match = /(\d+)/.exec(value);
+    if (match) {
+      const count = Number(match[1]);
+      return Number.isInteger(count) && count > 0 ? count : null;
+    }
+  }
+  return null;
+}
+
+export function normalizePublishedYear(value: unknown): number | null {
+  const text = readString(value);
+  if (!text) return null;
+  const candidates = [...text.matchAll(/(?<!\d)\d{3,4}(?!\d)/g)].map((match) =>
+    Number(match[0]),
+  );
+  return candidates.find((candidate) => candidate >= 1 && candidate <= 2100) ?? null;
+}
+
+export function determineFormats(editions: readonly unknown[]): {
+  ebook: FormatAvailability;
+  audiobook: FormatAvailability;
+  preview: FormatAvailability;
+} {
+  let ebook: FormatAvailability = 'unverified';
+  const audiobook: FormatAvailability = 'unverified';
+  let preview: FormatAvailability = 'unverified';
+
+  for (const editionValue of editions) {
+    if (!isRecord(editionValue)) continue;
+    const availability = isRecord(editionValue['availability'])
+      ? editionValue['availability']
+      : null;
+    const isReadable = availability?.['is_readable'] === true;
+    const isPreviewable = availability?.['is_previewable'] === true;
+
+    if (isReadable) ebook = 'available';
+    if (isPreviewable || editionValue['public_scan_b'] === true) preview = 'available';
+  }
+
+  return { ebook, audiobook, preview };
+}
+
+function editionsEntries(value: unknown): readonly unknown[] {
+  if (!isRecord(value) || !Array.isArray(value['entries'])) return [];
+  return value['entries'];
+}
+
+@Injectable({ providedIn: 'root' })
+export class BookDetailService {
+  private readonly http = inject(HttpClient);
+
+  async getBySourceId(sourceId: string): Promise<BookDetail> {
+    const normalizedId = normalizeOpenLibraryId(sourceId);
+    if (!normalizedId) throw new InvalidBookIdentifierError();
+
+    let workValue: unknown;
+    try {
+      workValue = await this.getJson(`https://openlibrary.org/works/${normalizedId}.json`);
+    } catch (error) {
+      if (error instanceof ApiTimeoutError) throw error;
+      if (error instanceof HttpErrorResponse && error.status === 404) throw new BookNotFoundError();
+      throw error;
+    }
+
+    if (!isRecord(workValue)) throw new InvalidBookDataError();
+    const work = workValue as OpenLibraryWork;
+    const title = readString(work.title);
+    if (!title) throw new InvalidBookDataError();
+
+    const authorKeys = Array.isArray(work.authors)
+      ? work.authors
+            .filter(isRecord)
+            .map((author) => (isRecord(author['author']) ? readString(author['author']['key']) : null))
+            .filter((key): key is string => key !== null)
+            .filter((key) => /^\/authors\/OL\d+A$/i.test(key))
+            .filter((key, index, keys) => keys.indexOf(key) === index)
+      : [];
+    const [editions, authors] = await Promise.all([
+      this.fetchEditions(normalizedId),
+      this.fetchAuthorNames(authorKeys),
+    ]);
+    const editionList = editions.filter(isRecord) as readonly OpenLibraryEdition[];
+    let pageCount: number | null = null;
+    for (const edition of editionList) {
+      pageCount = normalizePageCount(edition.number_of_pages);
+      if (pageCount) break;
+    }
+    const publishedYear = normalizePublishedYear(work.first_publish_date);
+    const coverUrl = normalizeCoverUrl([
+      ...readCoverIds(work.covers),
+      ...editionList.flatMap((edition) => readCoverIds(edition.covers)),
+    ]);
+
+    return {
+      source: 'openlibrary',
+      sourceId: normalizedId,
+      title,
+      authors,
+      coverUrl,
+      description: normalizeDescription(work.description),
+      subjects: [...new Set(readStringArray(work.subjects))].slice(0, 12),
+      publishedYear,
+      pageCount,
+      formats: determineFormats(editions),
+    };
+  }
+
+  private async fetchAuthorNames(keys: readonly string[]): Promise<readonly string[]> {
+    const uniqueKeys = [...new Set(keys)];
+    const names = await Promise.all(
+      uniqueKeys.map(async (key) => {
+        try {
+          const value = await this.getJson(`https://openlibrary.org${key}.json`);
+          return isRecord(value) ? readString(value['name']) : null;
+        } catch {
+          return null;
+        }
+      }),
+    );
+    return [...new Set(names.filter((name): name is string => name !== null))];
+  }
+
+  private async fetchEditions(workId: string): Promise<readonly unknown[]> {
+    try {
+      const value = await this.getJson(
+        `https://openlibrary.org/works/${workId}/editions.json`,
+      );
+      return editionsEntries(value);
+    } catch {
+      return [];
+    }
+  }
+
+  private async getJson(url: string): Promise<unknown> {
+    try {
+      return await firstValueFrom(this.http.get<unknown>(url).pipe(timeout(HTTP_TIMEOUT_MS)));
+    } catch (error) {
+      if (error instanceof TimeoutError) throw new ApiTimeoutError();
+      throw error;
+    }
+  }
+}

@@ -1,0 +1,141 @@
+:host {
+  display: block;
+  max-width: var(--content-narrow);
+  margin: 0 auto;
+}
+
+.detail {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.cover-column {
+  display: flex;
+  justify-content: center;
+}
+
+.cover-column lib-book-cover {
+  width: min(15rem, 70vw);
+  max-width: 240px;
+}
+
+.content {
+  min-width: 0;
+}
+
+.content > lib-page-header {
+  margin-bottom: var(--space-4);
+}
+
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+
+.metadata div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.metadata dt {
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+
+.metadata dd {
+  margin: 0;
+  font-weight: 800;
+}
+
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.genres li {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  background: var(--surface);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.description,
+.formats {
+  margin-top: var(--space-6);
+}
+
+.description h2,
+.formats h2 {
+  margin-bottom: var(--space-3);
+}
+
+.description p {
+  font-family: var(--font-ui);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.description .muted {
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+}
+
+.formats ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.formats li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.formats strong {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+@media (min-width: 48rem) {
+  .detail {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .cover-column {
+    justify-content: flex-start;
+  }
+
+  .actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail {
+    transition: none;
+  }
+}
