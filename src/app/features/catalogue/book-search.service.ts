@@ -4,17 +4,23 @@ import { map, type Observable } from 'rxjs';
 import {
   mapOpenLibraryResponse,
   OPEN_LIBRARY_PAGE_SIZE,
+  OPEN_LIBRARY_LANGUAGES,
   type BookSearchPage,
 } from './book-search.model';
 
 const OPEN_LIBRARY_SEARCH_URL = 'https://openlibrary.org/search.json';
-const SEARCH_FIELDS =
-  'key,title,author_name,first_publish_year,cover_i,ebook_access,description,subject';
-const EBOOK_ACCESS_QUERY = '(ebook_access:public OR ebook_access:borrowable)';
+const SEARCH_FIELDS = [
+  'key,title,author_name,first_publish_year,cover_i,ebook_access,description,subject',
+  'editions,editions.title,editions.language,editions.cover_i',
+].join(',');
 
 export interface BookSearchOptions {
+  /** Sujet Open Library d'un genre Libria (voir catalogue-genres.ts). */
   subject?: string | null;
+  /** Seulement les livres lisibles en ligne (ebook public ou empruntable). */
   ebookOnly?: boolean;
+  /** Langue de l'interface, pour le titre et la couverture de l'édition dans cette langue. */
+  locale?: string;
 }
 
 function isbnFrom(query: string): string | null {
@@ -31,37 +37,39 @@ export class BookSearchService {
 
   search(query: string, page: number, options: BookSearchOptions = {}): Observable<BookSearchPage> {
     const isbn = isbnFrom(query);
-    let params = this.baseParams(page);
-    if (isbn) {
-      params = params.set('isbn', isbn);
-      if (options.ebookOnly) params = params.set('q', EBOOK_ACCESS_QUERY);
-    } else {
-      const searchQuery = options.ebookOnly ? `(${query}) AND ${EBOOK_ACCESS_QUERY}` : query;
-      params = params.set('q', searchQuery);
-    }
-    if (options.subject) params = params.set('subject', options.subject);
-
-    return this.http
-      .get<unknown>(OPEN_LIBRARY_SEARCH_URL, { params })
-      .pipe(map((response) => mapOpenLibraryResponse(response, page, OPEN_LIBRARY_PAGE_SIZE)));
+    let params = this.baseParams(page, options);
+    params = isbn ? params.set('isbn', isbn) : params.set('q', query);
+    return this.get(params, page, options.locale);
   }
 
   browseBySubject(
     subject: string,
     page: number,
-    options: BookSearchOptions = {},
+    options: Omit<BookSearchOptions, 'subject'> = {},
   ): Observable<BookSearchPage> {
-    let params = this.baseParams(page).set('subject', subject);
-    if (options.ebookOnly) params = params.set('q', EBOOK_ACCESS_QUERY);
-    return this.http
-      .get<unknown>(OPEN_LIBRARY_SEARCH_URL, { params })
-      .pipe(map((response) => mapOpenLibraryResponse(response, page, OPEN_LIBRARY_PAGE_SIZE)));
+    return this.get(this.baseParams(page, { ...options, subject }), page, options.locale);
   }
 
-  private baseParams(page: number): HttpParams {
-    return new HttpParams()
+  private get(params: HttpParams, page: number, locale?: string): Observable<BookSearchPage> {
+    const language = locale ? OPEN_LIBRARY_LANGUAGES[locale] : undefined;
+    return this.http
+      .get<unknown>(OPEN_LIBRARY_SEARCH_URL, { params })
+      .pipe(
+        map((response) => mapOpenLibraryResponse(response, page, OPEN_LIBRARY_PAGE_SIZE, language)),
+      );
+  }
+
+  private baseParams(page: number, options: BookSearchOptions): HttpParams {
+    let params = new HttpParams()
       .set('page', page)
       .set('limit', OPEN_LIBRARY_PAGE_SIZE)
       .set('fields', SEARCH_FIELDS);
+    if (options.locale && OPEN_LIBRARY_LANGUAGES[options.locale]) {
+      params = params.set('lang', options.locale);
+    }
+    if (options.subject) params = params.set('subject', options.subject);
+    // Même résultat que ebook_access:public OR borrowable, sans toucher au texte recherché.
+    if (options.ebookOnly) params = params.set('has_fulltext', 'true');
+    return params;
   }
 }

@@ -11,6 +11,8 @@ export interface DescriptionText {
   source: 'openlibrary' | 'wikipedia';
   /** Page d'origine, à citer (licence CC BY-SA de Wikipédia). */
   url: string | null;
+  /** Titre du livre dans cette langue, d'après l'article Wikipédia (sans « (roman) »). */
+  title?: string | null;
 }
 
 export interface BookDescription {
@@ -91,6 +93,14 @@ export function firstWikidataId(value: unknown): string | null {
   const first: unknown = results[0];
   const title = isRecord(first) ? first['title'] : null;
   return typeof title === 'string' && /^Q\d+$/.test(title) ? title : null;
+}
+
+/**
+ * Titre du livre d'après celui de son article Wikipédia : « Fondation (roman) » → « Fondation ».
+ */
+export function bookTitleFromArticle(article: string): string | null {
+  const title = article.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  return title.length > 0 ? title : null;
 }
 
 /** Titre de l'article Wikipédia (`frwiki`, `enwiki`…) relié à un élément Wikidata. */
@@ -195,7 +205,13 @@ export class BookDescriptionService {
     );
     const extract = wikipediaExtract(summary);
     return extract
-      ? { text: extract.text, lang: locale, source: 'wikipedia', url: extract.url }
+      ? {
+          text: extract.text,
+          lang: locale,
+          source: 'wikipedia',
+          url: extract.url,
+          title: bookTitleFromArticle(title),
+        }
       : null;
   }
 

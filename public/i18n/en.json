@@ -25,6 +25,7 @@
     "searchLabel": "Search for a book",
     "searchPlaceholder": "Title, author or ISBN…",
     "searchHint": "Enter a title, author or ISBN. Search starts after a short pause.",
+    "searchTooShort": "Type at least 3 characters to search.",
     "searching": "Searching for books",
     "searchError": "The search failed. Check your connection and try again.",
     "offlineSearch": "You are offline. Reconnect to load books.",

@@ -8,7 +8,9 @@
 <lib-field
   [label]="'catalogue.searchLabel' | transloco"
   inputId="recherche"
-  [hint]="'catalogue.searchHint' | transloco"
+  [hint]="
+    (catalogue.queryTooShort() ? 'catalogue.searchTooShort' : 'catalogue.searchHint') | transloco
+  "
 >
   <input
     id="recherche"
@@ -22,8 +24,8 @@
 <lib-book-filters
   [genres]="genres"
   [selectedGenre]="catalogue.genre()"
-  [defaultGenre]="catalogue.query() ? null : defaultGenre"
-  [allowAll]="!!catalogue.query()"
+  [defaultGenre]="catalogue.searchQuery() ? null : defaultGenre"
+  [allowAll]="!!catalogue.searchQuery()"
   [ebookOnly]="catalogue.ebookOnly()"
   (filtersChange)="filtersChanged($event)"
 />
@@ -45,7 +47,7 @@
   </div>
 } @else if (catalogue.error(); as errorMessage) {
   <lib-error-state
-    [message]="errorMessage | transloco"
+    [message]="'catalogue.' + errorMessage | transloco"
     [retryLabel]="'catalogue.retry' | transloco"
     (retry)="catalogue.retry()"
   />
@@ -60,14 +62,14 @@
   <lib-empty-state
     icon="search"
     [title]="'catalogue.noResultsTitle' | transloco"
-    [text]="'catalogue.noResultsText' | transloco: { query: catalogue.query() }"
+    [text]="'catalogue.noResultsText' | transloco: { query: catalogue.searchQuery() }"
   />
 }
 
 @if (catalogue.books().length > 0) {
   <section class="results" aria-labelledby="resultats">
     <h2 id="resultats" tabindex="-1" #resultsHeading>
-      @if (catalogue.query()) {
+      @if (catalogue.searchQuery()) {
         {{ 'catalogue.resultsTitle' | transloco }}
       } @else if (catalogue.genre()) {
         {{
@@ -87,7 +89,7 @@
           [book]="book"
           [coverAlt]="'catalogue.coverAlt' | transloco: { title: book.title }"
           [link]="book.sourceId ? ['/livre', book.sourceId] : null"
-          [queryParams]="catalogue.query() ? { q: catalogue.query() } : null"
+          [queryParams]="catalogue.searchQuery() ? { q: catalogue.searchQuery() } : null"
           [quickActions]="!!book.sourceId"
         >
           @if (favoriteBook(book); as favorite) {

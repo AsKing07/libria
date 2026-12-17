@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ebookAvailabilityFromSearch, mapOpenLibraryResponse } from './book-search.model';
+import {
+  ebookAvailabilityFromSearch,
+  localizedCoverId,
+  localizedTitle,
+  mapOpenLibraryResponse,
+} from './book-search.model';
 
 describe('Open Library response mapping', () => {
   it('maps books and reports whether another page exists', () => {
@@ -106,5 +111,35 @@ describe('Open Library response mapping', () => {
     expect(ebookAvailabilityFromSearch('no_ebook')).toBe('unavailable');
     expect(ebookAvailabilityFromSearch('printdisabled')).toBe('unverified');
     expect(ebookAvailabilityFromSearch(undefined)).toBe('unverified');
+  });
+
+  it('shows the title of the edition in the interface language when Open Library joins one', () => {
+    const french = {
+      title: "Harry Potter and the Philosopher's Stone",
+      editions: { docs: [{ title: "Harry Potter à l'école des sorciers", language: ['fre'] }] },
+    };
+    const polish = {
+      title: 'The Hero of Ages',
+      editions: { docs: [{ title: 'Bohater wieków', language: ['pol'] }] },
+    };
+
+    expect(localizedTitle(french, 'fre')).toBe("Harry Potter à l'école des sorciers");
+    expect(localizedTitle(polish, 'fre')).toBe('The Hero of Ages');
+    expect(localizedTitle(french)).toBe("Harry Potter and the Philosopher's Stone");
+  });
+
+  it('uses the cover of the edition in the interface language when it has one', () => {
+    const work = {
+      cover_i: 1,
+      editions: {
+        docs: [{ title: "Harry Potter à l'école des sorciers", language: ['fre'], cover_i: 2 }],
+      },
+    };
+
+    expect(localizedCoverId(work, 'fre')).toBe(2);
+    expect(localizedCoverId(work, 'eng')).toBe(1);
+    expect(
+      localizedCoverId({ cover_i: 1, editions: { docs: [{ language: ['fre'] }] } }, 'fre'),
+    ).toBe(1);
   });
 });
