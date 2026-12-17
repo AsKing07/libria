@@ -31,14 +31,26 @@ const GENRE_PATTERNS: Readonly<Record<CatalogueGenreId, RegExp>> = {
   comics: /comic|graphic novel|bande[s]? dessinée|manga/i,
 };
 
+/** Au plus 3 genres affichés pour un livre. */
+const MAX_GENRES = 3;
+
 /**
- * Genres Libria correspondant aux sujets bruts d'un livre, dans l'ordre de la liste Libria.
- * Les sujets eux-mêmes (non traduits, bruités) ne sont pas affichés.
+ * Genres Libria correspondant aux sujets bruts d'un livre (non traduits, bruités, jamais affichés).
+ * Un genre cité par un seul sujet alors que d'autres le sont plusieurs fois est écarté :
+ * pour Harry Potter, « Science fiction & fantasy » ne doit pas en faire un livre de science-fiction.
  */
 export function genresFromSubjects(subjects: readonly string[]): CatalogueGenre[] {
-  return CATALOGUE_GENRES.filter((genre) =>
-    subjects.some((subject) => GENRE_PATTERNS[genre.id].test(subject)),
-  );
+  const counted = CATALOGUE_GENRES.map((genre) => ({
+    genre,
+    count: subjects.filter((subject) => GENRE_PATTERNS[genre.id].test(subject)).length,
+  })).filter(({ count }) => count > 0);
+  const strongest = Math.max(0, ...counted.map(({ count }) => count));
+  const threshold = strongest >= 2 ? 2 : 1;
+  return counted
+    .filter(({ count }) => count >= threshold)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, MAX_GENRES)
+    .map(({ genre }) => genre);
 }
 
 export function findGenre(id: string): CatalogueGenre | null {

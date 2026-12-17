@@ -23,7 +23,6 @@ import {
   PageHeader,
   Icon,
 } from '../../../shared/ui';
-import { genresFromSubjects } from '../catalogue-genres';
 import { BookDescriptionService, type BookDescription } from './book-description.service';
 import type { BookDetail } from './book-detail.model';
 import {
@@ -86,7 +85,7 @@ export default class BookDetailPage {
     return wikipediaTitle ?? this.loadedBook()?.title ?? '';
   });
   /** Genres Libria traduits, déduits des sujets Open Library (jamais affichés bruts). */
-  protected readonly genres = computed(() => genresFromSubjects(this.loadedBook()?.subjects ?? []));
+  protected readonly genres = computed(() => this.loadedBook()?.genres ?? []);
   /** Recherche d'un résumé dans la langue choisie en cours (indicateur discret). */
   protected readonly descriptionPending = signal(false);
   private requestSequence = 0;

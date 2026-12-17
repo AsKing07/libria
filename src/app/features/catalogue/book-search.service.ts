@@ -10,7 +10,7 @@ import {
 
 const OPEN_LIBRARY_SEARCH_URL = 'https://openlibrary.org/search.json';
 const SEARCH_FIELDS =
-  'key,title,author_name,first_publish_year,cover_i,editions,editions.title,editions.language';
+  'key,title,author_name,first_publish_year,cover_i,editions,editions.title,editions.language,editions.cover_i';
 
 function isbnFrom(query: string): string | null {
   const compact = query.replace(/[\s-]/g, '');

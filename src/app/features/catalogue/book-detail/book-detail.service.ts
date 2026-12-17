@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { TimeoutError, firstValueFrom, timeout } from 'rxjs';
+import { genresFromSubjects } from '../catalogue-genres';
 import type { BookDetail, BookFormats, FormatAvailability } from './book-detail.model';
 
 interface OpenLibraryWork {
@@ -248,6 +249,7 @@ export class BookDetailService {
       coverUrl,
       description: normalizeDescription(work.description),
       subjects: normalizeSubjects(work.subjects, title),
+      genres: genresFromSubjects(readStringArray(work.subjects)).map((genre) => genre.id),
       publishedYear,
       pageCount,
       formats: formatsFromSearch(search) ?? determineFormats(editions),

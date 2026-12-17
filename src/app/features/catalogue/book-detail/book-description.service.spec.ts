@@ -77,6 +77,7 @@ describe('BookDescriptionService', () => {
     coverUrl: null,
     description,
     subjects: [],
+    genres: ['fantasy'],
     publishedYear: 1954,
     pageCount: null,
     formats: { ebook: 'unverified', audiobook: 'unverified', preview: 'unverified' },

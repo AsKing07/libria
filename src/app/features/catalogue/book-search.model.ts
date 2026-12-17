@@ -99,15 +99,35 @@ export function localizedTitle(
 ): string | null {
   const workTitle =
     typeof document.title === 'string' && document.title.trim() ? document.title : null;
+  const edition = matchingEdition(document, language);
+  const title = edition?.['title'];
+  return typeof title === 'string' && title.trim() ? title.trim() : workTitle;
+}
+
+/** Édition jointe par Open Library, seulement si elle est dans la langue demandée. */
+function matchingEdition(
+  document: { editions?: unknown },
+  language?: string,
+): Record<string, unknown> | null {
   if (!language || !isRecord(document.editions) || !Array.isArray(document.editions['docs'])) {
-    return workTitle;
+    return null;
   }
   const edition: unknown = document.editions['docs'][0];
-  if (!isRecord(edition) || !isStringArray(edition['language'])) return workTitle;
-  const title = edition['title'];
-  return edition['language'].includes(language) && typeof title === 'string' && title.trim()
-    ? title.trim()
-    : workTitle;
+  return isRecord(edition) &&
+    isStringArray(edition['language']) &&
+    edition['language'].includes(language)
+    ? edition
+    : null;
+}
+
+/** Couverture de l'édition dans la langue choisie quand elle en a une, sinon celle de l'œuvre. */
+export function localizedCoverId(
+  document: { cover_i?: unknown; editions?: unknown },
+  language?: string,
+): number | null {
+  return (
+    firstNumber(matchingEdition(document, language)?.['cover_i']) ?? firstNumber(document.cover_i)
+  );
 }
 
 /** language : code d'édition Open Library (`fre`, `eng`) pour choisir le titre affiché. */
@@ -124,7 +144,7 @@ export function mapOpenLibraryResponse(
       return [];
     }
 
-    const coverId = firstNumber(document.cover_i);
+    const coverId = localizedCoverId(document, language);
     return [
       {
         source: 'openlibrary' as const,

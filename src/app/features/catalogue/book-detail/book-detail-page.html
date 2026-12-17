@@ -30,8 +30,8 @@
 
           @if (genres().length) {
             <ul class="genres" [attr.aria-label]="'bookDetail.genres' | transloco">
-              @for (genre of genres(); track genre.id) {
-                <li>{{ 'catalogue.genres.' + genre.id | transloco }}</li>
+              @for (genre of genres(); track genre) {
+                <li>{{ 'catalogue.genres.' + genre | transloco }}</li>
               }
             </ul>
           }

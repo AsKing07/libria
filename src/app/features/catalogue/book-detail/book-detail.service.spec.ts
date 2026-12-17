@@ -186,9 +186,22 @@ describe('récupération HTTP', () => {
 
   it('récupère un livre avec ses métadonnées principales', async () => {
     const promise = service.getBySourceId('OL45804W');
-    http
-      .expectOne('https://openlibrary.org/works/OL45804W.json')
-      .flush({ title: 'Fantastic Mr. Fox', covers: [6498519], subjects: ['Foxes', 'Foxes'] });
+    http.expectOne('https://openlibrary.org/works/OL45804W.json').flush({
+      title: 'Fantastic Mr. Fox',
+      covers: [6498519],
+      subjects: [
+        'Foxes',
+        'Foxes',
+        'Animals',
+        'Farmers',
+        'Hunting',
+        'Tunnels',
+        'Family',
+        'Thieves',
+        'Humor',
+        'Juvenile fiction',
+      ],
+    });
     await new Promise((resolve) => setTimeout(resolve, 10));
     http
       .expectOne('https://openlibrary.org/works/OL45804W/editions.json')
@@ -200,7 +213,9 @@ describe('récupération HTTP', () => {
     const book = await promise;
     expect(book.title).toBe('Fantastic Mr. Fox');
     expect(book.pageCount).toBe(96);
-    expect(book.subjects).toEqual(['Foxes']);
+    expect(book.subjects).toHaveLength(8);
+    // Le genre est déduit de tous les sujets, même au-delà des 8 affichables.
+    expect(book.genres).toEqual(['youth']);
     expect(book.publishedYear).toBe(1970);
     expect(book.formats.ebook).toBe('available');
   });

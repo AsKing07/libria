@@ -1,3 +1,5 @@
+import type { CatalogueGenreId } from '../catalogue-genres';
+
 export type FormatAvailability = 'available' | 'unavailable' | 'unverified';
 
 export interface BookFormats {
@@ -14,6 +16,11 @@ export interface BookDetail {
   coverUrl: string | null;
   description: string | null;
   subjects: readonly string[];
+  /**
+   * Genres Libria déduits de tous les sujets Open Library, pas seulement des 8 gardés dans subjects :
+   * « Fantasy » arrive en 30e position pour Harry Potter.
+   */
+  genres: readonly CatalogueGenreId[];
   publishedYear: number | null;
   pageCount: number | null;
   formats: BookFormats;
