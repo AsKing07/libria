@@ -1,11 +1,26 @@
 @if (favorites.failed() && favorites.network.online()) {
-  <button libButton variant="secondary" type="button" (click)="favorites.reload()">
-    {{ 'favorites.retry' | transloco }}
+  <button
+    libButton
+    variant="secondary"
+    type="button"
+    [class.icon-only]="iconOnly()"
+    [attr.aria-label]="iconOnly() ? ('favorites.retry' | transloco) : null"
+    [attr.title]="iconOnly() ? ('favorites.retry' | transloco) : null"
+    (click)="favorites.reload()"
+  >
+    @if (iconOnly()) {
+      <lib-icon name="rotate-ccw" [size]="18" />
+    } @else {
+      {{ 'favorites.retry' | transloco }}
+    }
   </button>
 } @else {
+  @let busy = saving() || (favorites.loading() && favorites.network.online());
+  @let action = (selected() ? 'favorites.remove' : 'favorites.add') | transloco;
   <button
     libButton
     type="button"
+    [class.icon-only]="iconOnly()"
     [variant]="selected() ? 'primary' : 'secondary'"
     [disabled]="
       !favorites.restored() ||
@@ -13,20 +28,19 @@
       !!favorites.pending() ||
       !favorites.network.online()
     "
-    [loading]="saving() || (favorites.loading() && favorites.network.online())"
+    [loading]="busy"
     [attr.aria-pressed]="selected()"
-    [attr.aria-label]="
-      'favorites.label'
-        | transloco
-          : {
-              action: ((selected() ? 'favorites.remove' : 'favorites.add') | transloco),
-              title: book().title,
-            }
-    "
+    [attr.aria-label]="'favorites.label' | transloco: { action, title: book().title }"
+    [attr.title]="iconOnly() ? action : null"
     (click)="toggle()"
   >
-    <lib-icon name="heart" [size]="18" />
-    {{ (selected() ? 'favorites.remove' : 'favorites.add') | transloco }}
+    <!-- En icône seule, l'indicateur de chargement prend la place du cœur. -->
+    @if (!(iconOnly() && busy)) {
+      <lib-icon name="heart" [size]="18" />
+    }
+    @if (!iconOnly()) {
+      {{ action }}
+    }
   </button>
 }
 @if (!favorites.network.online()) {

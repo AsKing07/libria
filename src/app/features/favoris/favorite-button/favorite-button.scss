@@ -1,6 +1,13 @@
 :host {
   display: grid;
+  justify-items: start;
   gap: var(--space-1);
+}
+/* Cœur seul : bouton rond de la taille d'une cible tactile. */
+button.icon-only {
+  width: var(--tap);
+  padding: 0;
+  border-radius: 50%;
 }
 span {
   font-size: var(--text-sm);
