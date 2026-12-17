@@ -20,6 +20,8 @@ interface OpenLibraryDocument {
   author_name?: unknown;
   first_publish_year?: unknown;
   cover_i?: unknown;
+  /** Avec le paramètre lang, Open Library joint l'édition la plus proche de cette langue. */
+  editions?: unknown;
 }
 
 interface OpenLibraryResponse {
@@ -84,23 +86,88 @@ function sourceIdFor(document: OpenLibraryDocument): string {
   return stableFallbackId(document);
 }
 
+/** Code de langue des éditions Open Library (MARC) pour une langue de l'interface. */
+export const OPEN_LIBRARY_LANGUAGES: Readonly<Record<string, string>> = { fr: 'fre', en: 'eng' };
+
+/**
+ * Titre dans la langue de l'interface : celui de l'édition jointe par Open Library si elle est
+ * bien dans cette langue (« Harry Potter à l'école des sorciers »), sinon le titre de l'œuvre.
+ */
+export function localizedTitle(
+  document: { title?: unknown; editions?: unknown },
+  language?: string,
+): string | null {
+  const workTitle =
+    typeof document.title === 'string' && document.title.trim() ? document.title : null;
+  const edition = matchingEdition(document, language);
+  const title = edition?.['title'];
+  return typeof title === 'string' && title.trim() ? title.trim() : workTitle;
+}
+
+/** Édition jointe par Open Library, seulement si elle est dans la langue demandée. */
+function matchingEdition(
+  document: { editions?: unknown },
+  language?: string,
+): Record<string, unknown> | null {
+  if (!language || !isRecord(document.editions) || !Array.isArray(document.editions['docs'])) {
+    return null;
+  }
+  const edition: unknown = document.editions['docs'][0];
+  return isRecord(edition) &&
+    isStringArray(edition['language']) &&
+    edition['language'].includes(language)
+    ? edition
+    : null;
+}
+
+/**
+ * Titre et couverture de l'édition jointe par Open Library (paramètre lang), si elle est dans
+ * cette langue. Sert à la fiche, pour afficher la même édition que le catalogue.
+ */
+export function editionInLanguage(
+  document: unknown,
+  language: string,
+): { title: string | null; coverId: number | null } | null {
+  if (!isRecord(document)) return null;
+  const edition = matchingEdition(document, language);
+  if (!edition) return null;
+  const title = edition['title'];
+  return {
+    title: typeof title === 'string' && title.trim() ? title.trim() : null,
+    coverId: firstNumber(edition['cover_i']),
+  };
+}
+
+/** Couverture de l'édition dans la langue choisie quand elle en a une, sinon celle de l'œuvre. */
+export function localizedCoverId(
+  document: { cover_i?: unknown; editions?: unknown },
+  language?: string,
+): number | null {
+  return (
+    firstNumber(matchingEdition(document, language)?.['cover_i']) ?? firstNumber(document.cover_i)
+  );
+}
+
+/** language : code d'édition Open Library (`fre`, `eng`) pour choisir le titre affiché. */
 export function mapOpenLibraryResponse(
   value: unknown,
   page: number,
   pageSize: number,
+  language?: string,
 ): BookSearchPage {
   const response = parseResponse(value);
   const items = response.docs.flatMap((document) => {
-    if (typeof document.title !== 'string' || document.title.trim().length === 0) {
+    const title = localizedTitle(document, language);
+    if (!title) {
       return [];
     }
 
-    const coverId = firstNumber(document.cover_i);
+    const coverId = localizedCoverId(document, language);
     return [
       {
         source: 'openlibrary' as const,
         sourceId: sourceIdFor(document),
-        title: document.title,
+        title,
         authors: isStringArray(document.author_name) ? document.author_name : [],
         coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : null,
         year: firstNumber(document.first_publish_year),

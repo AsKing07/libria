@@ -86,7 +86,9 @@ test('charge un livre par les véritables endpoints Open Library', async ({ page
   });
 
   await page.goto('/livre/OL45804W');
-  await expect(page.getByRole('heading', { name: 'Fantastic Mr Fox' })).toBeVisible({
+  await expect(
+    page.getByRole('heading', { name: /Fantastic Mr Fox|Fantastique Maître Renard/ }),
+  ).toBeVisible({
     timeout: 20_000,
   });
   await expect(page.getByRole('link', { name: /^Lire/ })).toBeVisible();

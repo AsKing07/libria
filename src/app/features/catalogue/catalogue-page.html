@@ -8,7 +8,9 @@
 <lib-field
   [label]="'catalogue.searchLabel' | transloco"
   inputId="recherche"
-  [hint]="'catalogue.searchHint' | transloco"
+  [hint]="
+    (catalogue.queryTooShort() ? 'catalogue.searchTooShort' : 'catalogue.searchHint') | transloco
+  "
 >
   <input
     id="recherche"
@@ -19,7 +21,7 @@
   />
 </lib-field>
 
-@if (!catalogue.query()) {
+@if (!catalogue.searchQuery()) {
   <div class="genres" role="group" [attr.aria-label]="'catalogue.genres.label' | transloco">
     @for (genre of genres; track genre.id) {
       <button
@@ -51,7 +53,7 @@
   </div>
 } @else if (catalogue.error(); as errorMessage) {
   <lib-error-state
-    [message]="errorMessage | transloco"
+    [message]="'catalogue.' + errorMessage | transloco"
     [retryLabel]="'catalogue.retry' | transloco"
     (retry)="catalogue.retry()"
   />
@@ -66,14 +68,14 @@
   <lib-empty-state
     icon="search"
     [title]="'catalogue.noResultsTitle' | transloco"
-    [text]="'catalogue.noResultsText' | transloco: { query: catalogue.query() }"
+    [text]="'catalogue.noResultsText' | transloco: { query: catalogue.searchQuery() }"
   />
 }
 
 @if (catalogue.books().length > 0) {
   <section class="results" aria-labelledby="resultats">
     <h2 id="resultats" tabindex="-1" #resultsHeading>
-      @if (catalogue.query()) {
+      @if (catalogue.searchQuery()) {
         {{ 'catalogue.resultsTitle' | transloco }}
       } @else {
         {{
@@ -91,7 +93,7 @@
           [book]="book"
           [coverAlt]="'catalogue.coverAlt' | transloco: { title: book.title }"
           [link]="['/livre', book.sourceId]"
-          [queryParams]="{ q: catalogue.query() || null }"
+          [queryParams]="{ q: catalogue.searchQuery() || null }"
         />
       }
     </div>

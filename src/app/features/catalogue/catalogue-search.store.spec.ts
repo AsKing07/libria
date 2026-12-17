@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LanguageService } from '../../core/i18n/language.service';
 import { OnlineService } from '../../core/network/online.service';
 import type { BookSearchPage, BookSearchResult } from './book-search.model';
 import { BookSearchService } from './book-search.service';
@@ -15,7 +16,10 @@ describe('CatalogueSearchStore', () => {
   let search: ReturnType<typeof vi.fn<BookSearchService['search']>>;
   let browseBySubject: ReturnType<typeof vi.fn<BookSearchService['browseBySubject']>>;
 
+  let locale: ReturnType<typeof signal<string>>;
+
   function setup(online = true, initialQuery = ''): void {
+    locale = signal('fr');
     routeParams = new BehaviorSubject(convertToParamMap(initialQuery ? { q: initialQuery } : {}));
     router = { navigate: vi.fn().mockResolvedValue(true) };
     search = vi
@@ -37,6 +41,7 @@ describe('CatalogueSearchStore', () => {
         { provide: Router, useValue: router },
         { provide: BookSearchService, useValue: { search, browseBySubject } },
         { provide: OnlineService, useValue: { online: signal(online) } },
+        { provide: LanguageService, useValue: { locale } },
         CatalogueSearchStore,
       ],
     });
@@ -52,7 +57,7 @@ describe('CatalogueSearchStore', () => {
   it('browses the default genre when the URL has no search query', () => {
     setup();
 
-    expect(browseBySubject).toHaveBeenCalledWith('fantasy', 1);
+    expect(browseBySubject).toHaveBeenCalledWith('fantasy', 1, 'fr');
     expect(store.hasSearched()).toBe(true);
   });
 
@@ -71,7 +76,7 @@ describe('CatalogueSearchStore', () => {
     expect(search).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(1);
-    expect(search).toHaveBeenCalledWith('Dumas', 1);
+    expect(search).toHaveBeenCalledWith('Dumas', 1, 'fr');
   });
 
   it('keeps the previous results visible while a new query is debouncing', async () => {
@@ -101,7 +106,7 @@ describe('CatalogueSearchStore', () => {
 
     expect(store.searchControl.value).toBe('Ursula Le Guin');
     await vi.advanceTimersByTimeAsync(300);
-    expect(search).toHaveBeenCalledWith('Ursula Le Guin', 1);
+    expect(search).toHaveBeenCalledWith('Ursula Le Guin', 1, 'fr');
   });
 
   it('replaces results when navigating between pages and exposes the total page count', () => {
@@ -142,12 +147,12 @@ describe('CatalogueSearchStore', () => {
     expect(store.totalResults()).toBe(40);
     expect(store.totalPages()).toBe(2);
     expect(store.currentPage()).toBe(2);
-    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 2);
+    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 2, 'fr');
 
     store.loadPreviousPage();
     expect(store.books()).toEqual([firstBook]);
     expect(store.currentPage()).toBe(1);
-    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 1);
+    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 1, 'fr');
   });
 
   it('reports the offline state without making an API request', () => {
@@ -162,6 +167,36 @@ describe('CatalogueSearchStore', () => {
     store.browseGenre('scienceFiction');
 
     expect(store.genre()).toBe('scienceFiction');
-    expect(browseBySubject).toHaveBeenLastCalledWith('science fiction', 1);
+    expect(browseBySubject).toHaveBeenLastCalledWith('science fiction', 1, 'fr');
+  });
+
+  it('reloads the current results in the new language so titles follow it', () => {
+    setup();
+    TestBed.tick();
+    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 1, 'fr');
+
+    locale.set('en');
+    TestBed.tick();
+
+    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 1, 'en');
+  });
+
+  it('waits for 3 characters before searching, as Open Library refuses shorter queries', async () => {
+    setup();
+    browseBySubject.mockClear();
+
+    store.searchControl.setValue('h');
+    await vi.advanceTimersByTimeAsync(300);
+    store.searchControl.setValue('ha');
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(search).not.toHaveBeenCalled();
+    expect(browseBySubject).not.toHaveBeenCalled();
+    expect(store.queryTooShort()).toBe(true);
+
+    store.searchControl.setValue('har');
+    await vi.advanceTimersByTimeAsync(300);
+    expect(search).toHaveBeenLastCalledWith('har', 1, 'fr');
+    expect(store.queryTooShort()).toBe(false);
   });
 });
