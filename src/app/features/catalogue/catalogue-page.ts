@@ -9,8 +9,21 @@ import {
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CurrentUserStore } from '../../core/access/current-user.store';
-import { BookCard, Button, EmptyState, ErrorState, Field, LoadingCards } from '../../shared/ui';
+import {
+  BookCard,
+  BookFilters,
+  BookGrid,
+  Button,
+  EmptyState,
+  ErrorState,
+  Field,
+  LoadingCards,
+  type BookFilterSelection,
+} from '../../shared/ui';
+import { FavoriteButton } from '../favoris/favorite-button/favorite-button';
+import type { FavoriteBook } from '../favoris/favorites.service';
 import { CATALOGUE_GENRES } from './catalogue-genres';
+import type { BookSearchResult } from './book-search.model';
 import { CatalogueSearchStore } from './catalogue-search.store';
 
 /** Catalogue de livres Open Library : recherche (titre, auteur, ISBN) et consultation par genre. */
@@ -20,6 +33,9 @@ import { CatalogueSearchStore } from './catalogue-search.store';
     TranslocoPipe,
     ReactiveFormsModule,
     BookCard,
+    BookFilters,
+    BookGrid,
+    FavoriteButton,
     Button,
     EmptyState,
     ErrorState,
@@ -34,7 +50,11 @@ import { CatalogueSearchStore } from './catalogue-search.store';
 export default class CataloguePage {
   protected readonly user = inject(CurrentUserStore);
   protected readonly catalogue = inject(CatalogueSearchStore);
-  protected readonly genres = CATALOGUE_GENRES;
+  protected readonly genres = CATALOGUE_GENRES.map((genre) => ({
+    value: genre.id,
+    label: `catalogue.genres.${genre.id}`,
+  }));
+  protected readonly defaultGenre = CATALOGUE_GENRES[0].id;
   private readonly resultsHeading = viewChild<ElementRef<HTMLElement>>('resultsHeading');
   /** Après « Précédent » ou « Suivant », on ramène l'utilisateur en haut des nouveaux résultats. */
   private pageChangePending = false;
@@ -58,5 +78,23 @@ export default class CataloguePage {
 
   protected resultLabel(count: number): string {
     return count === 1 ? 'catalogue.resultCountSingular' : 'catalogue.resultCountPlural';
+  }
+
+  protected filtersChanged(filters: BookFilterSelection): void {
+    this.catalogue.setFilters(filters.genre, filters.ebookOnly);
+  }
+
+  protected favoriteBook(book: BookSearchResult): FavoriteBook | null {
+    if (book.source !== 'openlibrary' || !book.sourceId) return null;
+    return {
+      source: book.source,
+      sourceId: book.sourceId,
+      title: book.title,
+      authors: book.authors,
+      coverUrl: book.coverUrl,
+      year: book.year,
+      description: book.description,
+      subjects: book.subjects,
+    };
   }
 }

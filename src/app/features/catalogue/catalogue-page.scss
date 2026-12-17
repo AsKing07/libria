@@ -40,12 +40,6 @@ h2 {
   color: var(--ink-soft);
   font-size: var(--text-sm);
 }
-.book-grid {
-  display: grid;
-  gap: var(--space-3);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  margin-bottom: var(--space-4);
-}
 .pagination {
   display: flex;
   align-items: center;
@@ -57,36 +51,6 @@ h2 {
   color: var(--ink-soft);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
-}
-
-.genres {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-
-.genre {
-  min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.genre:hover {
-  background: var(--surface-sunk);
-}
-
-.genre[aria-pressed='true'] {
-  border-color: var(--action);
-  background: var(--action-soft);
-  color: var(--action);
 }
 
 h2:focus {

@@ -8,7 +8,14 @@ import {
 } from './book-search.model';
 
 const OPEN_LIBRARY_SEARCH_URL = 'https://openlibrary.org/search.json';
-const SEARCH_FIELDS = 'key,title,author_name,first_publish_year,cover_i';
+const SEARCH_FIELDS =
+  'key,title,author_name,first_publish_year,cover_i,ebook_access,description,subject';
+const EBOOK_ACCESS_QUERY = '(ebook_access:public OR ebook_access:borrowable)';
+
+export interface BookSearchOptions {
+  subject?: string | null;
+  ebookOnly?: boolean;
+}
 
 function isbnFrom(query: string): string | null {
   const compact = query.replace(/[\s-]/g, '');
@@ -22,18 +29,30 @@ function isbnFrom(query: string): string | null {
 export class BookSearchService {
   private readonly http = inject(HttpClient);
 
-  search(query: string, page: number): Observable<BookSearchPage> {
+  search(query: string, page: number, options: BookSearchOptions = {}): Observable<BookSearchPage> {
     const isbn = isbnFrom(query);
     let params = this.baseParams(page);
-    params = isbn ? params.set('isbn', isbn) : params.set('q', query);
+    if (isbn) {
+      params = params.set('isbn', isbn);
+      if (options.ebookOnly) params = params.set('q', EBOOK_ACCESS_QUERY);
+    } else {
+      const searchQuery = options.ebookOnly ? `(${query}) AND ${EBOOK_ACCESS_QUERY}` : query;
+      params = params.set('q', searchQuery);
+    }
+    if (options.subject) params = params.set('subject', options.subject);
 
     return this.http
       .get<unknown>(OPEN_LIBRARY_SEARCH_URL, { params })
       .pipe(map((response) => mapOpenLibraryResponse(response, page, OPEN_LIBRARY_PAGE_SIZE)));
   }
 
-  browseBySubject(subject: string, page: number): Observable<BookSearchPage> {
-    const params = this.baseParams(page).set('subject', subject);
+  browseBySubject(
+    subject: string,
+    page: number,
+    options: BookSearchOptions = {},
+  ): Observable<BookSearchPage> {
+    let params = this.baseParams(page).set('subject', subject);
+    if (options.ebookOnly) params = params.set('q', EBOOK_ACCESS_QUERY);
     return this.http
       .get<unknown>(OPEN_LIBRARY_SEARCH_URL, { params })
       .pipe(map((response) => mapOpenLibraryResponse(response, page, OPEN_LIBRARY_PAGE_SIZE)));

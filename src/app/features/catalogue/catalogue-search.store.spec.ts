@@ -52,7 +52,10 @@ describe('CatalogueSearchStore', () => {
   it('browses the default genre when the URL has no search query', () => {
     setup();
 
-    expect(browseBySubject).toHaveBeenCalledWith('fantasy', 1);
+    expect(browseBySubject).toHaveBeenCalledWith('fantasy', 1, {
+      subject: 'fantasy',
+      ebookOnly: false,
+    });
     expect(store.hasSearched()).toBe(true);
   });
 
@@ -71,13 +74,14 @@ describe('CatalogueSearchStore', () => {
     expect(search).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(1);
-    expect(search).toHaveBeenCalledWith('Dumas', 1);
+    expect(search).toHaveBeenCalledWith('Dumas', 1, { subject: null, ebookOnly: false });
   });
 
   it('keeps the previous results visible while a new query is debouncing', async () => {
     const previousBook: BookSearchResult = {
       source: 'openlibrary',
       sourceId: 'OL1W',
+      resultKey: 'OL1W',
       title: 'Livre précédent',
       authors: [],
       coverUrl: null,
@@ -101,13 +105,17 @@ describe('CatalogueSearchStore', () => {
 
     expect(store.searchControl.value).toBe('Ursula Le Guin');
     await vi.advanceTimersByTimeAsync(300);
-    expect(search).toHaveBeenCalledWith('Ursula Le Guin', 1);
+    expect(search).toHaveBeenCalledWith('Ursula Le Guin', 1, {
+      subject: null,
+      ebookOnly: false,
+    });
   });
 
   it('replaces results when navigating between pages and exposes the total page count', () => {
     const firstBook: BookSearchResult = {
       source: 'openlibrary',
       sourceId: 'OL1W',
+      resultKey: 'OL1W',
       title: 'Premier livre',
       authors: ['Auteur'],
       coverUrl: null,
@@ -116,6 +124,7 @@ describe('CatalogueSearchStore', () => {
     const secondBook: BookSearchResult = {
       ...firstBook,
       sourceId: 'OL2W',
+      resultKey: 'OL2W',
       title: 'Livre suivant',
     };
     const firstPage: BookSearchPage = {
@@ -142,12 +151,18 @@ describe('CatalogueSearchStore', () => {
     expect(store.totalResults()).toBe(40);
     expect(store.totalPages()).toBe(2);
     expect(store.currentPage()).toBe(2);
-    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 2);
+    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 2, {
+      subject: 'fantasy',
+      ebookOnly: false,
+    });
 
     store.loadPreviousPage();
     expect(store.books()).toEqual([firstBook]);
     expect(store.currentPage()).toBe(1);
-    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 1);
+    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 1, {
+      subject: 'fantasy',
+      ebookOnly: false,
+    });
   });
 
   it('reports the offline state without making an API request', () => {
@@ -162,6 +177,56 @@ describe('CatalogueSearchStore', () => {
     store.browseGenre('scienceFiction');
 
     expect(store.genre()).toBe('scienceFiction');
-    expect(browseBySubject).toHaveBeenLastCalledWith('science fiction', 1);
+    expect(browseBySubject).toHaveBeenLastCalledWith('science fiction', 1, {
+      subject: 'science fiction',
+      ebookOnly: false,
+    });
+  });
+
+  it('combines a selected genre with text search and resets pagination', () => {
+    setup(true, 'Dumas');
+    store.loadNextPage();
+    store.setFilters('romance', false);
+
+    expect(store.currentPage()).toBe(1);
+    expect(search).toHaveBeenLastCalledWith('Dumas', 1, {
+      subject: 'romance',
+      ebookOnly: false,
+    });
+  });
+
+  it('applies the ebook filter to the full server-side result set', () => {
+    setup();
+    store.setFilters('fantasy', true);
+
+    expect(store.ebookOnly()).toBe(true);
+    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 1, {
+      subject: 'fantasy',
+      ebookOnly: true,
+    });
+  });
+
+  it('combines all genres with a search and retains ebook filtering when the query clears', async () => {
+    setup(true, 'Dumas');
+    store.setFilters(null, true);
+
+    expect(search).toHaveBeenLastCalledWith('Dumas', 1, { subject: null, ebookOnly: true });
+    store.searchControl.setValue('');
+    await vi.advanceTimersByTimeAsync(300);
+    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 1, {
+      subject: 'fantasy',
+      ebookOnly: true,
+    });
+  });
+
+  it('keeps the existing default genre when no search query is available', () => {
+    setup();
+    store.setFilters(null, false);
+
+    expect(store.genre()).toBe('fantasy');
+    expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 1, {
+      subject: 'fantasy',
+      ebookOnly: false,
+    });
   });
 });

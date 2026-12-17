@@ -35,6 +35,7 @@
     "resultCountSingular": "{{count}} livre trouvé",
     "resultCountPlural": "{{count}} livres trouvés",
     "browsingGenre": "Sélection · {{genre}}",
+    "browsingAll": "Catalogue complet",
     "coverAlt": "Couverture de {{title}}",
     "pagination": "Pagination du catalogue",
     "previousPage": "Précédent",
@@ -110,6 +111,39 @@
     "sourceWikipedia": "Source : Wikipédia",
     "originalDescription": "Résumé d’origine (Open Library)",
     "originalDescriptionIn": "Résumé d’origine en {{language}} (Open Library)"
+  },
+  "lib20": {
+    "genres": {
+      "classics": "Classiques",
+      "adventure": "Aventure",
+      "novel": "Roman"
+    },
+    "bookCard": {
+      "showSummary": "Afficher le résumé",
+      "hideSummary": "Masquer le résumé",
+      "showActions": "Afficher les actions",
+      "hideActions": "Masquer les actions",
+      "summary": "Résumé",
+      "genres": "Genres",
+      "ebookAvailable": "Ebook disponible",
+      "ebookBorrowable": "Ebook empruntable",
+      "ebookUnverified": "Disponibilité ebook inconnue",
+      "ebookUnavailable": "Ebook indisponible"
+    },
+    "filters": {
+      "label": "Filtres du catalogue",
+      "genre": "Genre",
+      "allGenres": "Tous les genres",
+      "ebookOnly": "Ebook disponible",
+      "reset": "Réinitialiser les filtres"
+    },
+    "design": {
+      "cardSection": "Cartes livres et filtres",
+      "cardHelp": "Démonstration avec des données d’exemple ; les favoris respectent les règles de connexion.",
+      "bookGrid": "Exemples de livres",
+      "coverAlt": "Couverture de livre",
+      "favoriteNotAvailable": "Favoris bientôt disponibles"
+    }
   },
   "auth": {
     "signup": {

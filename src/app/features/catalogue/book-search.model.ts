@@ -2,7 +2,8 @@ import type { BookCardData } from '../../shared/ui';
 
 export interface BookSearchResult extends BookCardData {
   source: 'openlibrary';
-  sourceId: string;
+  sourceId: string | null;
+  resultKey: string;
 }
 
 export interface BookSearchPage {
@@ -20,6 +21,9 @@ interface OpenLibraryDocument {
   author_name?: unknown;
   first_publish_year?: unknown;
   cover_i?: unknown;
+  ebook_access?: unknown;
+  description?: unknown;
+  subject?: unknown;
 }
 
 interface OpenLibraryResponse {
@@ -62,7 +66,7 @@ function firstNumber(value: unknown): number | null {
   return null;
 }
 
-function stableFallbackId(document: OpenLibraryDocument): string {
+function stableFallbackKey(document: OpenLibraryDocument): string {
   const identity = [
     typeof document.title === 'string' ? document.title.trim().toLowerCase() : '',
     isStringArray(document.author_name) ? document.author_name.join(',').toLowerCase() : '',
@@ -74,14 +78,48 @@ function stableFallbackId(document: OpenLibraryDocument): string {
   for (let index = 0; index < identity.length; index += 1) {
     hash = Math.imul(hash ^ identity.charCodeAt(index), 16777619);
   }
-  return `fallback-${(hash >>> 0).toString(16)}`;
+  return `unlinked-${(hash >>> 0).toString(16)}`;
 }
 
-function sourceIdFor(document: OpenLibraryDocument): string {
-  if (typeof document.key === 'string' && document.key.trim().length > 0) {
-    return document.key.split('/').filter(Boolean).at(-1) ?? stableFallbackId(document);
+function workIdFromKey(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const match = /^(?:\/works\/)?(OL\d+W)$/i.exec(value.trim());
+  return match?.[1]?.toUpperCase() ?? null;
+}
+
+function descriptionFrom(value: unknown): string | null {
+  if (typeof value === 'string') return value.trim() || null;
+  if (!isRecord(value) || typeof value['value'] !== 'string') return null;
+  return value['value'].trim() || null;
+}
+
+function subjectsFrom(value: unknown): string[] {
+  if (!isStringArray(value)) return [];
+  const seen = new Set<string>();
+  return value
+    .map((subject) => subject.trim())
+    .filter((subject) => {
+      const key = subject.toLocaleLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 8);
+}
+
+export function ebookAvailabilityFromSearch(
+  value: unknown,
+): NonNullable<BookCardData['ebookAvailability']> {
+  switch (value) {
+    case 'public':
+      return 'available';
+    case 'borrowable':
+      return 'borrowable';
+    case 'no_ebook':
+      return 'unavailable';
+    default:
+      return 'unverified';
   }
-  return stableFallbackId(document);
 }
 
 export function mapOpenLibraryResponse(
@@ -96,14 +134,21 @@ export function mapOpenLibraryResponse(
     }
 
     const coverId = firstNumber(document.cover_i);
+    const sourceId = workIdFromKey(document.key);
+    const description = descriptionFrom(document.description);
+    const subjects = subjectsFrom(document.subject);
     return [
       {
         source: 'openlibrary' as const,
-        sourceId: sourceIdFor(document),
+        sourceId,
+        resultKey: sourceId ?? stableFallbackKey(document),
         title: document.title,
         authors: isStringArray(document.author_name) ? document.author_name : [],
         coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : null,
         year: firstNumber(document.first_publish_year),
+        description,
+        subjects,
+        ebookAvailability: ebookAvailabilityFromSearch(document.ebook_access),
       },
     ];
   });
@@ -120,9 +165,9 @@ export function uniqueBooks(
   existing: readonly BookSearchResult[],
   incoming: readonly BookSearchResult[],
 ): BookSearchResult[] {
-  const seen = new Set(existing.map((book) => `${book.source}:${book.sourceId}`));
+  const seen = new Set(existing.map((book) => `${book.source}:${book.resultKey}`));
   return incoming.filter((book) => {
-    const key = `${book.source}:${book.sourceId}`;
+    const key = `${book.source}:${book.resultKey}`;
     if (seen.has(key)) {
       return false;
     }

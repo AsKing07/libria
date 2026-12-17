@@ -32,7 +32,7 @@ describe('BookSearchService', () => {
     request.flush({ numFound: 0, docs: [] });
     expect(result).toEqual({ items: [], totalResults: 0, totalPages: 0, hasMore: false });
     expect(request.request.params.get('fields')).toContain(
-      'key,title,author_name,first_publish_year,cover_i',
+      'key,title,author_name,first_publish_year,cover_i,ebook_access,description,subject',
     );
   });
 
@@ -57,5 +57,43 @@ describe('BookSearchService', () => {
     expect(request.request.params.get('page')).toBe('2');
     request.flush({ numFound: 45, docs: [] });
     expect(totalResults).toBe(45);
+  });
+
+  it('combines text, subject, and ebook access filters in the API query', () => {
+    let totalPages = 0;
+    service
+      .search('Dune', 2, { subject: 'science fiction', ebookOnly: true })
+      .subscribe((page) => (totalPages = page.totalPages));
+
+    const request = http.expectOne((req) => req.url === 'https://openlibrary.org/search.json');
+    expect(request.request.params.get('q')).toBe(
+      '(Dune) AND (ebook_access:public OR ebook_access:borrowable)',
+    );
+    expect(request.request.params.get('subject')).toBe('science fiction');
+    expect(request.request.params.get('page')).toBe('2');
+    request.flush({ numFound: 41, docs: [] });
+    expect(totalPages).toBe(3);
+  });
+
+  it('combines an ISBN with the server-side ebook filter', () => {
+    service.search('9780747532699', 1, { ebookOnly: true }).subscribe();
+
+    const request = http.expectOne((req) => req.url === 'https://openlibrary.org/search.json');
+    expect(request.request.params.get('isbn')).toBe('9780747532699');
+    expect(request.request.params.get('q')).toBe(
+      '(ebook_access:public OR ebook_access:borrowable)',
+    );
+    request.flush({ numFound: 1, docs: [] });
+  });
+
+  it('applies the ebook filter to subject browsing on the server', () => {
+    service.browseBySubject('fantasy', 1, { ebookOnly: true }).subscribe();
+
+    const request = http.expectOne((req) => req.url === 'https://openlibrary.org/search.json');
+    expect(request.request.params.get('subject')).toBe('fantasy');
+    expect(request.request.params.get('q')).toBe(
+      '(ebook_access:public OR ebook_access:borrowable)',
+    );
+    request.flush({ numFound: 0, docs: [] });
   });
 });
