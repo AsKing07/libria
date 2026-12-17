@@ -84,9 +84,10 @@
       {{ resultLabel(catalogue.totalResults()) | transloco: { count: catalogue.totalResults() } }}
     </p>
     <lib-book-grid [label]="'catalogue.resultsTitle' | transloco">
-      @for (book of catalogue.books(); track book.source + ':' + book.resultKey) {
+      @for (item of cards(); track item.book.source + ':' + item.book.resultKey) {
+        @let book = item.book;
         <lib-book-card
-          [book]="book"
+          [book]="item.card"
           [coverAlt]="'catalogue.coverAlt' | transloco: { title: book.title }"
           [link]="book.sourceId ? ['/livre', book.sourceId] : null"
           [queryParams]="catalogue.searchQuery() ? { q: catalogue.searchQuery() } : null"
