@@ -1,6 +1,6 @@
 import type { ParamMap } from '@angular/router';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl } from '@angular/forms';
 import { EMPTY, of, Subject, timer } from 'rxjs';
@@ -25,6 +25,14 @@ interface CatalogueRequest {
 
 const DEFAULT_SUBJECT: string = DEFAULT_GENRE.subject;
 
+/** Open Library refuse les recherches de moins de 3 caractères (erreur 422). */
+export const MIN_QUERY_LENGTH = 3;
+
+/** Texte réellement envoyé : trop court, on reste sur la consultation par genre. */
+function searchableQuery(query: string): string {
+  return query.length >= MIN_QUERY_LENGTH ? query : '';
+}
+
 function queryFrom(params: ParamMap): string {
   return params.get('q')?.trim() ?? '';
 }
@@ -41,6 +49,9 @@ export class CatalogueSearchStore {
 
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly query = signal('');
+  /** Recherche effectivement lancée (vide tant que la saisie est trop courte). */
+  readonly searchQuery = computed(() => searchableQuery(this.query()));
+  readonly queryTooShort = computed(() => this.query().length > 0 && !this.searchQuery());
   readonly subject = signal(DEFAULT_SUBJECT);
   /** Genre Libria affiché quand aucune recherche n'est saisie (libellé traduit). */
   readonly genre = signal<CatalogueGenreId>(DEFAULT_GENRE.id);
@@ -58,6 +69,7 @@ export class CatalogueSearchStore {
   private readonly activeSubject = signal(DEFAULT_SUBJECT);
   private readonly requestedPage = signal(1);
   private routeInitialized = false;
+  private activeQuery: string | null = null;
 
   constructor() {
     this.requests
@@ -145,7 +157,7 @@ export class CatalogueSearchStore {
     this.requestedPage.set(page);
     this.requests.next({
       mode: this.activeMode(),
-      query: this.query(),
+      query: this.searchQuery(),
       subject: this.activeSubject(),
       page,
       debounce: false,
@@ -163,7 +175,7 @@ export class CatalogueSearchStore {
   retry(): void {
     this.requests.next({
       mode: this.activeMode(),
-      query: this.query(),
+      query: this.searchQuery(),
       subject: this.activeSubject(),
       page: this.requestedPage(),
       debounce: false,
@@ -198,7 +210,13 @@ export class CatalogueSearchStore {
     this.startQuery('', false, normalizedSubject);
   }
 
-  private startQuery(query: string, debounce: boolean, subject = this.subject()): void {
+  private startQuery(typed: string, debounce: boolean, subject = this.subject()): void {
+    const query = searchableQuery(typed);
+    // Saisie qui ne change pas la requête (« h » puis « ha ») : on garde les résultats affichés.
+    if (debounce && query === this.activeQuery && subject === this.activeSubject()) {
+      return;
+    }
+    this.activeQuery = query;
     const mode: RequestMode = query ? 'search' : 'subject';
     this.activeMode.set(mode);
     this.activeSubject.set(subject);

@@ -25,6 +25,7 @@
     "searchLabel": "Rechercher un livre",
     "searchPlaceholder": "Titre, auteur ou ISBN…",
     "searchHint": "Saisissez un titre, un auteur ou un ISBN. La recherche démarre après une courte pause.",
+    "searchTooShort": "Saisissez au moins 3 caractères pour lancer la recherche.",
     "searching": "Recherche de livres",
     "searchError": "La recherche n’a pas abouti. Vérifiez votre connexion puis réessayez.",
     "offlineSearch": "Vous êtes hors connexion. Reconnectez-vous pour charger les livres.",

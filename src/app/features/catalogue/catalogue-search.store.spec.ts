@@ -180,4 +180,23 @@ describe('CatalogueSearchStore', () => {
 
     expect(browseBySubject).toHaveBeenLastCalledWith('fantasy', 1, 'en');
   });
+
+  it('waits for 3 characters before searching, as Open Library refuses shorter queries', async () => {
+    setup();
+    browseBySubject.mockClear();
+
+    store.searchControl.setValue('h');
+    await vi.advanceTimersByTimeAsync(300);
+    store.searchControl.setValue('ha');
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(search).not.toHaveBeenCalled();
+    expect(browseBySubject).not.toHaveBeenCalled();
+    expect(store.queryTooShort()).toBe(true);
+
+    store.searchControl.setValue('har');
+    await vi.advanceTimersByTimeAsync(300);
+    expect(search).toHaveBeenLastCalledWith('har', 1, 'fr');
+    expect(store.queryTooShort()).toBe(false);
+  });
 });
