@@ -18,7 +18,8 @@ export type MarkOwner = 'others' | 'mine';
     :host {
       --mark: var(--mark-others);
       color: inherit;
-      background: linear-gradient(transparent 38%, var(--mark) 38% 92%, transparent 92%) no-repeat 0 0 / 100% 100%;
+      background: linear-gradient(transparent 38%, var(--mark) 38% 92%, transparent 92%) no-repeat 0
+        0 / 100% 100%;
       animation: sweep 600ms var(--ease-out) both;
       padding: 0 0.1em;
       box-decoration-break: clone;

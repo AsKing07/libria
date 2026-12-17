@@ -23,6 +23,7 @@ import {
   PageHeader,
   Icon,
 } from '../../../shared/ui';
+import { genresFromSubjects } from '../catalogue-genres';
 import { BookDescriptionService, type BookDescription } from './book-description.service';
 import type { BookDetail } from './book-detail.model';
 import {
@@ -75,6 +76,17 @@ export default class BookDetailPage {
   protected readonly language = inject(LanguageService);
   /** Résumé affiché : celui d'Open Library tout de suite, remplacé par Wikipédia s'il en trouve un. */
   protected readonly description = signal<BookDescription | null>(null);
+  /**
+   * Titre affiché : celui de l'article Wikipédia dans la langue choisie quand le résumé en vient
+   * (« Le Seigneur des anneaux »), sinon le titre Open Library de l'œuvre.
+   */
+  protected readonly displayTitle = computed(() => {
+    const main = this.description()?.main;
+    const wikipediaTitle = main?.source === 'wikipedia' ? main.title : null;
+    return wikipediaTitle ?? this.loadedBook()?.title ?? '';
+  });
+  /** Genres Libria traduits, déduits des sujets Open Library (jamais affichés bruts). */
+  protected readonly genres = computed(() => genresFromSubjects(this.loadedBook()?.subjects ?? []));
   /** Recherche d'un résumé dans la langue choisie en cours (indicateur discret). */
   protected readonly descriptionPending = signal(false);
   private requestSequence = 0;

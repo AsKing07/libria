@@ -1,10 +1,11 @@
 import type { ParamMap } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl } from '@angular/forms';
 import { EMPTY, of, Subject, timer } from 'rxjs';
-import { catchError, distinctUntilChanged, map, switchMap, tap } from 'rxjs/operators';
+import { catchError, distinctUntilChanged, map, skip, switchMap, tap } from 'rxjs/operators';
+import { LanguageService } from '../../core/i18n/language.service';
 import { OnlineService } from '../../core/network/online.service';
 import { BookSearchService } from './book-search.service';
 import type { BookSearchPage, BookSearchResult } from './book-search.model';
@@ -34,6 +35,7 @@ export class CatalogueSearchStore {
   private readonly router = inject(Router);
   private readonly searchService = inject(BookSearchService);
   private readonly network = inject(OnlineService);
+  private readonly language = inject(LanguageService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly requests = new Subject<CatalogueRequest>();
 
@@ -72,8 +74,12 @@ export class CatalogueSearchStore {
           return delay.pipe(
             switchMap(() =>
               request.mode === 'search'
-                ? this.searchService.search(request.query, request.page)
-                : this.searchService.browseBySubject(request.subject, request.page),
+                ? this.searchService.search(request.query, request.page, this.language.locale())
+                : this.searchService.browseBySubject(
+                    request.subject,
+                    request.page,
+                    this.language.locale(),
+                  ),
             ),
             tap((page) => this.applyPage(page, request)),
             catchError(() => {
@@ -85,6 +91,11 @@ export class CatalogueSearchStore {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+
+    // Les titres affichés dépendent de la langue : on recharge la page courante quand elle change.
+    toObservable(this.language.locale)
+      .pipe(skip(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.retry());
 
     this.route.queryParamMap
       .pipe(map(queryFrom), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))

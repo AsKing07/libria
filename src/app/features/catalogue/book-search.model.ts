@@ -20,6 +20,8 @@ interface OpenLibraryDocument {
   author_name?: unknown;
   first_publish_year?: unknown;
   cover_i?: unknown;
+  /** Avec le paramètre lang, Open Library joint l'édition la plus proche de cette langue. */
+  editions?: unknown;
 }
 
 interface OpenLibraryResponse {
@@ -84,14 +86,41 @@ function sourceIdFor(document: OpenLibraryDocument): string {
   return stableFallbackId(document);
 }
 
+/** Code de langue des éditions Open Library (MARC) pour une langue de l'interface. */
+export const OPEN_LIBRARY_LANGUAGES: Readonly<Record<string, string>> = { fr: 'fre', en: 'eng' };
+
+/**
+ * Titre dans la langue de l'interface : celui de l'édition jointe par Open Library si elle est
+ * bien dans cette langue (« Harry Potter à l'école des sorciers »), sinon le titre de l'œuvre.
+ */
+export function localizedTitle(
+  document: { title?: unknown; editions?: unknown },
+  language?: string,
+): string | null {
+  const workTitle =
+    typeof document.title === 'string' && document.title.trim() ? document.title : null;
+  if (!language || !isRecord(document.editions) || !Array.isArray(document.editions['docs'])) {
+    return workTitle;
+  }
+  const edition: unknown = document.editions['docs'][0];
+  if (!isRecord(edition) || !isStringArray(edition['language'])) return workTitle;
+  const title = edition['title'];
+  return edition['language'].includes(language) && typeof title === 'string' && title.trim()
+    ? title.trim()
+    : workTitle;
+}
+
+/** language : code d'édition Open Library (`fre`, `eng`) pour choisir le titre affiché. */
 export function mapOpenLibraryResponse(
   value: unknown,
   page: number,
   pageSize: number,
+  language?: string,
 ): BookSearchPage {
   const response = parseResponse(value);
   const items = response.docs.flatMap((document) => {
-    if (typeof document.title !== 'string' || document.title.trim().length === 0) {
+    const title = localizedTitle(document, language);
+    if (!title) {
       return [];
     }
 
@@ -100,7 +129,7 @@ export function mapOpenLibraryResponse(
       {
         source: 'openlibrary' as const,
         sourceId: sourceIdFor(document),
-        title: document.title,
+        title,
         authors: isStringArray(document.author_name) ? document.author_name : [],
         coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : null,
         year: firstNumber(document.first_publish_year),

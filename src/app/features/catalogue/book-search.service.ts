@@ -4,11 +4,13 @@ import { map, type Observable } from 'rxjs';
 import {
   mapOpenLibraryResponse,
   OPEN_LIBRARY_PAGE_SIZE,
+  OPEN_LIBRARY_LANGUAGES,
   type BookSearchPage,
 } from './book-search.model';
 
 const OPEN_LIBRARY_SEARCH_URL = 'https://openlibrary.org/search.json';
-const SEARCH_FIELDS = 'key,title,author_name,first_publish_year,cover_i';
+const SEARCH_FIELDS =
+  'key,title,author_name,first_publish_year,cover_i,editions,editions.title,editions.language';
 
 function isbnFrom(query: string): string | null {
   const compact = query.replace(/[\s-]/g, '');
@@ -22,27 +24,51 @@ function isbnFrom(query: string): string | null {
 export class BookSearchService {
   private readonly http = inject(HttpClient);
 
-  search(query: string, page: number): Observable<BookSearchPage> {
+  /** locale : langue de l'interface, pour afficher le titre de l'édition dans cette langue. */
+  search(query: string, page: number, locale?: string): Observable<BookSearchPage> {
     const isbn = isbnFrom(query);
-    let params = this.baseParams(page);
+    let params = this.baseParams(page, locale);
     params = isbn ? params.set('isbn', isbn) : params.set('q', query);
 
     return this.http
       .get<unknown>(OPEN_LIBRARY_SEARCH_URL, { params })
-      .pipe(map((response) => mapOpenLibraryResponse(response, page, OPEN_LIBRARY_PAGE_SIZE)));
+      .pipe(
+        map((response) =>
+          mapOpenLibraryResponse(
+            response,
+            page,
+            OPEN_LIBRARY_PAGE_SIZE,
+            this.editionLanguage(locale),
+          ),
+        ),
+      );
   }
 
-  browseBySubject(subject: string, page: number): Observable<BookSearchPage> {
-    const params = this.baseParams(page).set('subject', subject);
+  browseBySubject(subject: string, page: number, locale?: string): Observable<BookSearchPage> {
+    const params = this.baseParams(page, locale).set('subject', subject);
     return this.http
       .get<unknown>(OPEN_LIBRARY_SEARCH_URL, { params })
-      .pipe(map((response) => mapOpenLibraryResponse(response, page, OPEN_LIBRARY_PAGE_SIZE)));
+      .pipe(
+        map((response) =>
+          mapOpenLibraryResponse(
+            response,
+            page,
+            OPEN_LIBRARY_PAGE_SIZE,
+            this.editionLanguage(locale),
+          ),
+        ),
+      );
   }
 
-  private baseParams(page: number): HttpParams {
-    return new HttpParams()
+  private editionLanguage(locale?: string): string | undefined {
+    return locale ? OPEN_LIBRARY_LANGUAGES[locale] : undefined;
+  }
+
+  private baseParams(page: number, locale?: string): HttpParams {
+    const params = new HttpParams()
       .set('page', page)
       .set('limit', OPEN_LIBRARY_PAGE_SIZE)
       .set('fields', SEARCH_FIELDS);
+    return locale && OPEN_LIBRARY_LANGUAGES[locale] ? params.set('lang', locale) : params;
   }
 }

@@ -6,19 +6,19 @@
     @if (loadedBook(); as detail) {
       <!-- Mobile : couverture, en-tête, informations et actions, puis résumé.
            Grand écran : couverture | en-tête et résumé | informations et actions. -->
-      <article class="detail" [attr.aria-label]="detail.title">
+      <article class="detail" [attr.aria-label]="displayTitle()">
         <div class="cover">
           <lib-book-cover
             [src]="detail.coverUrl"
-            [title]="detail.title"
-            [alt]="'bookDetail.coverAlt' | transloco: { title: detail.title }"
+            [title]="displayTitle()"
+            [alt]="'bookDetail.coverAlt' | transloco: { title: displayTitle() }"
             [width]="240"
           />
         </div>
 
         <div class="head">
           <lib-page-header
-            [title]="detail.title"
+            [title]="displayTitle()"
             [subtitle]="
               detail.authors.length
                 ? detail.authors.join(', ')
@@ -28,10 +28,10 @@
             [backLabel]="'common.back' | transloco"
           />
 
-          @if (detail.subjects.length) {
+          @if (genres().length) {
             <ul class="genres" [attr.aria-label]="'bookDetail.genres' | transloco">
-              @for (subject of detail.subjects; track subject) {
-                <li>{{ subject }}</li>
+              @for (genre of genres(); track genre.id) {
+                <li>{{ 'catalogue.genres.' + genre.id | transloco }}</li>
               }
             </ul>
           }

@@ -8,6 +8,7 @@ import {
   firstWikidataId,
   wikipediaExtract,
   wikipediaTitle,
+  bookTitleFromArticle,
 } from './book-description.service';
 import type { BookDetail } from './book-detail.model';
 
@@ -15,6 +16,13 @@ const ENGLISH =
   'The main character is a clever fox who lives with his wife and four little foxes in a hole under a tree.';
 const FRENCH =
   'Le Seigneur des anneaux est un roman de fantasy qui suit la quête du hobbit Frodo dans la Terre du Milieu.';
+
+describe('bookTitleFromArticle', () => {
+  it('keeps the book title without the disambiguation suffix', () => {
+    expect(bookTitleFromArticle('Fondation (roman)')).toBe('Fondation');
+    expect(bookTitleFromArticle('Le Seigneur des anneaux')).toBe('Le Seigneur des anneaux');
+  });
+});
 
 describe('langue d’un résumé', () => {
   it('reconnaît l’anglais et le français', () => {
@@ -122,6 +130,7 @@ describe('BookDescriptionService', () => {
       lang: 'fr',
       source: 'wikipedia',
       url: 'https://fr.wikipedia.org/x',
+      title: 'Le Seigneur des anneaux',
     });
     expect(result.original).toMatchObject({ source: 'openlibrary', lang: 'en' });
   });
