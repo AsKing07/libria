@@ -16,6 +16,9 @@ export interface BookCardData {
   coverUrl: string | null;
   year?: number | null;
   description?: string | null;
+  /** Langue du résumé quand elle est connue (attribut lang, pour les lecteurs d'écran). */
+  descriptionLang?: string | null;
+  /** Sujets bruts de la source : jamais affichés tels quels (voir l'entrée genres de la carte). */
   subjects?: readonly string[];
   ebookAvailability?: EbookAvailability;
 }
@@ -41,12 +44,14 @@ export interface BookCardData {
         [alt]="coverAlt()"
         [width]="null"
       />
-      @if (book().description || quickActions()) {
+      @if (book().description) {
         <button
           class="summary-toggle"
           type="button"
           [attr.aria-expanded]="expanded()"
-          [attr.aria-label]="toggleLabel() | transloco"
+          [attr.aria-label]="
+            (expanded() ? 'bookCard.hideSummary' : 'bookCard.showSummary') | transloco
+          "
           (click)="toggleSummary()"
         >
           <lib-icon name="book-open" [size]="20" />
@@ -54,8 +59,8 @@ export interface BookCardData {
       }
       @if (book().description; as description) {
         <div class="summary" [class.summary--expanded]="expanded()">
-          <p class="summary-label">{{ 'lib20.bookCard.summary' | transloco }}</p>
-          <p>{{ description }}</p>
+          <p class="summary-label">{{ 'bookCard.summary' | transloco }}</p>
+          <p [attr.lang]="book().descriptionLang ?? null">{{ description }}</p>
         </div>
       }
     </div>
@@ -71,9 +76,9 @@ export interface BookCardData {
         <p class="meta">{{ meta() }}</p>
       }
       @if (genres().length) {
-        <ul class="genres" [attr.aria-label]="'lib20.bookCard.genres' | transloco">
+        <ul class="genres" [attr.aria-label]="'bookCard.genres' | transloco">
           @for (genre of genres(); track genre) {
-            <li>{{ genre }}</li>
+            <li>{{ genre | transloco }}</li>
           }
         </ul>
       }
@@ -81,11 +86,7 @@ export interface BookCardData {
         <p class="availability">{{ label | transloco }}</p>
       }
       <div class="context"><ng-content select="[context]" /></div>
-      <div
-        class="actions"
-        [class.actions--quick]="quickActions()"
-        [class.actions--expanded]="expanded()"
-      >
+      <div class="actions" [class.actions--quick]="quickActions()">
         <ng-content select="[actions]" />
       </div>
     </div>
@@ -231,24 +232,19 @@ export interface BookCardData {
       margin-top: auto;
       padding-top: var(--space-2);
     }
-    .actions--quick {
-      min-height: var(--tap);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(var(--space-2));
-      visibility: hidden;
-      transition:
-        opacity var(--duration) var(--ease-out),
-        transform var(--duration) var(--ease-out),
-        visibility var(--duration);
-    }
-    .actions--quick.actions--expanded {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0);
-      visibility: visible;
-    }
+    /* Actions rapides : révélées au survol ou au clavier sur ordinateur, toujours visibles au toucher. */
     @media (hover: hover) and (pointer: fine) {
+      .actions--quick {
+        min-height: var(--tap);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(var(--space-2));
+        visibility: hidden;
+        transition:
+          opacity var(--duration) var(--ease-out),
+          transform var(--duration) var(--ease-out),
+          visibility var(--duration);
+      }
       :host(:hover) .summary,
       :host(:focus-within) .summary {
         opacity: 1;
@@ -282,44 +278,24 @@ export class BookCard {
   readonly link = input<readonly (string | number)[] | null>(null);
   readonly queryParams = input<Params | null>(null);
   readonly coverAlt = input.required<string>();
+  /** Actions projetées révélées au survol sur ordinateur (toujours visibles sur écran tactile). */
   readonly quickActions = input(false);
+  /** Clés de traduction des genres à afficher (3 au plus), choisies par la page. */
+  readonly genres = input<readonly string[]>([]);
   protected readonly expanded = signal(false);
-
-  protected readonly toggleLabel = computed(() => {
-    const hasSummary = !!this.book().description;
-    if (this.expanded()) {
-      return hasSummary ? 'lib20.bookCard.hideSummary' : 'lib20.bookCard.hideActions';
-    }
-    return hasSummary ? 'lib20.bookCard.showSummary' : 'lib20.bookCard.showActions';
-  });
 
   protected readonly meta = computed(() => {
     const { authors, year } = this.book();
     const who = authors.filter(Boolean).join(', ');
     return who && year ? `${who} · ${year}` : who || (year ? String(year) : '');
   });
-  protected readonly genres = computed(() => {
-    const seen = new Set<string>();
-    return (this.book().subjects ?? [])
-      .map((genre) => genre.trim())
-      .filter((genre) => {
-        const key = genre.toLowerCase();
-        if (!key || seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      })
-      .slice(0, 3);
-  });
   protected readonly availabilityLabel = computed(() => {
     switch (this.book().ebookAvailability) {
       case 'available':
-        return 'lib20.bookCard.ebookAvailable';
+        return 'bookCard.ebookAvailable';
       case 'borrowable':
-        return 'lib20.bookCard.ebookBorrowable';
-      case 'unavailable':
-        return 'lib20.bookCard.ebookUnavailable';
-      case 'unverified':
-        return 'lib20.bookCard.ebookUnverified';
+        return 'bookCard.ebookBorrowable';
+      // « Indisponible » ou « inconnue » sur la plupart des livres : du bruit, on n'affiche rien.
       default:
         return null;
     }

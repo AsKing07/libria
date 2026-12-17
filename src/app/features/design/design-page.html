@@ -143,8 +143,8 @@
 </section>
 
 <section>
-  <h2>{{ 'lib20.design.cardSection' | transloco }}</h2>
-  <p class="note">{{ 'lib20.design.cardHelp' | transloco }}</p>
+  <h2>{{ 'design.bookCards.cardSection' | transloco }}</h2>
+  <p class="note">{{ 'design.bookCards.cardHelp' | transloco }}</p>
   <lib-book-filters
     [genres]="genres"
     [selectedGenre]="selectedGenre()"
@@ -153,13 +153,14 @@
     [ebookOnly]="ebookOnly()"
     (filtersChange)="selectedGenre.set($event.genre); ebookOnly.set($event.ebookOnly)"
   />
-  <lib-book-grid [label]="'lib20.design.bookGrid' | transloco">
+  <lib-book-grid [label]="'design.bookCards.bookGrid' | transloco">
     @for (book of visibleBooks(); track book.id ?? book.title) {
       <lib-book-card
         [book]="book"
         [link]="book.id ? ['/livre', book.id] : null"
         [quickActions]="true"
-        [coverAlt]="'lib20.design.coverAlt' | transloco"
+        [genres]="genreKeys(book.filterGenres)"
+        [coverAlt]="'design.bookCards.coverAlt' | transloco"
       >
         @if (book.favoriteBook; as favorite) {
           <lib-favorite-button actions [book]="favorite" />

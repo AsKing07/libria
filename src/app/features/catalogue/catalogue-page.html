@@ -91,6 +91,7 @@
           [link]="book.sourceId ? ['/livre', book.sourceId] : null"
           [queryParams]="catalogue.searchQuery() ? { q: catalogue.searchQuery() } : null"
           [quickActions]="!!book.sourceId"
+          [genres]="genreKeys(book.genres)"
         >
           @if (favoriteBook(book); as favorite) {
             <lib-favorite-button actions [book]="favorite" />

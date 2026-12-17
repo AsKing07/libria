@@ -17,12 +17,12 @@ export interface BookFilterSelection {
   imports: [Button, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="filters" role="group" [attr.aria-label]="'lib20.filters.label' | transloco">
+    <div class="filters" role="group" [attr.aria-label]="'catalogue.filters.label' | transloco">
       <label class="genre">
-        <span>{{ 'lib20.filters.genre' | transloco }}</span>
+        <span>{{ 'catalogue.filters.genre' | transloco }}</span>
         <select [value]="selectedGenre() ?? ''" (change)="changeGenre($event)">
           @if (allowAll()) {
-            <option value="">{{ 'lib20.filters.allGenres' | transloco }}</option>
+            <option value="">{{ 'catalogue.filters.allGenres' | transloco }}</option>
           }
           @for (genre of genres(); track genre) {
             <option [value]="genre.value">{{ genre.label | transloco }}</option>
@@ -32,7 +32,7 @@ export interface BookFilterSelection {
 
       <label class="ebook">
         <input type="checkbox" [checked]="ebookOnly()" (change)="changeEbookOnly($event)" />
-        <span>{{ 'lib20.filters.ebookOnly' | transloco }}</span>
+        <span>{{ 'catalogue.filters.ebookOnly' | transloco }}</span>
       </label>
 
       <button
@@ -42,7 +42,7 @@ export interface BookFilterSelection {
         [disabled]="!hasActiveFilters()"
         (click)="reset()"
       >
-        {{ 'lib20.filters.reset' | transloco }}
+        {{ 'catalogue.filters.reset' | transloco }}
       </button>
     </div>
   `,

@@ -11,20 +11,15 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { BookCard, type BookCardData } from './book-card';
 
 const translations: Translation = {
-  lib20: {
-    bookCard: {
-      showSummary: 'Show summary',
-      hideSummary: 'Hide summary',
-      showActions: 'Show actions',
-      hideActions: 'Hide actions',
-      summary: 'Summary',
-      genres: 'Genres',
-      ebookAvailable: 'Ebook available',
-      ebookBorrowable: 'Ebook borrowable',
-      ebookUnverified: 'Ebook availability unknown',
-      ebookUnavailable: 'Ebook unavailable',
-    },
+  bookCard: {
+    showSummary: 'Show summary',
+    hideSummary: 'Hide summary',
+    summary: 'Summary',
+    genres: 'Genres',
+    ebookAvailable: 'Ebook available',
+    ebookBorrowable: 'Ebook borrowable',
   },
+  catalogue: { genres: { fantasy: 'Fantasy', youth: 'Children & young adult' } },
 };
 
 class TestTranslationLoader implements TranslocoLoader {
@@ -53,7 +48,7 @@ describe('BookCard', () => {
     TestBed.inject(TranslocoService).setActiveLang('en');
   });
 
-  it('shows optional summary and metadata without breaking legacy book data', () => {
+  it('shows translated genres, the summary and only useful ebook information', () => {
     const fixture = TestBed.createComponent(BookCard);
     const book: BookCardData = {
       title: 'The Example',
@@ -66,12 +61,19 @@ describe('BookCard', () => {
     fixture.componentRef.setInput('book', book);
     fixture.componentRef.setInput('coverAlt', 'Book cover');
     fixture.componentRef.setInput('link', ['/livre', 'OL123W']);
+    fixture.componentRef.setInput('genres', ['catalogue.genres.fantasy', 'catalogue.genres.youth']);
     fixture.detectChanges();
 
     const card = fixture.nativeElement as HTMLElement;
     expect(card.querySelector('a')?.getAttribute('href')).toBe('/livre/OL123W');
-    expect(card.querySelectorAll('.genres li')).toHaveLength(2);
-    expect(card.textContent).toContain('Ebook availability unknown');
+    // Les sujets bruts ne sont jamais affichés : seulement les genres traduits choisis par la page.
+    expect([...card.querySelectorAll('.genres li')].map((li) => li.textContent?.trim())).toEqual([
+      'Fantasy',
+      'Children & young adult',
+    ]);
+    expect(card.textContent).not.toContain('History');
+    // « Disponibilité inconnue » n'est pas affichée : c'est le cas de la plupart des livres.
+    expect(card.querySelector('.availability')).toBeNull();
     expect(card.querySelector('.summary')?.textContent).toContain('A short summary.');
 
     const toggle = card.querySelector<HTMLButtonElement>('.summary-toggle');
@@ -91,24 +93,22 @@ describe('BookCard', () => {
     expect(card.querySelector('.availability')).toBeNull();
   });
 
-  it('reveals quick actions without a summary and does not create an invalid link', () => {
+  it('has no summary button without a summary and does not create an invalid link', () => {
     const fixture = TestBed.createComponent(BookCard);
     fixture.componentRef.setInput('book', {
       title: 'Unlinked edition',
       authors: [],
       coverUrl: null,
       sourceId: null,
+      ebookAvailability: 'borrowable',
     } satisfies BookCardData);
     fixture.componentRef.setInput('coverAlt', 'Book cover');
     fixture.componentRef.setInput('quickActions', true);
     fixture.detectChanges();
 
     const card = fixture.nativeElement as HTMLElement;
-    const toggle = card.querySelector<HTMLButtonElement>('.summary-toggle');
     expect(card.querySelector('a')).toBeNull();
-    expect(toggle?.getAttribute('aria-label')).toBe('Show actions');
-    toggle?.click();
-    fixture.detectChanges();
-    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(card.querySelector('.summary-toggle')).toBeNull();
+    expect(card.querySelector('.availability')?.textContent).toContain('Ebook borrowable');
   });
 });

@@ -31,6 +31,8 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
     :host {
       display: block;
       position: relative;
+      /* Le titre de remplacement suit la taille de la couverture (vignette ou grande carte). */
+      container-type: inline-size;
       flex: none;
       aspect-ratio: 2 / 3;
       border-radius: var(--radius-sm);
@@ -53,13 +55,15 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
     .fallback {
       height: 100%;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       padding: var(--space-2);
       border: 1px solid var(--line);
       border-radius: inherit;
     }
     .title {
-      font: 600 var(--text-xs) / 1.2 var(--font-ui);
+      font: 600 clamp(var(--text-xs), 9cqi, var(--text-lg)) / 1.2 var(--font-read);
       color: var(--ink-soft);
       display: -webkit-box;
       -webkit-line-clamp: 4;

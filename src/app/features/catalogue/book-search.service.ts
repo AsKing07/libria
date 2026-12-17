@@ -1,8 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, type Observable } from 'rxjs';
+import { catchError, forkJoin, map, of, type Observable } from 'rxjs';
 import {
   mapOpenLibraryResponse,
+  withDescriptions,
   OPEN_LIBRARY_PAGE_SIZE,
   OPEN_LIBRARY_LANGUAGES,
   type BookSearchPage,
@@ -10,9 +11,11 @@ import {
 
 const OPEN_LIBRARY_SEARCH_URL = 'https://openlibrary.org/search.json';
 const SEARCH_FIELDS = [
-  'key,title,author_name,first_publish_year,cover_i,ebook_access,description,subject',
+  'key,title,author_name,first_publish_year,cover_i,ebook_access,subject',
   'editions,editions.title,editions.language,editions.cover_i',
 ].join(',');
+/** Résumés demandés à part : avec les éditions, Open Library échoue sur certains livres. */
+const DESCRIPTION_FIELDS = 'key,description';
 
 export interface BookSearchOptions {
   /** Sujet Open Library d'un genre Libria (voir catalogue-genres.ts). */
@@ -52,11 +55,25 @@ export class BookSearchService {
 
   private get(params: HttpParams, page: number, locale?: string): Observable<BookSearchPage> {
     const language = locale ? OPEN_LIBRARY_LANGUAGES[locale] : undefined;
-    return this.http
-      .get<unknown>(OPEN_LIBRARY_SEARCH_URL, { params })
-      .pipe(
-        map((response) => mapOpenLibraryResponse(response, page, OPEN_LIBRARY_PAGE_SIZE, language)),
-      );
+    // Même recherche, mêmes livres ; sans résumé (requête échouée), la carte s'affiche quand même.
+    const descriptions = this.http
+      .get<unknown>(OPEN_LIBRARY_SEARCH_URL, {
+        params: params.set('fields', DESCRIPTION_FIELDS).delete('lang'),
+      })
+      .pipe(catchError(() => of(null)));
+    return forkJoin([
+      this.http.get<unknown>(OPEN_LIBRARY_SEARCH_URL, { params }),
+      descriptions,
+    ]).pipe(
+      map(([response, summaries]) =>
+        mapOpenLibraryResponse(
+          withDescriptions(response, summaries),
+          page,
+          OPEN_LIBRARY_PAGE_SIZE,
+          language,
+        ),
+      ),
+    );
   }
 
   private baseParams(page: number, options: BookSearchOptions): HttpParams {

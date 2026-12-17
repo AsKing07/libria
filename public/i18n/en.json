@@ -53,6 +53,13 @@
       "horror": "Horror",
       "youth": "Children & young adult",
       "comics": "Comics & graphic novels"
+    },
+    "filters": {
+      "label": "Catalogue filters",
+      "genre": "Genre",
+      "allGenres": "All genres",
+      "ebookOnly": "Ebook available",
+      "reset": "Reset filters"
     }
   },
   "nav": {
@@ -113,37 +120,20 @@
     "originalDescription": "Original summary (Open Library)",
     "originalDescriptionIn": "Original summary in {{language}} (Open Library)"
   },
-  "lib20": {
-    "genres": {
-      "classics": "Classics",
-      "adventure": "Adventure",
-      "novel": "Novel"
-    },
-    "bookCard": {
-      "showSummary": "Show summary",
-      "hideSummary": "Hide summary",
-      "showActions": "Show actions",
-      "hideActions": "Hide actions",
-      "summary": "Summary",
-      "genres": "Genres",
-      "ebookAvailable": "Ebook available",
-      "ebookBorrowable": "Ebook borrowable",
-      "ebookUnverified": "Ebook availability unknown",
-      "ebookUnavailable": "Ebook unavailable"
-    },
-    "filters": {
-      "label": "Catalogue filters",
-      "genre": "Genre",
-      "allGenres": "All genres",
-      "ebookOnly": "Ebook available",
-      "reset": "Reset filters"
-    },
-    "design": {
+  "bookCard": {
+    "showSummary": "Show summary",
+    "hideSummary": "Hide summary",
+    "summary": "Summary",
+    "genres": "Genres",
+    "ebookAvailable": "Ebook available",
+    "ebookBorrowable": "Ebook borrowable"
+  },
+  "design": {
+    "bookCards": {
       "cardSection": "Book cards and filters",
       "cardHelp": "Demonstration with sample data; favourites follow the sign-in rules.",
       "bookGrid": "Book examples",
-      "coverAlt": "Book cover",
-      "favoriteNotAvailable": "Favourites coming soon"
+      "coverAlt": "Book cover"
     }
   },
   "auth": {

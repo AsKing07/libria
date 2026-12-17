@@ -1,9 +1,13 @@
 import type { BookCardData } from '../../shared/ui';
+import { detectTextLanguage } from './book-detail/book-description.service';
+import { genresFromSubjects, type CatalogueGenreId } from './catalogue-genres';
 
 export interface BookSearchResult extends BookCardData {
   source: 'openlibrary';
   sourceId: string | null;
   resultKey: string;
+  /** Genres Libria déduits de tous les sujets (affichés traduits sur la carte). */
+  genres: readonly CatalogueGenreId[];
 }
 
 export interface BookSearchPage {
@@ -43,6 +47,30 @@ function isStringArray(value: unknown): value is string[] {
 
 function parseDocument(value: unknown): OpenLibraryDocument {
   return isRecord(value) ? value : {};
+}
+
+/**
+ * Ajoute aux livres d'une réponse les résumés d'une seconde réponse (champs key, description).
+ * Open Library renvoie une erreur 500 sur certains livres quand on demande à la fois les résumés
+ * et les éditions (« dune ») : on les demande donc séparément, puis on les rassemble par clé.
+ */
+export function withDescriptions(value: unknown, descriptions: unknown): unknown {
+  if (!isRecord(value) || !Array.isArray(value['docs'])) return value;
+  if (!isRecord(descriptions) || !Array.isArray(descriptions['docs'])) return value;
+  const byKey = new Map<unknown, unknown>();
+  for (const document of descriptions['docs'] as unknown[]) {
+    if (isRecord(document) && document['description'] !== undefined) {
+      byKey.set(document['key'], document['description']);
+    }
+  }
+  return {
+    ...value,
+    docs: (value['docs'] as unknown[]).map((document) =>
+      isRecord(document) && byKey.has(document['key'])
+        ? { ...document, description: byKey.get(document['key']) }
+        : document,
+    ),
+  };
 }
 
 function parseResponse(value: unknown): OpenLibraryResponse {
@@ -214,7 +242,11 @@ export function mapOpenLibraryResponse(
         coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : null,
         year: firstNumber(document.first_publish_year),
         description,
+        descriptionLang: detectTextLanguage(description),
         subjects,
+        genres: genresFromSubjects(isStringArray(document.subject) ? document.subject : []).map(
+          (genre) => genre.id,
+        ),
         ebookAvailability: ebookAvailabilityFromSearch(document.ebook_access),
       },
     ];

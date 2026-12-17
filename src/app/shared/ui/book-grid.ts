@@ -15,6 +15,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       align-items: stretch;
       gap: var(--space-4);
     }
+    /* Téléphone : deux colonnes, pour voir plusieurs livres sans faire défiler un écran par livre. */
+    @media (max-width: 40rem) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3);
+      }
+    }
   `,
 })
 export class BookGrid {

@@ -16,6 +16,7 @@ import {
   type Reader,
   TraceCard,
 } from '../../shared/ui';
+import { CATALOGUE_GENRES } from '../catalogue/catalogue-genres';
 import { FavoriteButton } from '../favoris/favorite-button/favorite-button';
 import type { FavoriteBook } from '../favoris/favorites.service';
 
@@ -78,11 +79,11 @@ export default class DesignPage {
     },
   ];
 
-  protected readonly genres = [
-    { value: 'Classiques', label: 'lib20.genres.classics' },
-    { value: 'Aventure', label: 'lib20.genres.adventure' },
-    { value: 'Roman', label: 'lib20.genres.novel' },
-  ];
+  /** Mêmes genres que le catalogue (voir catalogue-genres.ts). */
+  protected readonly genres = CATALOGUE_GENRES.map((genre) => ({
+    value: genre.id,
+    label: `catalogue.genres.${genre.id}`,
+  }));
   protected readonly selectedGenre = signal<string | null>(null);
   protected readonly ebookOnly = signal(false);
   protected readonly demoBooks: readonly (BookCardData & {
@@ -101,7 +102,7 @@ export default class DesignPage {
       description:
         'Edmond Dantès, injustement emprisonné, s’évade et prépare une longue revanche sous une nouvelle identité.',
       subjects: ['Aventure', 'Classiques'],
-      filterGenres: ['Aventure', 'Classiques'],
+      filterGenres: ['thriller'],
       ebookAvailability: 'available',
       favoriteBook: {
         title: 'Le Comte de Monte-Cristo',
@@ -121,7 +122,7 @@ export default class DesignPage {
       coverUrl: null,
       year: 1813,
       subjects: ['Roman', 'Classiques'],
-      filterGenres: ['Roman', 'Classiques'],
+      filterGenres: ['romance'],
       ebookAvailability: 'unverified',
       favoriteBook: {
         title: 'Orgueil et Préjugés',
@@ -141,7 +142,7 @@ export default class DesignPage {
       coverUrl: null,
       description: 'Résumé de démonstration pour illustrer le cas d’un titre long.',
       subjects: ['Aventure'],
-      filterGenres: ['Aventure'],
+      filterGenres: ['youth'],
       ebookAvailability: 'unavailable',
       favoriteBook: null,
     },
@@ -156,7 +157,7 @@ export default class DesignPage {
       description:
         'Victor Frankenstein donne vie à une créature et doit faire face aux conséquences.',
       subjects: ['Roman', 'Classiques'],
-      filterGenres: ['Roman', 'Classiques'],
+      filterGenres: ['horror', 'scienceFiction'],
       ebookAvailability: 'borrowable',
       favoriteBook: {
         title: 'Frankenstein',
@@ -181,6 +182,10 @@ export default class DesignPage {
       return matchesGenre && (!this.ebookOnly() || ebookAvailable);
     }),
   );
+
+  protected genreKeys(ids: readonly string[]): string[] {
+    return ids.map((id) => 'catalogue.genres.' + id);
+  }
 
   protected readonly readers: readonly Reader[] = [
     { username: 'lina', avatarUrl: null },

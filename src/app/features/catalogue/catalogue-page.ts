@@ -80,6 +80,11 @@ export default class CataloguePage {
     return count === 1 ? 'catalogue.resultCountSingular' : 'catalogue.resultCountPlural';
   }
 
+  /** Clés de traduction des genres Libria d'une carte. */
+  protected genreKeys(ids: readonly string[]): string[] {
+    return ids.map((id) => 'catalogue.genres.' + id);
+  }
+
   protected filtersChanged(filters: BookFilterSelection): void {
     this.catalogue.setFilters(filters.genre, filters.ebookOnly);
   }

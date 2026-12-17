@@ -53,6 +53,13 @@
       "horror": "Horreur",
       "youth": "Jeunesse",
       "comics": "BD et romans graphiques"
+    },
+    "filters": {
+      "label": "Filtres du catalogue",
+      "genre": "Genre",
+      "allGenres": "Tous les genres",
+      "ebookOnly": "Ebook disponible",
+      "reset": "Réinitialiser les filtres"
     }
   },
   "nav": {
@@ -113,37 +120,20 @@
     "originalDescription": "Résumé d’origine (Open Library)",
     "originalDescriptionIn": "Résumé d’origine en {{language}} (Open Library)"
   },
-  "lib20": {
-    "genres": {
-      "classics": "Classiques",
-      "adventure": "Aventure",
-      "novel": "Roman"
-    },
-    "bookCard": {
-      "showSummary": "Afficher le résumé",
-      "hideSummary": "Masquer le résumé",
-      "showActions": "Afficher les actions",
-      "hideActions": "Masquer les actions",
-      "summary": "Résumé",
-      "genres": "Genres",
-      "ebookAvailable": "Ebook disponible",
-      "ebookBorrowable": "Ebook empruntable",
-      "ebookUnverified": "Disponibilité ebook inconnue",
-      "ebookUnavailable": "Ebook indisponible"
-    },
-    "filters": {
-      "label": "Filtres du catalogue",
-      "genre": "Genre",
-      "allGenres": "Tous les genres",
-      "ebookOnly": "Ebook disponible",
-      "reset": "Réinitialiser les filtres"
-    },
-    "design": {
+  "bookCard": {
+    "showSummary": "Afficher le résumé",
+    "hideSummary": "Masquer le résumé",
+    "summary": "Résumé",
+    "genres": "Genres",
+    "ebookAvailable": "Ebook disponible",
+    "ebookBorrowable": "Ebook empruntable"
+  },
+  "design": {
+    "bookCards": {
       "cardSection": "Cartes livres et filtres",
       "cardHelp": "Démonstration avec des données d’exemple ; les favoris respectent les règles de connexion.",
       "bookGrid": "Exemples de livres",
-      "coverAlt": "Couverture de livre",
-      "favoriteNotAvailable": "Favoris bientôt disponibles"
+      "coverAlt": "Couverture de livre"
     }
   },
   "auth": {
