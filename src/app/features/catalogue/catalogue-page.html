@@ -21,20 +21,14 @@
   />
 </lib-field>
 
-@if (!catalogue.searchQuery()) {
-  <div class="genres" role="group" [attr.aria-label]="'catalogue.genres.label' | transloco">
-    @for (genre of genres; track genre.id) {
-      <button
-        type="button"
-        class="genre"
-        [attr.aria-pressed]="catalogue.genre() === genre.id"
-        (click)="catalogue.browseGenre(genre.id)"
-      >
-        {{ 'catalogue.genres.' + genre.id | transloco }}
-      </button>
-    }
-  </div>
-}
+<lib-book-filters
+  [genres]="genres"
+  [selectedGenre]="catalogue.genre()"
+  [defaultGenre]="catalogue.searchQuery() ? null : defaultGenre"
+  [allowAll]="!!catalogue.searchQuery()"
+  [ebookOnly]="catalogue.ebookOnly()"
+  (filtersChange)="filtersChanged($event)"
+/>
 
 @if (catalogue.loading() && catalogue.books().length === 0) {
   <lib-loading-cards [count]="4" [label]="'catalogue.searching' | transloco" />
@@ -77,26 +71,34 @@
     <h2 id="resultats" tabindex="-1" #resultsHeading>
       @if (catalogue.searchQuery()) {
         {{ 'catalogue.resultsTitle' | transloco }}
-      } @else {
+      } @else if (catalogue.genre()) {
         {{
           'catalogue.browsingGenre'
             | transloco: { genre: 'catalogue.genres.' + catalogue.genre() | transloco }
         }}
+      } @else {
+        {{ 'catalogue.browsingAll' | transloco }}
       }
     </h2>
     <p class="result-count" aria-live="polite">
       {{ resultLabel(catalogue.totalResults()) | transloco: { count: catalogue.totalResults() } }}
     </p>
-    <div class="book-grid">
-      @for (book of catalogue.books(); track book.source + ':' + book.sourceId) {
+    <lib-book-grid [label]="'catalogue.resultsTitle' | transloco">
+      @for (book of catalogue.books(); track book.source + ':' + book.resultKey) {
         <lib-book-card
           [book]="book"
           [coverAlt]="'catalogue.coverAlt' | transloco: { title: book.title }"
-          [link]="['/livre', book.sourceId]"
-          [queryParams]="{ q: catalogue.searchQuery() || null }"
-        />
+          [link]="book.sourceId ? ['/livre', book.sourceId] : null"
+          [queryParams]="catalogue.searchQuery() ? { q: catalogue.searchQuery() } : null"
+          [quickActions]="!!book.sourceId"
+          [genres]="genreKeys(book.genres)"
+        >
+          @if (favoriteBook(book); as favorite) {
+            <lib-favorite-button actions [book]="favorite" />
+          }
+        </lib-book-card>
       }
-    </div>
+    </lib-book-grid>
     @if (catalogue.totalPages() > 1) {
       <nav class="pagination" [attr.aria-label]="'catalogue.pagination' | transloco">
         <button

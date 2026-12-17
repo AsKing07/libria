@@ -13,17 +13,16 @@ import { uniqueBooks } from './book-search.model';
 import { DEFAULT_GENRE, findGenre, type CatalogueGenreId } from './catalogue-genres';
 
 type SearchError = 'offline' | 'searchError';
-type RequestMode = 'search' | 'subject';
 
 interface CatalogueRequest {
-  mode: RequestMode;
+  /** Texte recherché ; vide : consultation par genre. */
   query: string;
-  subject: string;
+  /** Sujet Open Library du genre choisi ; null : tous les genres (seulement pendant une recherche). */
+  subject: string | null;
   page: number;
   debounce: boolean;
+  ebookOnly: boolean;
 }
-
-const DEFAULT_SUBJECT: string = DEFAULT_GENRE.subject;
 
 /** Open Library refuse les recherches de moins de 3 caractères (erreur 422). */
 export const MIN_QUERY_LENGTH = 3;
@@ -52,9 +51,13 @@ export class CatalogueSearchStore {
   /** Recherche effectivement lancée (vide tant que la saisie est trop courte). */
   readonly searchQuery = computed(() => searchableQuery(this.query()));
   readonly queryTooShort = computed(() => this.query().length > 0 && !this.searchQuery());
-  readonly subject = signal(DEFAULT_SUBJECT);
-  /** Genre Libria affiché quand aucune recherche n'est saisie (libellé traduit). */
-  readonly genre = signal<CatalogueGenreId>(DEFAULT_GENRE.id);
+  /**
+   * Genre choisi (libellé traduit). Sans recherche, il y en a toujours un (Fantasy par défaut) ;
+   * pendant une recherche, null veut dire « tous les genres ».
+   */
+  readonly genre = signal<CatalogueGenreId | null>(DEFAULT_GENRE.id);
+  readonly subject = computed(() => findGenre(this.genre() ?? '')?.subject ?? null);
+  readonly ebookOnly = signal(false);
   readonly books = signal<readonly BookSearchResult[]>([]);
   readonly totalResults = signal(0);
   readonly totalPages = signal(0);
@@ -65,11 +68,10 @@ export class CatalogueSearchStore {
   readonly error = signal<SearchError | null>(null);
   readonly online = this.network.online;
 
-  private readonly activeMode = signal<RequestMode>('subject');
-  private readonly activeSubject = signal(DEFAULT_SUBJECT);
   private readonly requestedPage = signal(1);
   private routeInitialized = false;
-  private activeQuery: string | null = null;
+  /** Dernière requête lancée, pour ne pas relancer la même (« h » puis « ha »). */
+  private active: Omit<CatalogueRequest, 'page' | 'debounce'> | null = null;
 
   constructor() {
     this.requests
@@ -84,15 +86,19 @@ export class CatalogueSearchStore {
 
           const delay = request.debounce ? timer(300) : of(0);
           return delay.pipe(
-            switchMap(() =>
-              request.mode === 'search'
-                ? this.searchService.search(request.query, request.page, this.language.locale())
+            switchMap(() => {
+              const options = { ebookOnly: request.ebookOnly, locale: this.language.locale() };
+              return request.query
+                ? this.searchService.search(request.query, request.page, {
+                    ...options,
+                    subject: request.subject,
+                  })
                 : this.searchService.browseBySubject(
-                    request.subject,
+                    request.subject ?? DEFAULT_GENRE.subject,
                     request.page,
-                    this.language.locale(),
-                  ),
-            ),
+                    options,
+                  );
+            }),
             tap((page) => this.applyPage(page, request)),
             catchError(() => {
               this.setFailure(this.online() ? 'searchError' : 'offline');
@@ -114,16 +120,16 @@ export class CatalogueSearchStore {
       .subscribe((query) => {
         if (!this.routeInitialized) {
           this.routeInitialized = true;
-          this.query.set(query);
+          this.setQuery(query);
           this.searchControl.setValue(query, { emitEvent: false });
-          this.startQuery(query, false);
+          this.startQuery(false);
           return;
         }
 
         if (query !== this.query()) {
-          this.query.set(query);
+          this.setQuery(query);
           this.searchControl.setValue(query, { emitEvent: false });
-          this.startQuery(query, true);
+          this.startQuery(true);
         }
       });
 
@@ -138,14 +144,14 @@ export class CatalogueSearchStore {
           return;
         }
 
-        this.query.set(query);
+        this.setQuery(query);
         void this.router.navigate([], {
           relativeTo: this.route,
           queryParams: { q: query || null },
           queryParamsHandling: 'merge',
           replaceUrl: true,
         });
-        this.startQuery(query, true);
+        this.startQuery(true);
       });
   }
 
@@ -155,13 +161,7 @@ export class CatalogueSearchStore {
     }
 
     this.requestedPage.set(page);
-    this.requests.next({
-      mode: this.activeMode(),
-      query: this.searchQuery(),
-      subject: this.activeSubject(),
-      page,
-      debounce: false,
-    });
+    this.requests.next(this.request(page, false));
   }
 
   loadPreviousPage(): void {
@@ -173,66 +173,71 @@ export class CatalogueSearchStore {
   }
 
   retry(): void {
-    this.requests.next({
-      mode: this.activeMode(),
-      query: this.searchQuery(),
-      subject: this.activeSubject(),
-      page: this.requestedPage(),
-      debounce: false,
-    });
+    this.requests.next(this.request(this.requestedPage(), false));
   }
 
   /** Parcourt un genre de la liste Libria (voir catalogue-genres.ts). */
   browseGenre(id: CatalogueGenreId): void {
-    const genre = findGenre(id);
-    if (!genre) {
-      return;
-    }
-    this.genre.set(genre.id);
-    this.browseBySubject(genre.subject);
+    this.setFilters(id, this.ebookOnly());
   }
 
-  browseBySubject(subject: string): void {
-    const normalizedSubject = subject.trim();
-    if (!normalizedSubject) {
-      return;
+  /**
+   * Filtres du catalogue. Un genre inconnu est ignoré (le genre courant reste) ;
+   * null veut dire « tous les genres » pendant une recherche, le genre par défaut sinon.
+   */
+  setFilters(genreId: string | null, ebookOnly: boolean): void {
+    if (genreId === null) {
+      this.genre.set(this.searchQuery() ? null : DEFAULT_GENRE.id);
+    } else {
+      const genre = findGenre(genreId);
+      if (genre) this.genre.set(genre.id);
     }
-
-    this.query.set('');
-    this.subject.set(normalizedSubject);
-    this.searchControl.setValue('', { emitEvent: false });
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { q: null },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
-    this.startQuery('', false, normalizedSubject);
+    this.ebookOnly.set(ebookOnly);
+    this.startQuery(false);
   }
 
-  private startQuery(typed: string, debounce: boolean, subject = this.subject()): void {
-    const query = searchableQuery(typed);
+  /**
+   * Nouveau texte saisi. En commençant une recherche, on cherche dans tous les genres ;
+   * en la quittant sans genre choisi, on revient au genre par défaut.
+   */
+  private setQuery(query: string): void {
+    const wasSearching = !!this.searchQuery();
+    this.query.set(query);
+    const searching = !!this.searchQuery();
+    if (!wasSearching && searching) this.genre.set(null);
+    else if (wasSearching && !searching && this.genre() === null) this.genre.set(DEFAULT_GENRE.id);
+  }
+
+  private request(page: number, debounce: boolean): CatalogueRequest {
+    return {
+      query: this.searchQuery(),
+      subject: this.subject(),
+      ebookOnly: this.ebookOnly(),
+      page,
+      debounce,
+    };
+  }
+
+  private startQuery(debounce: boolean): void {
+    const request = this.request(1, debounce);
+    const { query, subject, ebookOnly } = request;
     // Saisie qui ne change pas la requête (« h » puis « ha ») : on garde les résultats affichés.
-    if (debounce && query === this.activeQuery && subject === this.activeSubject()) {
+    if (
+      debounce &&
+      this.active?.query === query &&
+      this.active.subject === subject &&
+      this.active.ebookOnly === ebookOnly
+    ) {
       return;
     }
-    this.activeQuery = query;
-    const mode: RequestMode = query ? 'search' : 'subject';
-    this.activeMode.set(mode);
-    this.activeSubject.set(subject);
+    this.active = { query, subject, ebookOnly };
     this.currentPage.set(0);
     this.requestedPage.set(1);
     this.hasMore.set(false);
     this.hasSearched.set(false);
     this.loading.set(true);
     this.error.set(null);
-    this.requests.next({
-      mode,
-      query,
-      subject,
-      page: 1,
-      debounce,
-    });
+    this.requests.next(request);
   }
 
   private applyPage(page: BookSearchPage, request: CatalogueRequest): void {

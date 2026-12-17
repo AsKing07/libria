@@ -118,27 +118,56 @@
 </section>
 
 <section>
-  <h2>Cartes livres</h2>
-  <p>Le cœur ci-dessous agit sur les favoris du compte connecté.</p>
+  <h2>Cartes livres et favoris</h2>
+  <p>Les œuvres liées utilisent des identifiants Work réels; les actions passent par LIB-27.</p>
   <lib-book-card
     [book]="favoriteExample"
-    [link]="['/livre', 'OL45804W']"
+    [link]="['/livre', favoriteExample.sourceId]"
+    [quickActions]="true"
     coverAlt="Couverture de Fantastic Mr. Fox"
   >
     <lib-favorite-button actions [book]="favoriteExample" />
   </lib-book-card>
   <div class="stack">
-    <lib-book-card [book]="books[0]" coverAlt="Couverture du Comte de Monte-Cristo">
-      <p context><mark libMark class="num">48 notes</mark> dans les marges</p>
-      <button libButton actions type="button">Ajouter aux favoris</button>
-    </lib-book-card>
-    <lib-book-card [book]="books[1]" coverAlt="Couverture d’Orgueil et Préjugés (image absente)">
-      <p context>Sans couverture : composition typographique automatique</p>
-      <button libButton actions variant="secondary" type="button">
-        <lib-icon name="check" [size]="16" />Dans mes favoris
-      </button>
-    </lib-book-card>
+    @for (book of books; track book.sourceId) {
+      <lib-book-card
+        [book]="book"
+        [link]="['/livre', book.sourceId]"
+        [quickActions]="true"
+        [coverAlt]="'Couverture de ' + book.title"
+      >
+        <lib-favorite-button actions [book]="book" />
+      </lib-book-card>
+    }
   </div>
+</section>
+
+<section>
+  <h2>{{ 'design.bookCards.cardSection' | transloco }}</h2>
+  <p class="note">{{ 'design.bookCards.cardHelp' | transloco }}</p>
+  <lib-book-filters
+    [genres]="genres"
+    [selectedGenre]="selectedGenre()"
+    [defaultGenre]="null"
+    [allowAll]="true"
+    [ebookOnly]="ebookOnly()"
+    (filtersChange)="selectedGenre.set($event.genre); ebookOnly.set($event.ebookOnly)"
+  />
+  <lib-book-grid [label]="'design.bookCards.bookGrid' | transloco">
+    @for (book of visibleBooks(); track book.id ?? book.title) {
+      <lib-book-card
+        [book]="book"
+        [link]="book.id ? ['/livre', book.id] : null"
+        [quickActions]="true"
+        [genres]="genreKeys(book.filterGenres)"
+        [coverAlt]="'design.bookCards.coverAlt' | transloco"
+      >
+        @if (book.favoriteBook; as favorite) {
+          <lib-favorite-button actions [book]="favorite" />
+        }
+      </lib-book-card>
+    }
+  </lib-book-grid>
 </section>
 
 <section>

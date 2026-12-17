@@ -213,11 +213,9 @@ describe('récupération HTTP', () => {
 
   it('ignore une édition jointe dans une autre langue', async () => {
     const promise = service.localizedEdition('OL1W', 'fr');
-    http
-      .expectOne(isSearch)
-      .flush({
-        docs: [{ editions: { docs: [{ title: 'Krew elfów', language: ['pol'], cover_i: 1 }] } }],
-      });
+    http.expectOne(isSearch).flush({
+      docs: [{ editions: { docs: [{ title: 'Krew elfów', language: ['pol'], cover_i: 1 }] } }],
+    });
 
     expect(await promise).toBeNull();
   });

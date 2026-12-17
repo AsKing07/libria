@@ -67,3 +67,31 @@ Le bouton favori doit rester branché uniquement sur un service authentifié ; p
 - Le nombre de pages est indicatif et provient d’une Edition ; l’interface l’identifie comme tel.
 - Les formats ebook et aperçu viennent de `ebook_access` et `has_fulltext` de la même recherche (`public` ou `borrowable` = ebook disponible). L’audio reste `unverified` jusqu’à l’intégration de LibriVox. Sans information, le format reste `unverified`.
 - Les genres sont les sujets du Work, sans les sujets techniques (listes Open Library, accessibilité…), limités à 8.
+
+## Extension des résultats de recherche (LIB-20)
+
+Le service de recherche reste l’unique propriétaire des appels Search API, du filtrage et de la pagination. Pour alimenter les cartes, il demande en plus les champs Open Library `ebook_access` et `subject`, et les champs `editions.*` avec le paramètre `lang` (titre et couverture de l’édition dans la langue choisie). Les résumés (`description`) sont demandés par une seconde requête identique limitée à `key,description` : demandés avec les éditions, Open Library renvoie une erreur 500 sur certains livres (« dune »). Si cette seconde requête échoue, les cartes s’affichent sans résumé.
+
+```ts
+interface CatalogueSearchItem {
+  source: 'openlibrary';
+  sourceId: string | null; // Work OLxxxxW validé, sinon null et aucune action liée à un identifiant
+  resultKey: string; // Clé interne stable pour le rendu, jamais utilisée dans une URL ni persistée
+  title: string;
+  authors: readonly string[];
+  coverUrl: string | null;
+  year: number | null;
+  description: string | null;
+  descriptionLang: string | null; // langue du résumé détectée (fr, en), pour l’attribut lang
+  subjects: readonly string[]; // sujets bruts, jamais affichés
+  genres: readonly CatalogueGenreId[]; // genres Libria déduits de tous les sujets, affichés traduits
+  ebookAvailability: 'available' | 'borrowable' | 'unavailable' | 'unverified';
+}
+```
+
+- Une clé `key` qui n’est pas un Work canonique `OLxxxxW` laisse le résultat visible, mais sans lien vers `/livre/:id` et sans favori. `resultKey` n’est jamais transmis aux fonctionnalités LIB-19 ou LIB-27.
+- Seul le champ `description` alimente le résumé de la carte. `first_sentence` n’est pas un résumé et n’est pas utilisé. Aucun appel de détail par carte n’est ajouté.
+- `ebook_access: public` devient `available`, `borrowable` devient `borrowable`, `no_ebook` devient `unavailable`. `printdisabled` et les valeurs manquantes ou inconnues deviennent `unverified`; `has_fulltext` seul ne confirme pas l’accès.
+- Le filtre ebook est appliqué côté Open Library avec `has_fulltext=true` (même nombre de résultats que `ebook_access` `public` ou `borrowable`, sans réécrire le texte recherché), avant pagination. `subject` combine le genre avec la recherche textuelle ; `numFound` demeure le compteur de l’ensemble ainsi filtré. La carte n’affiche la disponibilité que pour « Ebook disponible » et « Ebook empruntable ».
+- En l’absence de recherche texte, la navigation conserve le parcours par genre déjà fourni par LIB-18 (Fantasy par défaut). Le sélecteur « tous les genres » est proposé durant une recherche, où retirer le genre ne nécessite pas de requête catalogue non documentée.
+- La carte reçoit les propriétés partagées de `BookCardData`; la projection du bouton LIB-27 reçoit un `FavoriteBook` seulement quand `sourceId` est un Work canonique.

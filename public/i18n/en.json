@@ -36,6 +36,7 @@
     "resultCountSingular": "{{count}} book found",
     "resultCountPlural": "{{count}} books found",
     "browsingGenre": "Selection · {{genre}}",
+    "browsingAll": "Full catalogue",
     "coverAlt": "Cover of {{title}}",
     "pagination": "Catalogue pagination",
     "previousPage": "Previous",
@@ -52,6 +53,13 @@
       "horror": "Horror",
       "youth": "Children & young adult",
       "comics": "Comics & graphic novels"
+    },
+    "filters": {
+      "label": "Catalogue filters",
+      "genre": "Genre",
+      "allGenres": "All genres",
+      "ebookOnly": "Ebook available",
+      "reset": "Reset filters"
     }
   },
   "nav": {
@@ -111,6 +119,22 @@
     "sourceWikipedia": "Source: Wikipedia",
     "originalDescription": "Original summary (Open Library)",
     "originalDescriptionIn": "Original summary in {{language}} (Open Library)"
+  },
+  "bookCard": {
+    "showSummary": "Show summary",
+    "hideSummary": "Hide summary",
+    "summary": "Summary",
+    "genres": "Genres",
+    "ebookAvailable": "Ebook available",
+    "ebookBorrowable": "Ebook borrowable"
+  },
+  "design": {
+    "bookCards": {
+      "cardSection": "Book cards and filters",
+      "cardHelp": "Demonstration with sample data; favourites follow the sign-in rules.",
+      "bookGrid": "Book examples",
+      "coverAlt": "Book cover"
+    }
   },
   "auth": {
     "signup": {

@@ -1,8 +1,13 @@
 import type { BookCardData } from '../../shared/ui';
+import { detectTextLanguage } from './book-detail/book-description.service';
+import { genresFromSubjects, type CatalogueGenreId } from './catalogue-genres';
 
 export interface BookSearchResult extends BookCardData {
   source: 'openlibrary';
-  sourceId: string;
+  sourceId: string | null;
+  resultKey: string;
+  /** Genres Libria déduits de tous les sujets (affichés traduits sur la carte). */
+  genres: readonly CatalogueGenreId[];
 }
 
 export interface BookSearchPage {
@@ -20,6 +25,9 @@ interface OpenLibraryDocument {
   author_name?: unknown;
   first_publish_year?: unknown;
   cover_i?: unknown;
+  ebook_access?: unknown;
+  description?: unknown;
+  subject?: unknown;
   /** Avec le paramètre lang, Open Library joint l'édition la plus proche de cette langue. */
   editions?: unknown;
 }
@@ -39,6 +47,30 @@ function isStringArray(value: unknown): value is string[] {
 
 function parseDocument(value: unknown): OpenLibraryDocument {
   return isRecord(value) ? value : {};
+}
+
+/**
+ * Ajoute aux livres d'une réponse les résumés d'une seconde réponse (champs key, description).
+ * Open Library renvoie une erreur 500 sur certains livres quand on demande à la fois les résumés
+ * et les éditions (« dune ») : on les demande donc séparément, puis on les rassemble par clé.
+ */
+export function withDescriptions(value: unknown, descriptions: unknown): unknown {
+  if (!isRecord(value) || !Array.isArray(value['docs'])) return value;
+  if (!isRecord(descriptions) || !Array.isArray(descriptions['docs'])) return value;
+  const byKey = new Map<unknown, unknown>();
+  for (const document of descriptions['docs'] as unknown[]) {
+    if (isRecord(document) && document['description'] !== undefined) {
+      byKey.set(document['key'], document['description']);
+    }
+  }
+  return {
+    ...value,
+    docs: (value['docs'] as unknown[]).map((document) =>
+      isRecord(document) && byKey.has(document['key'])
+        ? { ...document, description: byKey.get(document['key']) }
+        : document,
+    ),
+  };
 }
 
 function parseResponse(value: unknown): OpenLibraryResponse {
@@ -64,7 +96,7 @@ function firstNumber(value: unknown): number | null {
   return null;
 }
 
-function stableFallbackId(document: OpenLibraryDocument): string {
+function stableFallbackKey(document: OpenLibraryDocument): string {
   const identity = [
     typeof document.title === 'string' ? document.title.trim().toLowerCase() : '',
     isStringArray(document.author_name) ? document.author_name.join(',').toLowerCase() : '',
@@ -76,14 +108,48 @@ function stableFallbackId(document: OpenLibraryDocument): string {
   for (let index = 0; index < identity.length; index += 1) {
     hash = Math.imul(hash ^ identity.charCodeAt(index), 16777619);
   }
-  return `fallback-${(hash >>> 0).toString(16)}`;
+  return `unlinked-${(hash >>> 0).toString(16)}`;
 }
 
-function sourceIdFor(document: OpenLibraryDocument): string {
-  if (typeof document.key === 'string' && document.key.trim().length > 0) {
-    return document.key.split('/').filter(Boolean).at(-1) ?? stableFallbackId(document);
+function workIdFromKey(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const match = /^(?:\/works\/)?(OL\d+W)$/i.exec(value.trim());
+  return match?.[1]?.toUpperCase() ?? null;
+}
+
+function descriptionFrom(value: unknown): string | null {
+  if (typeof value === 'string') return value.trim() || null;
+  if (!isRecord(value) || typeof value['value'] !== 'string') return null;
+  return value['value'].trim() || null;
+}
+
+function subjectsFrom(value: unknown): string[] {
+  if (!isStringArray(value)) return [];
+  const seen = new Set<string>();
+  return value
+    .map((subject) => subject.trim())
+    .filter((subject) => {
+      const key = subject.toLocaleLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 8);
+}
+
+export function ebookAvailabilityFromSearch(
+  value: unknown,
+): NonNullable<BookCardData['ebookAvailability']> {
+  switch (value) {
+    case 'public':
+      return 'available';
+    case 'borrowable':
+      return 'borrowable';
+    case 'no_ebook':
+      return 'unavailable';
+    default:
+      return 'unverified';
   }
-  return stableFallbackId(document);
 }
 
 /** Code de langue des éditions Open Library (MARC) pour une langue de l'interface. */
@@ -163,14 +229,25 @@ export function mapOpenLibraryResponse(
     }
 
     const coverId = localizedCoverId(document, language);
+    const sourceId = workIdFromKey(document.key);
+    const description = descriptionFrom(document.description);
+    const subjects = subjectsFrom(document.subject);
     return [
       {
         source: 'openlibrary' as const,
-        sourceId: sourceIdFor(document),
+        sourceId,
+        resultKey: sourceId ?? stableFallbackKey(document),
         title,
         authors: isStringArray(document.author_name) ? document.author_name : [],
         coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : null,
         year: firstNumber(document.first_publish_year),
+        description,
+        descriptionLang: detectTextLanguage(description),
+        subjects,
+        genres: genresFromSubjects(isStringArray(document.subject) ? document.subject : []).map(
+          (genre) => genre.id,
+        ),
+        ebookAvailability: ebookAvailabilityFromSearch(document.ebook_access),
       },
     ];
   });
@@ -187,9 +264,9 @@ export function uniqueBooks(
   existing: readonly BookSearchResult[],
   incoming: readonly BookSearchResult[],
 ): BookSearchResult[] {
-  const seen = new Set(existing.map((book) => `${book.source}:${book.sourceId}`));
+  const seen = new Set(existing.map((book) => `${book.source}:${book.resultKey}`));
   return incoming.filter((book) => {
-    const key = `${book.source}:${book.sourceId}`;
+    const key = `${book.source}:${book.resultKey}`;
     if (seen.has(key)) {
       return false;
     }
