@@ -31,7 +31,10 @@
     [loading]="busy"
     [attr.aria-pressed]="selected()"
     [attr.aria-label]="'favorites.label' | transloco: { action, title: book().title }"
-    [attr.title]="iconOnly() ? action : null"
+    [class.has-error]="iconOnly() && error() && favorites.loggedIn()"
+    [attr.title]="
+      !iconOnly() ? null : !favorites.network.online() ? ('favorites.offline' | transloco) : action
+    "
     (click)="toggle()"
   >
     <!-- En icône seule, l'indicateur de chargement prend la place du cœur. -->
@@ -44,7 +47,11 @@
   </button>
 }
 @if (!favorites.network.online()) {
-  <span class="offline" role="status">{{ 'favorites.offline' | transloco }}</span>
+  <span class="offline" role="status" [class.sr-only]="iconOnly()">{{
+    'favorites.offline' | transloco
+  }}</span>
 } @else if (error() && favorites.loggedIn()) {
-  <span class="error" role="alert">{{ 'favorites.error' | transloco }}</span>
+  <span class="error" role="alert" [class.sr-only]="iconOnly()">{{
+    'favorites.error' | transloco
+  }}</span>
 }

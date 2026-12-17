@@ -231,10 +231,15 @@ export interface BookCardData {
       flex-wrap: wrap;
       gap: var(--space-2);
     }
+    /* Actions rapides : posées sur la couverture, en face du bouton résumé, pour ne pas allonger la carte. */
+    .actions--quick {
+      position: absolute;
+      z-index: 1;
+      inset: var(--space-3) auto auto var(--space-3);
+    }
     /* Actions rapides : révélées au survol ou au clavier sur ordinateur, toujours visibles au toucher. */
     @media (hover: hover) and (pointer: fine) {
       .actions--quick {
-        min-height: var(--tap);
         opacity: 0;
         pointer-events: none;
         transform: translateY(var(--space-2));
