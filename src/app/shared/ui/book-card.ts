@@ -225,12 +225,11 @@ export interface BookCardData {
     .actions:empty {
       display: none;
     }
+    /* Juste sous le texte : pas de rang poussé en bas de carte, qui laissait un grand vide. */
     .actions {
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-2);
-      margin-top: auto;
-      padding-top: var(--space-2);
     }
     /* Actions rapides : révélées au survol ou au clavier sur ordinateur, toujours visibles au toucher. */
     @media (hover: hover) and (pointer: fine) {
