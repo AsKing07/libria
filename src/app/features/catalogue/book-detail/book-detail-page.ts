@@ -31,6 +31,7 @@ import {
   BookNotFoundError,
   InvalidBookDataError,
   InvalidBookIdentifierError,
+  type LocalizedEdition,
 } from './book-detail.service';
 
 type DetailState =
@@ -82,7 +83,18 @@ export default class BookDetailPage {
   protected readonly displayTitle = computed(() => {
     const main = this.description()?.main;
     const wikipediaTitle = main?.source === 'wikipedia' ? main.title : null;
-    return wikipediaTitle ?? this.loadedBook()?.title ?? '';
+    return wikipediaTitle ?? this.edition()?.title ?? this.loadedBook()?.title ?? '';
+  });
+  /**
+   * Édition dans la langue choisie (titre, couverture), la même que dans le catalogue.
+   * undefined : recherche en cours ; null : aucune, on garde la couverture de l'œuvre.
+   */
+  private readonly edition = signal<LocalizedEdition | null | undefined>(undefined);
+  /** Pas de couverture anglaise affichée une demi-seconde avant la française. */
+  protected readonly coverUrl = computed(() => {
+    const edition = this.edition();
+    if (edition === undefined) return null;
+    return edition?.coverUrl ?? this.loadedBook()?.coverUrl ?? null;
   });
   /** Genres Libria traduits, déduits des sujets Open Library (jamais affichés bruts). */
   protected readonly genres = computed(() => this.loadedBook()?.genres ?? []);
@@ -90,10 +102,22 @@ export default class BookDetailPage {
   protected readonly descriptionPending = signal(false);
   private requestSequence = 0;
   private descriptionSequence = 0;
+  private editionSequence = 0;
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       void this.load(params.get('id'));
+    });
+
+    effect(() => {
+      const book = this.loadedBook();
+      const locale = this.language.locale();
+      const sequence = ++this.editionSequence;
+      this.edition.set(undefined);
+      if (!book) return;
+      void this.books.localizedEdition(book.sourceId, locale).then((edition) => {
+        if (sequence === this.editionSequence) this.edition.set(edition);
+      });
     });
 
     // Le résumé dépend aussi de la langue : on le recherche à chaque changement de livre ou de langue.

@@ -9,7 +9,7 @@
       <article class="detail" [attr.aria-label]="displayTitle()">
         <div class="cover">
           <lib-book-cover
-            [src]="detail.coverUrl"
+            [src]="coverUrl()"
             [title]="displayTitle()"
             [alt]="'bookDetail.coverAlt' | transloco: { title: displayTitle() }"
             [width]="240"

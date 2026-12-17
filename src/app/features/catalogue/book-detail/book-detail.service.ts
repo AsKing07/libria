@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { TimeoutError, firstValueFrom, timeout } from 'rxjs';
+import { OPEN_LIBRARY_LANGUAGES, editionInLanguage } from '../book-search.model';
 import { genresFromSubjects } from '../catalogue-genres';
 import type { BookDetail, BookFormats, FormatAvailability } from './book-detail.model';
 
@@ -191,6 +192,12 @@ function editionsEntries(value: unknown): readonly unknown[] {
   return value['entries'];
 }
 
+/** Édition d'un livre dans la langue de l'interface : titre et couverture (Open Library). */
+export interface LocalizedEdition {
+  title: string | null;
+  coverUrl: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class BookDetailService {
   private readonly http = inject(HttpClient);
@@ -272,6 +279,42 @@ export class BookDetailService {
   }
 
   /** Une seule ligne de recherche, réduite aux champs utiles : année et disponibilité. */
+  private readonly editions = new Map<string, Promise<LocalizedEdition | null>>();
+
+  /**
+   * Édition de l'œuvre dans la langue choisie, la même que celle du catalogue
+   * (« Harry Potter à l'école des sorciers » et sa couverture française). null si aucune.
+   */
+  localizedEdition(sourceId: string, locale: string): Promise<LocalizedEdition | null> {
+    const language = OPEN_LIBRARY_LANGUAGES[locale];
+    if (!language) return Promise.resolve(null);
+    const cacheKey = `${sourceId}:${locale}`;
+    const cached = this.editions.get(cacheKey);
+    if (cached) return cached;
+
+    const query = encodeURIComponent(`key:/works/${sourceId}`);
+    const request = this.getJson(
+      `https://openlibrary.org/search.json?q=${query}&lang=${locale}&fields=key,editions,editions.title,editions.language,editions.cover_i&limit=1`,
+    ).then(
+      (value) => {
+        const edition = editionInLanguage(firstSearchDoc(value), language);
+        return edition
+          ? {
+              title: edition.title,
+              coverUrl: edition.coverId ? normalizeCoverUrl([String(edition.coverId)]) : null,
+            }
+          : null;
+      },
+      () => {
+        // Échec réseau : on ne le garde pas en cache, la prochaine visite réessaiera.
+        this.editions.delete(cacheKey);
+        return null;
+      },
+    );
+    this.editions.set(cacheKey, request);
+    return request;
+  }
+
   private async fetchSearchDoc(workId: string): Promise<unknown> {
     const query = encodeURIComponent(`key:/works/${workId}`);
     try {

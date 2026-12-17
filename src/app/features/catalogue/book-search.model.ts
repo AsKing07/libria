@@ -120,6 +120,24 @@ function matchingEdition(
     : null;
 }
 
+/**
+ * Titre et couverture de l'édition jointe par Open Library (paramètre lang), si elle est dans
+ * cette langue. Sert à la fiche, pour afficher la même édition que le catalogue.
+ */
+export function editionInLanguage(
+  document: unknown,
+  language: string,
+): { title: string | null; coverId: number | null } | null {
+  if (!isRecord(document)) return null;
+  const edition = matchingEdition(document, language);
+  if (!edition) return null;
+  const title = edition['title'];
+  return {
+    title: typeof title === 'string' && title.trim() ? title.trim() : null,
+    coverId: firstNumber(edition['cover_i']),
+  };
+}
+
 /** Couverture de l'édition dans la langue choisie quand elle en a une, sinon celle de l'œuvre. */
 export function localizedCoverId(
   document: { cover_i?: unknown; editions?: unknown },

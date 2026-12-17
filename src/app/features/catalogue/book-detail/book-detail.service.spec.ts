@@ -184,6 +184,44 @@ describe('récupération HTTP', () => {
     TestBed.resetTestingModule();
   });
 
+  it("trouve l'édition dans la langue choisie, avec sa couverture, et la garde en cache", async () => {
+    const promise = service.localizedEdition('OL82563W', 'fr');
+    const request = http.expectOne(isSearch);
+    expect(request.request.url).toContain('lang=fr');
+    request.flush({
+      docs: [
+        {
+          editions: {
+            docs: [
+              {
+                title: "Harry Potter à l'école des sorciers",
+                language: ['fre'],
+                cover_i: 15254226,
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    expect(await promise).toEqual({
+      title: "Harry Potter à l'école des sorciers",
+      coverUrl: 'https://covers.openlibrary.org/b/id/15254226-L.jpg',
+    });
+    expect(await service.localizedEdition('OL82563W', 'fr')).not.toBeNull();
+  });
+
+  it('ignore une édition jointe dans une autre langue', async () => {
+    const promise = service.localizedEdition('OL1W', 'fr');
+    http
+      .expectOne(isSearch)
+      .flush({
+        docs: [{ editions: { docs: [{ title: 'Krew elfów', language: ['pol'], cover_i: 1 }] } }],
+      });
+
+    expect(await promise).toBeNull();
+  });
+
   it('récupère un livre avec ses métadonnées principales', async () => {
     const promise = service.getBySourceId('OL45804W');
     http.expectOne('https://openlibrary.org/works/OL45804W.json').flush({
