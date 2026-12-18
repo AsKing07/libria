@@ -3,7 +3,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  articlesByOpenLibraryId,
   BookDescriptionService,
+  wikidataIds,
+  wikipediaExtracts,
   detectTextLanguage,
   firstWikidataId,
   wikipediaExtract,
@@ -37,6 +40,42 @@ describe('langue d’un résumé', () => {
 });
 
 describe('lecture des réponses Wikidata et Wikipédia', () => {
+  it('lit plusieurs éléments et les relie aux identifiants Open Library', () => {
+    expect(
+      wikidataIds({ query: { search: [{ title: 'Q1' }, { title: 'Lexeme' }, { title: 'Q2' }] } }),
+    ).toEqual(['Q1', 'Q2']);
+    const articles = articlesByOpenLibraryId(
+      {
+        entities: {
+          Q1: {
+            sitelinks: { frwiki: { title: 'Dune' } },
+            claims: { P648: [{ mainsnak: { datavalue: { value: 'OL893414W' } } }] },
+          },
+          Q2: { sitelinks: {}, claims: { P648: [{ mainsnak: { datavalue: { value: 'OL2W' } } }] } },
+        },
+      },
+      ['OL893414W', 'OL2W'],
+      'frwiki',
+    );
+    expect([...articles]).toEqual([['OL893414W', 'Dune']]);
+  });
+
+  it('suit les redirections des introductions groupées', () => {
+    const extracts = wikipediaExtracts(
+      {
+        query: {
+          redirects: [{ from: 'Le Pion Blanc des présages', to: 'Le Pion blanc des présages' }],
+          pages: [{ title: 'Le Pion blanc des présages', extract: FRENCH }],
+        },
+      },
+      'fr',
+    );
+    expect(extracts.get('Le Pion Blanc des présages')).toEqual({
+      text: FRENCH,
+      url: 'https://fr.wikipedia.org/wiki/Le_Pion_blanc_des_pr%C3%A9sages',
+    });
+  });
+
   it('trouve l’élément Wikidata', () => {
     expect(firstWikidataId({ query: { search: [{ title: 'Q15228' }] } })).toBe('Q15228');
     expect(firstWikidataId({ query: { search: [] } })).toBeNull();
@@ -191,5 +230,77 @@ describe('BookDescriptionService', () => {
     const second = service.describe(book(ENGLISH), 'fr');
     http.expectOne((req) => req.url.includes('haswbstatement')).flush({ query: { search: [] } });
     expect(await first).toEqual(await second);
+  });
+
+  describe('page de résultats du catalogue', () => {
+    const entity = (id: string, title: string) => ({
+      sitelinks: { frwiki: { title } },
+      claims: { P648: [{ mainsnak: { datavalue: { value: id } } }] },
+    });
+
+    it('cherche tous les livres de la page en trois requêtes et alimente le cache de la fiche', async () => {
+      const promise = service.describeMany(
+        [
+          { sourceId: 'OL27448W', description: ENGLISH },
+          { sourceId: 'OL1W', description: FRENCH },
+          { sourceId: 'OL2W', description: null },
+          { sourceId: 'OL3W' },
+        ],
+        'fr',
+      );
+      const search = http.expectOne((req) => req.url.includes('list=search'));
+      // Le livre déjà en français n'est pas cherché.
+      expect(decodeURIComponent(search.request.url)).toContain(
+        'haswbstatement:P648=OL27448W|P648=OL2W|P648=OL3W',
+      );
+      search.flush({ query: { search: [{ title: 'Q15228' }, { title: 'Q2' }] } });
+      await tick();
+      http
+        .expectOne((req) => req.url.includes('wbgetentities') && req.url.includes('ids=Q15228|Q2'))
+        .flush({
+          entities: {
+            Q15228: entity('OL27448W', 'Le Seigneur des anneaux'),
+            Q2: entity('OL2W', 'Fondation (roman)'),
+          },
+        });
+      await tick();
+      http
+        .expectOne((req) => req.url.startsWith('https://fr.wikipedia.org/w/api.php'))
+        .flush({
+          query: {
+            pages: [
+              { title: 'Le Seigneur des anneaux', extract: FRENCH + '\nSecond paragraphe.' },
+              { title: 'Fondation (roman)', pageprops: { disambiguation: '' }, extract: FRENCH },
+            ],
+          },
+        });
+
+      const summaries = await promise;
+      expect([...summaries.keys()]).toEqual(['OL27448W']);
+      expect(summaries.get('OL27448W')).toMatchObject({
+        text: FRENCH,
+        lang: 'fr',
+        source: 'wikipedia',
+        title: 'Le Seigneur des anneaux',
+      });
+      // La fiche ouverte ensuite n'a plus besoin de Wikidata.
+      const detail = await service.describe(book(ENGLISH), 'fr');
+      expect(detail.main?.text).toBe(FRENCH);
+      expect(detail.original?.text).toBe(ENGLISH);
+    });
+
+    it('ne fait aucune requête si tous les résumés sont déjà dans la langue', async () => {
+      expect(
+        (await service.describeMany([{ sourceId: 'OL1W', description: FRENCH }], 'fr')).size,
+      ).toBe(0);
+    });
+
+    it('rend une liste vide si Wikidata ne répond pas', async () => {
+      const promise = service.describeMany([{ sourceId: 'OL1W', description: ENGLISH }], 'fr');
+      http
+        .expectOne((req) => req.url.includes('list=search'))
+        .flush('erreur', { status: 500, statusText: 'Server Error' });
+      expect((await promise).size).toBe(0);
+    });
   });
 });

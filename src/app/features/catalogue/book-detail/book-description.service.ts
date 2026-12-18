@@ -95,6 +95,16 @@ export function firstWikidataId(value: unknown): string | null {
   return typeof title === 'string' && /^Q\d+$/.test(title) ? title : null;
 }
 
+/** Éléments Wikidata (Q…) d'une recherche `haswbstatement`. */
+export function wikidataIds(value: unknown): string[] {
+  if (!isRecord(value) || !isRecord(value['query'])) return [];
+  const results = value['query']['search'];
+  if (!Array.isArray(results)) return [];
+  return (results as unknown[])
+    .map((result) => (isRecord(result) ? result['title'] : null))
+    .filter((title): title is string => typeof title === 'string' && /^Q\d+$/.test(title));
+}
+
 /**
  * Titre du livre d'après celui de son article Wikipédia : « Fondation (roman) » → « Fondation ».
  */
@@ -122,6 +132,89 @@ export function wikipediaExtract(value: unknown): { text: string; url: string | 
   const desktop = isRecord(urls) ? urls['desktop'] : null;
   const page = isRecord(desktop) ? desktop['page'] : null;
   return { text: extract.trim(), url: typeof page === 'string' ? page : null };
+}
+
+/** Livre d'une page de résultats : identifiant Open Library et résumé d'origine. */
+export interface DescribedBook {
+  sourceId: string;
+  description?: string | null;
+}
+
+/** Au plus 20 introductions par requête Wikipédia (limite de l'API « extracts »). */
+const BATCH_SIZE = 20;
+
+/**
+ * Éléments Wikidata reliés aux identifiants Open Library demandés (propriété P648), d'après
+ * une réponse « wbgetentities » avec claims et sitelinks : identifiant Open Library → article.
+ */
+export function articlesByOpenLibraryId(
+  value: unknown,
+  ids: readonly string[],
+  wiki: string,
+): Map<string, string> {
+  const articles = new Map<string, string>();
+  if (!isRecord(value) || !isRecord(value['entities'])) return articles;
+  for (const entity of Object.values(value['entities'])) {
+    if (!isRecord(entity) || !isRecord(entity['sitelinks']) || !isRecord(entity['claims']))
+      continue;
+    const link = entity['sitelinks'][wiki];
+    const title = isRecord(link) ? link['title'] : null;
+    const claims = entity['claims']['P648'];
+    if (typeof title !== 'string' || !Array.isArray(claims)) continue;
+    for (const claim of claims as unknown[]) {
+      const snak = isRecord(claim) ? claim['mainsnak'] : null;
+      const datavalue = isRecord(snak) ? snak['datavalue'] : null;
+      const id = isRecord(datavalue) ? datavalue['value'] : null;
+      if (typeof id === 'string' && ids.includes(id) && !articles.has(id)) articles.set(id, title);
+    }
+  }
+  return articles;
+}
+
+/**
+ * Introductions d'une réponse Wikipédia « query&prop=extracts » (formatversion=2), par titre demandé :
+ * suit les titres normalisés et les redirections, écarte les pages d'homonymie et les extraits trop courts.
+ * Seul le premier paragraphe est gardé, comme l'API « page/summary » utilisée par la fiche.
+ */
+export function wikipediaExtracts(
+  value: unknown,
+  locale: string,
+): Map<string, { text: string; url: string }> {
+  const extracts = new Map<string, { text: string; url: string }>();
+  if (!isRecord(value) || !isRecord(value['query'])) return extracts;
+  const query = value['query'];
+  const renamed = new Map<string, string>();
+  for (const key of ['normalized', 'redirects']) {
+    const list = query[key];
+    if (!Array.isArray(list)) continue;
+    for (const item of list as unknown[]) {
+      if (isRecord(item) && typeof item['from'] === 'string' && typeof item['to'] === 'string') {
+        renamed.set(item['from'], item['to']);
+      }
+    }
+  }
+  const byTitle = new Map<string, { text: string; url: string }>();
+  const pages = query['pages'];
+  for (const page of Array.isArray(pages) ? (pages as unknown[]) : []) {
+    if (!isRecord(page) || typeof page['title'] !== 'string') continue;
+    if (isRecord(page['pageprops']) && 'disambiguation' in page['pageprops']) continue;
+    const extract =
+      typeof page['extract'] === 'string' ? page['extract'].split('\n')[0].trim() : '';
+    if (extract.length < MIN_EXTRACT_LENGTH) continue;
+    const url = `https://${locale}.wikipedia.org/wiki/${encodeURIComponent(page['title'].replaceAll(' ', '_'))}`;
+    byTitle.set(page['title'], { text: extract, url });
+  }
+  const resolve = (title: string): string => {
+    let current = title;
+    for (let i = 0; i < 3 && renamed.has(current); i++) current = renamed.get(current)!;
+    return current;
+  };
+  for (const title of renamed.keys()) {
+    const found = byTitle.get(resolve(title));
+    if (found) extracts.set(title, found);
+  }
+  for (const [title, found] of byTitle) extracts.set(title, found);
+  return extracts;
 }
 
 /** Résumé fourni par Open Library, avec sa langue devinée. */
@@ -172,6 +265,73 @@ export class BookDescriptionService {
       this.cache.set(key, result);
     }
     return result;
+  }
+
+  /**
+   * Résumés Wikipédia dans la langue choisie pour toute une page de résultats, en trois requêtes
+   * (au lieu de trois par livre) : recherche Wikidata groupée, articles reliés, introductions.
+   * Seuls les livres dont le résumé d'origine n'est pas déjà dans la langue sont cherchés.
+   * Les résumés trouvés alimentent aussi le cache de la fiche. Échec réseau : carte vide, sans erreur.
+   */
+  async describeMany(
+    books: readonly DescribedBook[],
+    locale: Locale,
+  ): Promise<Map<string, DescriptionText>> {
+    const found = new Map<string, DescriptionText>();
+    const wanted = books
+      .filter((book) => detectTextLanguage(book.description ?? null) !== locale)
+      .slice(0, BATCH_SIZE);
+    if (wanted.length === 0) return found;
+    const ids = wanted.map((book) => book.sourceId);
+    const wiki = `${locale}wiki`;
+    try {
+      const search = await this.getJson(
+        'https://www.wikidata.org/w/api.php?action=query&list=search&srlimit=50&format=json&origin=*&srsearch=' +
+          encodeURIComponent('haswbstatement:' + ids.map((id) => 'P648=' + id).join('|')),
+      );
+      const entityIds = wikidataIds(search);
+      if (entityIds.length === 0) return found;
+      const entities = await this.getJson(
+        `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${entityIds.join('|')}&props=sitelinks|claims&sitefilter=${wiki}&format=json&origin=*`,
+      );
+      const articles = articlesByOpenLibraryId(entities, ids, wiki);
+      if (articles.size === 0) return found;
+      const extracts = wikipediaExtracts(
+        await this.getJson(
+          `https://${locale}.wikipedia.org/w/api.php?action=query&prop=extracts|pageprops&ppprop=disambiguation&exintro=1&explaintext=1&exlimit=${BATCH_SIZE}&redirects=1&formatversion=2&format=json&origin=*&titles=` +
+            encodeURIComponent([...new Set(articles.values())].join('|')),
+        ),
+        locale,
+      );
+      for (const book of wanted) {
+        const article = articles.get(book.sourceId);
+        const extract = article ? extracts.get(article) : undefined;
+        if (!article || !extract) continue;
+        const text: DescriptionText = {
+          text: extract.text,
+          lang: locale,
+          source: 'wikipedia',
+          url: extract.url,
+          title: bookTitleFromArticle(article),
+        };
+        found.set(book.sourceId, text);
+        const key = `${book.sourceId}|${locale}`;
+        if (!this.cache.has(key)) {
+          const original = book.description
+            ? {
+                text: book.description,
+                lang: detectTextLanguage(book.description),
+                source: 'openlibrary' as const,
+                url: null,
+              }
+            : null;
+          this.cache.set(key, Promise.resolve({ main: text, original }));
+        }
+      }
+    } catch {
+      // Wikidata ou Wikipédia injoignable : les cartes gardent le résumé d'origine.
+    }
+    return found;
   }
 
   private async resolve(book: BookDetail, locale: Locale): Promise<BookDescription> {
