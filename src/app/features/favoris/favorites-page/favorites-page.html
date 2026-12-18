@@ -13,22 +13,26 @@
     [retryLabel]="'favorites.retry' | transloco"
     (retry)="favorites.reload()"
   />
+} @else if (favorites.books().length) {
+  <!-- Même grille que le catalogue : plusieurs livres par ligne, cœur posé sur la couverture. -->
+  <lib-book-grid [label]="'favorites.title' | transloco">
+    @for (book of favorites.books(); track book.id) {
+      <lib-book-card
+        [book]="book"
+        [link]="['/livre', book.sourceId]"
+        [quickActions]="true"
+        [coverAlt]="'favorites.cover' | transloco: { title: book.title }"
+      >
+        <lib-favorite-button actions iconOnly [book]="book" />
+      </lib-book-card>
+    }
+  </lib-book-grid>
 } @else {
-  @for (book of favorites.books(); track book.id) {
-    <lib-book-card
-      [book]="book"
-      [link]="['/livre', book.sourceId]"
-      [coverAlt]="'favorites.cover' | transloco: { title: book.title }"
-    >
-      <lib-favorite-button actions [book]="book" />
-    </lib-book-card>
-  } @empty {
-    <lib-empty-state
-      icon="heart"
-      [title]="'favorites.empty' | transloco"
-      [text]="'favorites.hint' | transloco"
-    >
-      <a libButton routerLink="/">{{ 'favorites.catalogue' | transloco }}</a>
-    </lib-empty-state>
-  }
+  <lib-empty-state
+    icon="heart"
+    [title]="'favorites.empty' | transloco"
+    [text]="'favorites.hint' | transloco"
+  >
+    <a libButton routerLink="/">{{ 'favorites.catalogue' | transloco }}</a>
+  </lib-empty-state>
 }

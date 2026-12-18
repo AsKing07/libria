@@ -94,7 +94,7 @@
           [genres]="genreKeys(book.genres)"
         >
           @if (favoriteBook(book); as favorite) {
-            <lib-favorite-button actions [book]="favorite" />
+            <lib-favorite-button actions iconOnly [book]="favorite" />
           }
         </lib-book-card>
       }
