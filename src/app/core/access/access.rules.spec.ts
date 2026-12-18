@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canAccess, levelOf, remainingToday } from './access.rules';
+import { canAccess, levelOf, remainingSlots, remainingToday } from './access.rules';
 
 describe('niveau d’un utilisateur', () => {
   it('un visiteur non connecté est « visitor »', () => {
@@ -17,17 +17,23 @@ describe('niveau d’un utilisateur', () => {
 });
 
 describe('accès aux fonctionnalités', () => {
-  it('un visiteur voit le catalogue et l’aperçu, pas la bibliothèque', () => {
+  it('un visiteur voit le catalogue et lit les livres, pas la bibliothèque', () => {
     expect(canAccess('visitor', 'catalogue')).toBe(true);
-    expect(canAccess('visitor', 'preview')).toBe(true);
+    expect(canAccess('visitor', 'reading')).toBe(true);
     expect(canAccess('visitor', 'library')).toBe(false);
   });
 
-  it('la lecture complète et le téléchargement hors connexion sont réservés au Premium', () => {
-    expect(canAccess('free', 'fullReading')).toBe(false);
-    expect(canAccess('free', 'offlineDownload')).toBe(false);
-    expect(canAccess('premium', 'fullReading')).toBe(true);
-    expect(canAccess('premium', 'offlineDownload')).toBe(true);
+  it('un compte gratuit propose des quiz et crée des groupes', () => {
+    expect(canAccess('free', 'quizCreate')).toBe(true);
+    expect(canAccess('free', 'groupsCreate')).toBe(true);
+    expect(canAccess('visitor', 'quizCreate')).toBe(false);
+  });
+
+  it('le hors ligne, les salons en direct et les statistiques sont réservés au Premium', () => {
+    for (const feature of ['offlineDownload', 'roomsHost', 'readingStats'] as const) {
+      expect(canAccess('free', feature)).toBe(false);
+      expect(canAccess('premium', feature)).toBe(true);
+    }
   });
 
   it('un niveau supérieur hérite de tout ce qu’ont les niveaux inférieurs', () => {
@@ -38,6 +44,19 @@ describe('accès aux fonctionnalités', () => {
   it('seul un admin modère', () => {
     expect(canAccess('premium', 'moderation')).toBe(false);
     expect(canAccess('admin', 'moderation')).toBe(true);
+  });
+});
+
+describe('playlists et groupes privés', () => {
+  it('un compte gratuit a 3 playlists et 1 groupe privé', () => {
+    expect(remainingSlots('free', 'playlists', 1)).toBe(2);
+    expect(remainingSlots('free', 'playlists', 5)).toBe(0);
+    expect(remainingSlots('free', 'privateGroups', 0)).toBe(1);
+  });
+
+  it('Premium est illimité, un visiteur ne crée rien', () => {
+    expect(remainingSlots('premium', 'playlists', 40)).toBe(Number.POSITIVE_INFINITY);
+    expect(remainingSlots('visitor', 'privateGroups', 0)).toBe(0);
   });
 });
 
