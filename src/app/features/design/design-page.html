@@ -136,7 +136,7 @@
         [quickActions]="true"
         [coverAlt]="'Couverture de ' + book.title"
       >
-        <lib-favorite-button actions [book]="book" />
+        <lib-favorite-button actions iconOnly [book]="book" />
       </lib-book-card>
     }
   </div>
@@ -163,7 +163,7 @@
         [coverAlt]="'design.bookCards.coverAlt' | transloco"
       >
         @if (book.favoriteBook; as favorite) {
-          <lib-favorite-button actions [book]="favorite" />
+          <lib-favorite-button actions iconOnly [book]="favorite" />
         }
       </lib-book-card>
     }

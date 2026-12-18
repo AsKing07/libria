@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -21,6 +22,8 @@ import { FavoritesService, type FavoriteBook, workId } from '../favorites.servic
 })
 export class FavoriteButton {
   readonly book = input.required<FavoriteBook>();
+  /** Cœur seul, pour les cartes étroites ; le nom accessible et l'infobulle gardent le texte. */
+  readonly iconOnly = input(false, { transform: booleanAttribute });
   protected readonly favorites = inject(FavoritesService);
   private readonly router = inject(Router);
   protected readonly selected = computed(() => this.favorites.isFavorite(this.book()));

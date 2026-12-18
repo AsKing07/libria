@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   BookCard,
+  BookGrid,
   Button,
   EmptyState,
   ErrorState,
@@ -18,6 +19,7 @@ import { FavoritesService } from '../favorites.service';
     RouterLink,
     TranslocoPipe,
     BookCard,
+    BookGrid,
     Button,
     EmptyState,
     ErrorState,
