@@ -121,7 +121,7 @@
     "originalDescriptionIn": "Original summary in {{language}} (Open Library)",
     "buy": {
       "title": "Find this book in a bookshop",
-      "otherLanguage": "We only found an edition in {{language}}.",
+      "otherLanguage": "This edition is in {{language}}.",
       "edition": "Edition found:",
       "newTab": "(opens in a new tab)"
     }

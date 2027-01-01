@@ -10,7 +10,7 @@ const HTTP_TIMEOUT_MS = 8_000;
 
 /** Éditeurs courants : les chercher d'abord évite les réimpressions à la demande. */
 const PUBLISHERS: Readonly<Record<string, string>> = {
-  fr: 'gallimard OR folio OR flammarion OR pocket OR points OR "livre de poche" OR "actes sud" OR laffont OR hachette OR larousse OR fayard OR grasset OR seuil OR "albin michel" OR "j\'ai lu" OR archipoche OR "10/18"',
+  fr: 'gallimard OR folio OR flammarion OR pocket OR points OR "livre de poche" OR "actes sud" OR laffont OR hachette OR hatier OR larousse OR fayard OR grasset OR seuil OR "albin michel" OR "j\'ai lu" OR archipoche OR "10/18"',
   en: 'penguin OR vintage OR harpercollins OR bloomsbury OR scholastic OR oxford OR picador OR macmillan OR faber OR "random house" OR "simon & schuster" OR hachette OR hodder OR gollancz OR ace OR canongate OR houghton OR wordsworth OR signet OR knopf',
 };
 

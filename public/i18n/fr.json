@@ -121,7 +121,7 @@
     "originalDescriptionIn": "Résumé d’origine en {{language}} (Open Library)",
     "buy": {
       "title": "Trouver ce livre en librairie",
-      "otherLanguage": "Nous n’avons trouvé qu’une édition en {{language}}.",
+      "otherLanguage": "Édition proposée en {{language}}.",
       "edition": "Édition repérée :",
       "newTab": "(nouvel onglet)"
     }
