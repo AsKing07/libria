@@ -54,7 +54,7 @@ export interface BookCardData {
           "
           (click)="toggleSummary()"
         >
-          <lib-icon name="book-open" [size]="20" />
+          <lib-icon name="text" [size]="20" />
         </button>
       }
       @if (book().description; as description) {

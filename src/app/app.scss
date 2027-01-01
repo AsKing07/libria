@@ -18,6 +18,11 @@
   }
 }
 
+/* Cible du lien d'évitement, pas un élément à activer : pas de contour autour de toute la page. */
+main:focus {
+  outline: none;
+}
+
 .top {
   display: flex;
   align-items: center;
@@ -178,5 +183,15 @@ main {
       padding: var(--space-3) 0;
       font-size: var(--text-xs);
     }
+  }
+}
+
+// Page plein écran (lecteur) : elle occupe toute la fenêtre et gère ses propres marges.
+:host(.immersive) {
+  padding: 0;
+
+  main {
+    max-width: none;
+    padding: 0;
   }
 }

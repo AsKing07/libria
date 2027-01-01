@@ -204,6 +204,7 @@ Objectif du sprint : *un visiteur crée un compte, cherche un livre, ouvre sa fi
 | `npm run test:ci` | Tests unitaires, une seule passe (comme la CI) |
 | `npm run build` | Build de production dans `dist/libria/browser` |
 | `npm run e2e` | Tests de bout en bout (la première fois : `npx playwright install chromium`) |
+| `npm run index:gutenberg` | Régénère l’index des livres lisibles (une fois par an environ)   |
 | `npm run db:types` | Régénère les types de la base après une migration (la première fois : `npx supabase login`) |
 
 ### Équipe et Product Owners
@@ -220,6 +221,14 @@ Objectif du sprint : *un visiteur crée un compte, cherche un livre, ouvre sa fi
 - Projet Supabase **Libria**, organisation **BSchool Charbel**.
 - Tables du sprint 1 : `profiles`, `books`, `favorites`. Le modèle complet et les tables à venir : [docs/modele-donnees.md](docs/modele-donnees.md).
 - Ajouter une table : nouveau fichier `supabase/migrations/AAAAMMJJHHMMSS_description.sql`, appliqué dans Supabase (SQL Editor → coller → Run), puis `npm run db:types`. On ne modifie jamais une migration déjà appliquée.
+
+### Lecteur d'ebooks (LIB-23)
+
+- Les textes viennent de [Project Gutenberg](https://www.gutenberg.org) (français et anglais, libres de droits en France). `public/gutenberg/index` dit quel texte correspond à quel livre ; il se régénère avec `npm run index:gutenberg` et ne se modifie pas à la main.
+- Gutenberg n'autorise pas les appels directs depuis un autre site : `/gutenberg/<n°>.epub` passe par une réécriture, dans `vercel.json` en ligne et `proxy.conf.json` en local. Les deux doivent rester identiques.
+- Tout ce qui touche à epub.js est dans `features/lecture/reader-page/epub-engine.ts`. Sa version est figée : toute mise à jour se teste à la main (reprise, taille du texte, rotation).
+- La position et les réglages restent sur l'appareil (`localStorage`). La synchronisation entre appareils est LIB-26.
+- La mention « Project Gutenberg » et le lien vers sa licence sont obligatoires : ne pas les retirer.
 
 ### Mode hors connexion
 

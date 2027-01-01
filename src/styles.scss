@@ -10,6 +10,7 @@
   --ink: #17171a; // texte principal
   --ink-soft: #4e4e55; // texte secondaire (contraste AA sur --surface et --paper)
   --line: #dcdcd6; // séparateurs, contours
+  --veil: rgb(0 0 0 / 45%); // derrière un panneau ouvert (<dialog>)
 
   // Action : la seule couleur de ce qui se clique
   --action: #3b2fd9;
@@ -67,6 +68,24 @@
   --content-narrow: 46rem; // texte : fiche livre, lecture, profil, pages simples
   --content-form: 30rem; // formulaires courts : inscription, connexion
   --nav-height: 4.5rem;
+}
+
+// Lecture de nuit : mêmes noms, autres valeurs. À poser sur la page du lecteur, pas sur toute l'appli.
+.theme-night {
+  color-scheme: dark;
+  --paper: #17171a;
+  --surface: #202024;
+  --surface-sunk: #2c2c32;
+  --ink: #e8e8e3;
+  --ink-soft: #b4b4bb;
+  --line: #3a3a42;
+  --action: #b3adff;
+  --action-hover: #cbc7ff;
+  --action-soft: #2f2b57;
+  --on-action: #17171a;
+  --mark-mine: #7a3350;
+  --danger: #ffb0a8;
+  --danger-soft: #3d1f1d;
 }
 
 *,

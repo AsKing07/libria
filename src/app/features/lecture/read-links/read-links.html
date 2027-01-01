@@ -1,0 +1,71 @@
+@if (found.isLoading() && book().gutenbergIds.length) {
+  <!-- Seulement si un texte est attendu : un bouton qui disparaît décalerait les suivants. -->
+  <button libButton type="button" [loading]="true" disabled>
+    {{ 'bookDetail.actions.read' | transloco }}
+  </button>
+} @else if (found.value(); as readable) {
+  @if (texts().length === 1) {
+    @let text = texts()[0];
+    <a libButton [routerLink]="['/livre', book().sourceId, 'lire', text.id]">
+      <lib-icon name="book-open" [size]="18" />
+      @if (text.percent > 0) {
+        {{ 'reader.links.resume' | transloco: { percent: text.percent } }}
+      } @else {
+        {{ 'bookDetail.actions.read' | transloco }}
+      }
+    </a>
+    @if (text.volume > 0) {
+      <p class="note">{{ 'reader.links.onlyVolume' | transloco: { volume: text.volume } }}</p>
+      @if (onOpenLibrary()) {
+        <ng-container
+          [ngTemplateOutlet]="openLibrary"
+          [ngTemplateOutletContext]="{ second: true }"
+        />
+      }
+    }
+  } @else {
+    <details>
+      <summary>
+        <lib-icon name="book-open" [size]="18" />
+        {{ 'reader.links.chooseVolume' | transloco: { count: texts().length } }}
+      </summary>
+      <ul>
+        @for (text of texts(); track text.id) {
+          <li>
+            <a [routerLink]="['/livre', book().sourceId, 'lire', text.id]">
+              <span [attr.lang]="readable.locale">{{ text.title }}</span>
+              @if (text.percent > 0) {
+                <span class="num">{{ 'reader.percent' | transloco: { value: text.percent } }}</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </details>
+  }
+  @if (readable.locale !== language.locale()) {
+    <p class="note">
+      {{ 'reader.links.otherLanguage' | transloco: { language: languageName(readable.locale) } }}
+    </p>
+  }
+} @else if (onOpenLibrary()) {
+  <ng-container [ngTemplateOutlet]="openLibrary" [ngTemplateOutletContext]="{ second: false }" />
+}
+
+<ng-template #openLibrary let-second="second">
+  @let ebook = book().formats.ebook === 'available';
+  <a
+    libButton
+    [variant]="ebook && !second ? 'primary' : 'secondary'"
+    [href]="openLibraryUrl()"
+    target="_blank"
+    rel="noopener"
+  >
+    <lib-icon name="book-open" [size]="18" />
+    {{ (ebook ? 'bookDetail.actions.read' : 'bookDetail.actions.preview') | transloco }}
+    <span class="external">
+      {{ 'bookDetail.actions.onOpenLibrary' | transloco }}
+      <lib-icon name="external-link" [size]="14" />
+    </span>
+  </a>
+</ng-template>

@@ -120,6 +120,8 @@ describe('BookDescriptionService', () => {
     publishedYear: 1954,
     pageCount: null,
     formats: { ebook: 'unverified', audiobook: 'unverified', preview: 'unverified' },
+    authorAliases: [],
+    gutenbergIds: [],
   });
   const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 

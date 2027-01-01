@@ -2,5 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist/libria/browser",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/gutenberg/:id(\\d{1,6})-texte.epub",
+      "destination": "https://www.gutenberg.org/cache/epub/:id/pg:id.epub"
+    },
+    {
+      "source": "/gutenberg/:id(\\d{1,6}).epub",
+      "destination": "https://www.gutenberg.org/cache/epub/:id/pg:id-images-3.epub"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

@@ -195,6 +195,7 @@ Chaque état existe en paire : la couleur forte pour le texte et l'icône, la ve
 - **Encre** (`--ink`) : texte principal.
 - **Encre douce** (`--ink-soft`) : texte secondaire, méta, icônes d'état vide, onglets inactifs (contraste AA sur papier et sur blanc).
 - **Trait** (`--line`) : séparateurs et contours.
+- **Voile** (`--veil`) : fond assombri derrière un panneau ouvert (`<dialog>`).
 
 ### Named Rules
 **La règle « la couleur signifie ».** Avant de colorer quelque chose, dire à voix haute ce que la couleur signifie. Bleu-violet = cliquable. Lime = autres lecteurs. Rose = moi. Rouge / vert / ambre = état. Si la réponse est « c'est plus joli », pas de couleur : on reste en encre, encre douce, papier et blanc.
@@ -292,6 +293,7 @@ Tous les composants partagés sont dans `src/app/shared/ui/` et s'importent depu
 - **Surlignage** (`libMark`) : une trace de lecteur dans un texte. `<mark libMark>autres</mark>` / `<mark libMark owner="mine">moi</mark>`
 - **Trace de lecture** (`lib-trace-card`) : un passage surligné + ses lecteurs + le livre. `<lib-trace-card [readers]="r" readersLabel="…" book="…">« … <mark libMark>…</mark> »</lib-trace-card>`
 - **Pile de lecteurs** (`lib-reader-stack`) : avatars superposés + phrase de compte. `<lib-reader-stack [readers]="r" label="@lina et 212 lecteurs" />`
+- **Lecture (LIB-23)** — `lib-read-links` (dans `features/lecture`) : boutons « Lire » ou « Reprendre » de la fiche. Le lecteur est une page plein écran : la route porte `data: { immersive: true }`, qui masque l'en-tête et les onglets. Le mode sombre est la classe globale `.theme-night`, qui redéfinit les variables de couleur ; les composants partagés suivent sans changement.
 - **Favoris (LIB-27)** — `lib-favorite-button` (dans `features/favoris`, pas dans `shared/ui`) : la page le place dans l'emplacement `actions` de la carte, `<lib-favorite-button actions [book]="b" />`. Le bouton secondaire ajoute le livre et le bouton principal le retire. Le texte et `aria-pressed` indiquent l’état. Le titre reste un lien indépendant. Sur la fiche, le même bouton. Exemple interactif dans les cartes de `/design`.
 - **En-tête de page** (`lib-page-header`) : le `h1` de l'écran, retour optionnel, actions. `<lib-page-header title="Mes favoris" [back]="['/']" backLabel="Retour" />`
 - **Icône** (`lib-icon`) : une icône Lucide ; seule, elle reçoit un `label`. `<lib-icon name="heart" [size]="16" />`
@@ -341,7 +343,7 @@ Libria est une PWA. Chaque écran qui charge des données prévoit ses quatre é
 - **Do** réserver le bleu-violet (`--action`) à ce qui se clique, le lime (`--mark-others`) aux traces des autres lecteurs, le rose (`--mark-mine`) à mes traces.
 - **Do** mettre un seul bouton `primary` par écran ; les autres actions en `secondary` ou `ghost`.
 - **Do** donner au moins 44 px (`--tap`) à toute cible tactile.
-- **Do** utiliser Figtree pour l'interface et Source Serif 4 uniquement pour le texte des livres.
+- **Do** utiliser Figtree pour l'interface et Source Serif 4 uniquement pour le texte des livres. Exception : dans le lecteur d'ebooks, les polices de l'application n'entrent pas dans l'iframe du livre ; le texte prend le repli Georgia, serif.
 - **Do** passer par les composants de `shared/ui` avant d'écrire du style, et ajouter tout nouveau composant partagé sur `/design`.
 - **Do** prévoir les états chargement, vide, erreur et hors connexion de chaque écran.
 - **Do** tester chaque écran en FR et en EN et laisser les libellés prendre la place dont ils ont besoin.

@@ -18,6 +18,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/catalogue/book-detail/book-detail-page'),
   },
   {
+    // LIB-23 : :id est l'œuvre Open Library, :texte le numéro du texte chez Project Gutenberg.
+    path: 'livre/:id/lire/:texte',
+    canMatch: [featureGuard('reading')],
+    loadComponent: () => import('./features/lecture/reader-page/reader-page'),
+    data: { immersive: true },
+  },
+  {
     path: 'inscription',
     canMatch: [guestGuard],
     loadComponent: () => import('./features/auth/signup/signup-page'),

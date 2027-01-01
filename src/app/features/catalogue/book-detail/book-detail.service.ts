@@ -153,6 +153,18 @@ export function formatsFromSearch(doc: unknown): BookFormats | null {
   return { ebook, audiobook: 'unverified', preview };
 }
 
+/** Ce que la recherche sait pour retrouver le texte libre de droits (LIB-23). */
+export function readingHints(doc: unknown): Pick<BookDetail, 'authorAliases' | 'gutenbergIds'> {
+  if (!isRecord(doc)) return { authorAliases: [], gutenbergIds: [] };
+  return {
+    authorAliases: [
+      ...readStringArray(doc['author_name']),
+      ...readStringArray(doc['author_alternative_name']),
+    ],
+    gutenbergIds: readStringArray(doc['id_project_gutenberg']).filter((id) => /^\d+$/.test(id)),
+  };
+}
+
 /** Année de première publication d'après la recherche (plus fiable que first_publish_date du Work). */
 export function searchPublishedYear(doc: unknown): number | null {
   if (!isRecord(doc)) return null;
@@ -260,6 +272,7 @@ export class BookDetailService {
       publishedYear,
       pageCount,
       formats: formatsFromSearch(search) ?? determineFormats(editions),
+      ...readingHints(search),
     };
   }
 
@@ -319,7 +332,7 @@ export class BookDetailService {
     const query = encodeURIComponent(`key:/works/${workId}`);
     try {
       const value = await this.getJson(
-        `https://openlibrary.org/search.json?q=${query}&fields=first_publish_year,ebook_access,has_fulltext&limit=1`,
+        `https://openlibrary.org/search.json?q=${query}&fields=first_publish_year,ebook_access,has_fulltext,author_name,author_alternative_name,id_project_gutenberg&limit=1`,
       );
       return firstSearchDoc(value);
     } catch {

@@ -43,37 +43,7 @@
             role="group"
             [attr.aria-label]="'bookDetail.actions.label' | transloco"
           >
-            @if (detail.formats.ebook === 'available') {
-              <a
-                libButton
-                variant="primary"
-                [href]="readUrl(detail)"
-                target="_blank"
-                rel="noopener"
-              >
-                <lib-icon name="book-open" [size]="18" />
-                {{ 'bookDetail.actions.read' | transloco }}
-                <span class="external">
-                  {{ 'bookDetail.actions.onOpenLibrary' | transloco }}
-                  <lib-icon name="external-link" [size]="14" />
-                </span>
-              </a>
-            } @else if (detail.formats.preview === 'available') {
-              <a
-                libButton
-                variant="secondary"
-                [href]="readUrl(detail)"
-                target="_blank"
-                rel="noopener"
-              >
-                <lib-icon name="book-open" [size]="18" />
-                {{ 'bookDetail.actions.preview' | transloco }}
-                <span class="external">
-                  {{ 'bookDetail.actions.onOpenLibrary' | transloco }}
-                  <lib-icon name="external-link" [size]="14" />
-                </span>
-              </a>
-            }
+            <lib-read-links #reading [book]="detail" />
             <lib-favorite-button [book]="detail" />
             <button libButton variant="secondary" type="button" disabled>
               <lib-icon name="library" [size]="18" />
@@ -104,7 +74,9 @@
             <ul>
               <li>
                 <span>{{ 'bookDetail.formats.ebook' | transloco }}</span>
-                <strong>{{ formatKey(detail.formats.ebook) | transloco }}</strong>
+                <strong>{{
+                  formatKey(reading.available() ? 'available' : detail.formats.ebook) | transloco
+                }}</strong>
               </li>
               <li>
                 <span>{{ 'bookDetail.formats.audiobook' | transloco }}</span>
