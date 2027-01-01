@@ -16,8 +16,12 @@ const CATALOGUE = 'https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz'
 const DOSSIER = 'public/gutenberg/index';
 // France : 70 ans après l'année de la mort du dernier auteur, traducteur ou illustrateur.
 const DERNIERE_ANNEE = new Date().getFullYear() - 71;
-const AUTRE_TEXTE =
-  /\b(pi[eè]ce|op[eé]ra|libretto|drama|play in|retold|adapted|adaptation|abridged|abr[eé]g[eé]|for children|simplified|words of one syllable)\b/i;
+// Ces mots désignent une adaptation où qu'ils soient ; les suivants seulement dans le sous-titre
+// (« Michel Strogoff: Pièce à grand spectacle », mais pas « Le Fantôme de l'Opéra »).
+const ADAPTATION =
+  /\b(libretto|retold|adapted|abridged|simplified|words of one syllable)\b|\babr[eé]g[eé]/i;
+const SOUS_TITRE_ADAPTATION =
+  /[:;(\n].*\b(pi[eè]ce|op[eé]ra|drama|play in|adaptation|for children)\b/is;
 
 /** Lecteur CSV : guillemets doublés et retours à la ligne dans les champs. */
 function lireCsv(texte) {
@@ -46,6 +50,12 @@ function lireCsv(texte) {
   return lignes;
 }
 
+/** Nom de famille puis initiale du prénom (« hugo|v »), qui change moins que lui d'une langue à l'autre. */
+function nomCourt(personne) {
+  const [famille, prenom = ''] = personne.split(',').map(normalizeText);
+  return /^[a-z]/.test(prenom) ? `${famille}|${prenom[0]}` : famille;
+}
+
 /** « Hugo, Victor, 1802-1885; Hapgood, Isabel Florence, 1850-1928 [Translator] » */
 function lirePersonnes(champ) {
   return champ
@@ -53,7 +63,7 @@ function lirePersonnes(champ) {
     .map((personne) => personne.trim())
     .filter(Boolean)
     .map((personne) => ({
-      nom: normalizeText(personne.split(',')[0]),
+      nom: nomCourt(personne),
       role: /\[.+\]/.test(personne),
       // Avant notre ère : domaine public. Date inconnue : on ne propose pas le texte.
       mort: /BCE/.test(personne)
@@ -61,6 +71,8 @@ function lirePersonnes(champ) {
         : Number(/\d{3,4}\??\s*-\s*(\d{3,4})/.exec(personne)?.[1] ?? NaN),
     }));
 }
+
+const estAdaptation = (titre) => ADAPTATION.test(titre) || SOUS_TITRE_ADAPTATION.test(titre);
 
 const local = process.argv[2];
 let octets;
@@ -78,7 +90,7 @@ if (entete.slice(0, 6).join() !== 'Text#,Type,Issued,Title,Language,Authors') {
 const fichiers = new Map();
 let gardes = 0;
 for (const [id, type, , titre, langue, auteurs] of lignes) {
-  if (type !== 'Text' || (langue !== 'fr' && langue !== 'en') || AUTRE_TEXTE.test(titre)) continue;
+  if (type !== 'Text' || (langue !== 'fr' && langue !== 'en') || estAdaptation(titre)) continue;
   const personnes = lirePersonnes(auteurs);
   if (!personnes.length || !personnes.every((personne) => personne.mort <= DERNIERE_ANNEE))
     continue;

@@ -38,14 +38,15 @@ describe('chapitre piégé', () => {
   it('retire les gestionnaires et les adresses « javascript: »', () => {
     const { doc } = render(
       page(
-        '<meta http-equiv="refresh" content="0;url=https://exemple.test"/>',
+        '<meta http-equiv="refresh" content="0;url=https://exemple.test"/><meta HTTP-EQUIV="refresh" content="0;url=https://exemple.test"/>',
         '<img src="a.png" onerror="alert(1)"/><a href=" javascript:alert(1)">x</a><a href="ch2.xhtml">y</a>',
       ),
     );
     expect(doc.querySelector('img')?.hasAttribute('onerror')).toBe(false);
     const links = [...doc.querySelectorAll('a')].map((link) => link.getAttribute('href'));
     expect(links).toEqual([null, 'ch2.xhtml']);
-    expect(doc.querySelector('meta[http-equiv="refresh"]')).toBeNull();
+    // Seule reste la politique de sécurité ajoutée par le lecteur.
+    expect(doc.querySelectorAll('meta')).toHaveLength(1);
   });
 
   it('place la politique de sécurité avant tout le reste', () => {

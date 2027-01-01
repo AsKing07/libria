@@ -48,11 +48,12 @@ h1 {
   color: var(--action);
   cursor: pointer;
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--action-soft);
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
     color: var(--ink-soft);
     cursor: default;
     opacity: 0.45;
@@ -107,6 +108,10 @@ progress {
   }
 }
 
+.where {
+  min-height: 1lh;
+}
+
 .chapter {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -120,7 +125,10 @@ progress {
 }
 
 .source :is(a, button) {
-  padding: var(--space-1) 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
   border: 0;
   background: none;
   color: var(--action);

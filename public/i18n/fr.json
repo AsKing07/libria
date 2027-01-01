@@ -18,7 +18,7 @@
     "skipToContent": "Aller au contenu"
   },
   "offline": {
-    "banner": "Vous êtes hors connexion. Le dernier livre ouvert reste lisible ; la recherche et le partage demandent une connexion."
+    "banner": "Vous êtes hors connexion. La recherche, les fiches et le partage demandent une connexion."
   },
   "catalogue": {
     "title": "Que lisez-vous aujourd’hui ?",
@@ -188,6 +188,8 @@
     "previous": "Page précédente",
     "next": "Page suivante",
     "close": "Fermer",
+    "page": "Page {{page}} sur {{total}}",
+    "percent": "{{value}} %",
     "fontSize": "Taille du texte",
     "smaller": "Réduire le texte",
     "bigger": "Agrandir le texte",
@@ -200,7 +202,7 @@
     "errors": {
       "network": "Impossible de charger le livre. Vérifiez votre connexion et réessayez.",
       "unavailable": "Ce texte n’est pas disponible pour le moment.",
-      "unreadable": "Ce livre n’a pas pu s’ouvrir. Un nouvel essai repartira du début."
+      "unreadable": "Ce livre n’a pas pu s’ouvrir. Réessayez."
     },
     "about": {
       "title": "À propos de ce texte",
@@ -211,7 +213,7 @@
     },
     "links": {
       "resume": "Reprendre à {{percent}} %",
-      "chooseVolume": "Lire ({{count}} parties)",
+      "chooseVolume": "Lire ({{count}} textes)",
       "onlyVolume": "Seul le tome {{volume}} est disponible.",
       "otherLanguage": "Texte disponible en {{language}} seulement."
     }

@@ -18,8 +18,6 @@ describe('position de lecture', () => {
     store.savePosition(1342, position);
     expect(store.position(1342)).toEqual(position);
     expect(store.position(14155)).toBeNull();
-    store.forgetPosition(1342);
-    expect(store.position(1342)).toBeNull();
   });
 
   it('ignore une position abîmée', () => {

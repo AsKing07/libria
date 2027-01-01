@@ -2,7 +2,9 @@
   <a class="round" [routerLink]="['/livre', id()]">
     <lib-icon name="arrow-left" [label]="'reader.back' | transloco" />
   </a>
-  <h1>{{ engine()?.title || ('reader.title' | transloco) }}</h1>
+  <h1 [attr.lang]="engine()?.title ? engine()?.language || null : null">
+    {{ engine()?.title || ('reader.title' | transloco) }}
+  </h1>
   <button
     class="round"
     type="button"
@@ -61,18 +63,27 @@
   <button
     class="round"
     type="button"
-    [disabled]="!location() || location()?.atStart"
+    [attr.aria-disabled]="!engine() || location()?.atStart ? 'true' : null"
     (click)="previous()"
   >
     <lib-icon name="chevron-left" [size]="24" [label]="'reader.previous' | transloco" />
   </button>
   <div class="progress">
-    @if (location(); as current) {
-      <p>
-        <span class="chapter" role="status">{{ current.chapter?.label }}</span>
-        <span class="num">{{ percent() }} %</span>
-      </p>
-    }
+    <!-- Ligne toujours présente : l'ajouter à l'ouverture obligerait à refaire la mise en page. -->
+    <p class="where">
+      @if (location(); as current) {
+        <span class="chapter" [attr.lang]="engine()?.language || null">{{
+          current.chapter?.label
+        }}</span>
+        <span class="num">{{ 'reader.percent' | transloco: { value: percent() } }}</span>
+      }
+    </p>
+    <!-- Le pourcentage bouge peu : c'est la page du chapitre qui dit que la page a tourné. -->
+    <p class="sr-only" role="status">
+      @if (location(); as current) {
+        {{ 'reader.page' | transloco: { page: current.page, total: current.pages } }}
+      }
+    </p>
     <!-- La source reste visible : Project Gutenberg interdit de présenter ses textes comme les nôtres. -->
     <p class="source">
       <a [href]="gutenbergUrl()" target="_blank" rel="noopener noreferrer">Project Gutenberg</a>
@@ -82,7 +93,7 @@
   <button
     class="round"
     type="button"
-    [disabled]="!location() || location()?.atEnd"
+    [attr.aria-disabled]="!engine() || location()?.atEnd ? 'true' : null"
     (click)="next()"
   >
     <lib-icon name="chevron-right" [size]="24" [label]="'reader.next' | transloco" />
@@ -99,7 +110,7 @@
         <lib-icon name="x" [label]="'reader.close' | transloco" />
       </button>
     </div>
-    <ol class="chapters">
+    <ol class="chapters" [attr.lang]="engine()?.language || null">
       @for (chapter of engine()?.chapters; track $index) {
         <li>
           <button
@@ -130,16 +141,16 @@
         <button
           class="round"
           type="button"
-          [disabled]="prefs().fontSize <= sizes.min"
+          [attr.aria-disabled]="prefs().fontSize <= sizes.min ? 'true' : null"
           (click)="resizeText(-1)"
         >
           <lib-icon name="minus" [label]="'reader.smaller' | transloco" />
         </button>
-        <output class="num">{{ prefs().fontSize }} %</output>
+        <output class="num">{{ 'reader.percent' | transloco: { value: prefs().fontSize } }}</output>
         <button
           class="round"
           type="button"
-          [disabled]="prefs().fontSize >= sizes.max"
+          [attr.aria-disabled]="prefs().fontSize >= sizes.max ? 'true' : null"
           (click)="resizeText(1)"
         >
           <lib-icon name="plus" [label]="'reader.bigger' | transloco" />

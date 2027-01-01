@@ -26,6 +26,7 @@ describe('EpubFileService', () => {
           delete: (url: string) => Promise.resolve(kept.delete(url)),
           put: (url: string, response: Response) => Promise.resolve(void kept.set(url, response)),
         }),
+      delete: () => Promise.resolve(void kept.clear()),
     });
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -51,6 +52,14 @@ describe('EpubFileService', () => {
     await expect(service.load(1, signal, () => undefined)).rejects.toMatchObject({
       kind: 'network',
     });
+  });
+
+  it('retélécharge un livre oublié parce qu’il était illisible', async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(new Response(epub())));
+    await service.load(1, signal, () => undefined);
+    await service.forget();
+    await service.load(1, signal, () => undefined);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('prend la version sans illustrations quand le livre est trop lourd', async () => {

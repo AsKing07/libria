@@ -8,15 +8,15 @@ Projet Angular · M2 · B-School Coding Factory · Sprint 1 du 10 au **18 décem
 
 ## Les documents du projet
 
-| Document                                                                                              | Lien                                                                                                    |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Fiche projet (1 page, celle rendue au prof)                                                           | [docs/fiche-projet.pdf](docs/fiche-projet.pdf)                                                          |
-| **Fiche projet complète** (niveaux d’accès, valeur des fonctionnalités, versions, Definition of Done) | [docs/fiche-projet-complete.pdf](docs/fiche-projet-complete.pdf)                                        |
-| **Modèle de données** (diagramme, tables par sprint, règles)                                          | [docs/modele-donnees.md](docs/modele-donnees.md)                                                        |
-| **Design** (couleurs, typo, composants, règles)                                                       | [DESIGN.md](DESIGN.md) · page http://localhost:4200/design en local                                     |
-| Règles de travail (branches, commits, PR, tests)                                                      | [CONTRIBUTING.md](CONTRIBUTING.md)                                                                      |
-| Tableau Jira (stories, sprints)                                                                       | [bschool.atlassian.net · projet LIB](https://bschool.atlassian.net/jira/software/projects/LIB/boards/6) |
-| Dashboard de l’équipe                                                                                 | [Libria · Tableau Scrum](https://claude.ai/artifact/CwBifRD4fKi5gAGzyWwUG4)                             |
+| Document | Lien |
+|---|---|
+| Fiche projet (1 page, celle rendue au prof) | [docs/fiche-projet.pdf](docs/fiche-projet.pdf) |
+| **Fiche projet complète** (niveaux d’accès, valeur des fonctionnalités, versions, Definition of Done) | [docs/fiche-projet-complete.pdf](docs/fiche-projet-complete.pdf) |
+| **Modèle de données** (diagramme, tables par sprint, règles) | [docs/modele-donnees.md](docs/modele-donnees.md) |
+| **Design** (couleurs, typo, composants, règles) | [DESIGN.md](DESIGN.md) · page http://localhost:4200/design en local |
+| Règles de travail (branches, commits, PR, tests) | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Tableau Jira (stories, sprints) | [bschool.atlassian.net · projet LIB](https://bschool.atlassian.net/jira/software/projects/LIB/boards/6) |
+| Dashboard de l’équipe | [Libria · Tableau Scrum](https://claude.ai/artifact/CwBifRD4fKi5gAGzyWwUG4) |
 
 ---
 
@@ -95,10 +95,10 @@ Voir le [contrat des favoris](docs/contrat-favoris.md) pour les identifiants et 
 
 **Un seul dépôt, deux parties :**
 
-| Partie | Dossier     | Rôle                                                                                                       |
-| ------ | ----------- | ---------------------------------------------------------------------------------------------------------- |
-| Front  | `src/`      | Application Angular 22 (standalone, signals, control flow), installable (PWA), en français et en anglais   |
-| Back   | `supabase/` | Supabase : base PostgreSQL et règles d’accès (RLS), authentification, temps réel, stockage, Edge Functions |
+| Partie | Dossier | Rôle |
+|---|---|---|
+| Front | `src/` | Application Angular 22 (standalone, signals, control flow), installable (PWA), en français et en anglais |
+| Back | `supabase/` | Supabase : base PostgreSQL et règles d’accès (RLS), authentification, temps réel, stockage, Edge Functions |
 
 **Où mettre ton code :**
 
@@ -167,15 +167,15 @@ Jamais de commit direct sur `main` : la branche est protégée (Pull Request, CI
 
 ### Qui fait quoi au sprint 1
 
-| Story  | Titre                               | Développeur·se | Bloquée par            |
-| ------ | ----------------------------------- | -------------- | ---------------------- |
-| LIB-13 | Socle technique + design system     | Charbel        | —                      |
-| LIB-14 | Inscription                         | Charbel        | LIB-13                 |
-| LIB-15 | Connexion et déconnexion            | Charbel        | LIB-13                 |
-| LIB-18 | Consultation et recherche de livres | Loïc           | LIB-13                 |
-| LIB-19 | Fiche livre                         | Sabine         | LIB-13                 |
-| LIB-20 | Cartes dynamiques du catalogue      | Sabine         | LIB-13, LIB-18         |
-| LIB-27 | Favoris                             | Dandara        | LIB-13, LIB-15, LIB-19 |
+| Story | Titre | Développeur·se | Bloquée par |
+|---|---|---|---|
+| LIB-13 | Socle technique + design system | Charbel | — |
+| LIB-14 | Inscription | Charbel | LIB-13 |
+| LIB-15 | Connexion et déconnexion | Charbel | LIB-13 |
+| LIB-18 | Consultation et recherche de livres | Loïc | LIB-13 |
+| LIB-19 | Fiche livre | Sabine | LIB-13 |
+| LIB-20 | Cartes dynamiques du catalogue | Sabine | LIB-13, LIB-18 |
+| LIB-27 | Favoris | Dandara | LIB-13, LIB-15, LIB-19 |
 
 Jira fait foi : si l’affectation change, c’est le tableau Jira qui compte.
 
@@ -184,11 +184,11 @@ Jira fait foi : si l’affectation change, c’est le tableau Jira qui compte.
 Dans Jira, chaque story affiche dans **Tickets liés** les tickets qu’elle **bloque** et ceux par qui elle **est bloquée**.
 
 - **Avant de commencer** : si un ticket « est bloqué par » n’est pas **Terminé**, parle à son auteur·rice. Souvent, vous pouvez avancer en parallèle en vous mettant d’accord sur l’interface (le service, le modèle de données, la route) et en simulant le reste.
-- **Bloqué en cours de route** (attente d’une réponse, d’une revue, d’un accès) : mets un **drapeau** sur la story (menu « … » → _Ajouter un indicateur_) avec un commentaire qui dit ce qui bloque, et préviens l’équipe. Le drapeau rend la carte orange sur le tableau.
+- **Bloqué en cours de route** (attente d’une réponse, d’une revue, d’un accès) : mets un **drapeau** sur la story (menu « … » → *Ajouter un indicateur*) avec un commentaire qui dit ce qui bloque, et préviens l’équipe. Le drapeau rend la carte orange sur le tableau.
 - **Voir tout ce qui bloque** : recherche Jira `project = LIB AND issueLinkType = "is blocked by" AND statusCategory != Done`.
 - **Ton ticket bloque les autres ?** Il passe en priorité : livre-le d’abord, en petites PR si besoin.
 
-Objectif du sprint : _un visiteur crée un compte, cherche un livre, ouvre sa fiche et le met en favori._
+Objectif du sprint : *un visiteur crée un compte, cherche un livre, ouvre sa fiche et le met en favori.*
 
 ---
 
@@ -196,25 +196,25 @@ Objectif du sprint : _un visiteur crée un compte, cherche un livre, ouvre sa fi
 
 ### Commandes
 
-| Commande                  | Effet                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------- |
-| `npm start`               | Serveur de développement sur http://localhost:4200                                          |
-| `npm run lint`            | ESLint : aucun `any`, standalone, OnPush, control flow                                      |
-| `npm test`                | Tests unitaires Vitest, relancés à chaque modification                                      |
-| `npm run test:ci`         | Tests unitaires, une seule passe (comme la CI)                                              |
-| `npm run build`           | Build de production dans `dist/libria/browser`                                              |
-| `npm run e2e`             | Tests de bout en bout (la première fois : `npx playwright install chromium`)                |
-| `npm run index:gutenberg` | Régénère `public/gutenberg/index` (livres lisibles dans Libria), une fois par an environ    |
-| `npm run db:types`        | Régénère les types de la base après une migration (la première fois : `npx supabase login`) |
+| Commande | Effet |
+|---|---|
+| `npm start` | Serveur de développement sur http://localhost:4200 |
+| `npm run lint` | ESLint : aucun `any`, standalone, OnPush, control flow |
+| `npm test` | Tests unitaires Vitest, relancés à chaque modification |
+| `npm run test:ci` | Tests unitaires, une seule passe (comme la CI) |
+| `npm run build` | Build de production dans `dist/libria/browser` |
+| `npm run e2e` | Tests de bout en bout (la première fois : `npx playwright install chromium`) |
+| `npm run index:gutenberg` | Régénère l’index des livres lisibles (une fois par an environ)   |
+| `npm run db:types` | Régénère les types de la base après une migration (la première fois : `npx supabase login`) |
 
 ### Équipe et Product Owners
 
-| Membre              | Product Owner de                                        |
-| ------------------- | ------------------------------------------------------- |
-| SONON Charbel       | Socle & comptes, Annotations, Abonnement                |
-| BAOUZ Sabine        | Catalogue & cartes, Découverte, Événements              |
+| Membre | Product Owner de |
+|---|---|
+| SONON Charbel | Socle & comptes, Annotations, Abonnement |
+| BAOUZ Sabine | Catalogue & cartes, Découverte, Événements |
 | SOUZA GOMES Dandara | Lecture & écoute, Salons de lecture, Engagement (bonus) |
-| MABOMESI Loïc Vanel | Ma bibliothèque, Communautés, Quiz & classements        |
+| MABOMESI Loïc Vanel | Ma bibliothèque, Communautés, Quiz & classements |
 
 ### Base de données
 
@@ -251,19 +251,19 @@ Front sur **Vercel**, relié au dépôt :
 
 ### Problèmes fréquents
 
-| Symptôme                                             | Solution                                                                                                            |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `The Angular CLI requires a minimum Node.js version` | Node trop ancien : refais l’étape 2, puis ouvre un **nouveau** terminal.                                            |
-| `[env] SUPABASE_URL ou SUPABASE_ANON_KEY manquant`   | Le fichier `.env` manque ou est vide : refais l’étape 4.                                                            |
-| `Cannot find module './environment.generated'`       | Lance la commande via `npm` (`npm start`, `npm test`…) et non `ng` directement : c’est `npm` qui génère ce fichier. |
-| Erreur de lint `Unexpected any`                      | Remplace `any` par un vrai type, ou par `unknown` puis une garde de type.                                           |
-| `git push` refusé sur `main`                         | Normal : `main` est protégée. Pousse ta branche `feature/…` et ouvre une PR.                                        |
-| Les traductions affichent la clé (`catalogue.title`) | La clé manque dans `public/i18n/fr.json` ou `en.json`.                                                              |
+| Symptôme | Solution |
+|---|---|
+| `The Angular CLI requires a minimum Node.js version` | Node trop ancien : refais l’étape 2, puis ouvre un **nouveau** terminal. |
+| `[env] SUPABASE_URL ou SUPABASE_ANON_KEY manquant` | Le fichier `.env` manque ou est vide : refais l’étape 4. |
+| `Cannot find module './environment.generated'` | Lance la commande via `npm` (`npm start`, `npm test`…) et non `ng` directement : c’est `npm` qui génère ce fichier. |
+| Erreur de lint `Unexpected any` | Remplace `any` par un vrai type, ou par `unknown` puis une garde de type. |
+| `git push` refusé sur `main` | Normal : `main` est protégée. Pousse ta branche `feature/…` et ouvre une PR. |
+| Les traductions affichent la clé (`catalogue.title`) | La clé manque dans `public/i18n/fr.json` ou `en.json`. |
 
 ## Versions
 
 Une version par sprint, taguée sur `main` à la revue de sprint.
 
-| Version | Sprint                | Date         | Contenu | En ligne |
-| ------- | --------------------- | ------------ | ------- | -------- |
-| v0.1.0  | Sprint 1 · Fondations | 18 déc. 2026 | à venir | —        |
+| Version | Sprint | Date | Contenu | En ligne |
+|---|---|---|---|---|
+| v0.1.0 | Sprint 1 · Fondations | 18 déc. 2026 | à venir | — |

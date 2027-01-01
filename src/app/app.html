@@ -1,4 +1,7 @@
-<a class="skip" href="#contenu">{{ 'app.skipToContent' | transloco }}</a>
+<!-- Sans preventDefault, « #contenu » partirait de <base href="/"> et renverrait à l'accueil. -->
+<a class="skip" href="#contenu" (click)="$event.preventDefault(); contenu.focus()">{{
+  'app.skipToContent' | transloco
+}}</a>
 @if (!immersive()) {
   <lib-offline-banner />
   <header class="top">
@@ -50,7 +53,7 @@
     </div>
   </header>
 }
-<main id="contenu">
+<main #contenu id="contenu" tabindex="-1">
   <router-outlet />
 </main>
 @if (!immersive()) {

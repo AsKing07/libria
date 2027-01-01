@@ -21,6 +21,8 @@ const FORBIDDEN_ELEMENTS = new Set([
   'form',
   'noscript',
   'template',
+  // Une redirection (http-equiv="refresh") remplacerait le livre ; aucune autre ne nous sert.
+  'meta',
 ]);
 const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'to', 'values']);
 // eslint-disable-next-line no-control-regex -- les navigateurs ignorent ces caractères devant « javascript: »
@@ -28,11 +30,7 @@ const ACTIVE_URL = /^[\s\u0000-\u001f]*(?:javascript|vbscript|data:text\/html)/i
 
 const isForbidden = (element: Element): boolean => {
   const name = element.localName.toLowerCase();
-  return (
-    FORBIDDEN_ELEMENTS.has(name) ||
-    (name === 'meta' && element.hasAttribute('http-equiv')) ||
-    (name === 'base' && !element.hasAttribute('href'))
-  );
+  return FORBIDDEN_ELEMENTS.has(name) || (name === 'base' && !element.hasAttribute('href'));
 };
 
 const isActiveAttribute = (attribute: Attr): boolean => {
@@ -88,13 +86,14 @@ export interface ChapterStyle {
   link: string;
 }
 
+/** Georgia, repli de --font-read : les polices de l'application n'entrent pas dans l'iframe. */
 function chapterCss(style: ChapterStyle): string {
   const night = `
     body * { color: inherit !important; background-color: transparent !important; border-color: currentColor !important; }
     img, svg { background: #fff; }`;
   return `
     html { font-size: ${style.fontSize}% !important; color-scheme: ${style.night ? 'dark' : 'light'}; }
-    body { font-family: Georgia, serif; font-size: 1rem !important; line-height: 1.6;
+    body { font-family: Georgia, serif; font-size: 1rem !important; line-height: 1.6; overflow-wrap: break-word;
       background: ${style.paper} !important; color: ${style.ink} !important; }
     ${style.night ? night : ''}
     a[href], a[href] * { color: ${style.link} !important; }

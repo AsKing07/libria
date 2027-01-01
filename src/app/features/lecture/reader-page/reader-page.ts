@@ -3,12 +3,12 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  afterNextRender,
   afterRenderEffect,
   computed,
   inject,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -70,11 +70,21 @@ export default class ReaderPage {
   protected readonly gutenbergUrl = computed(
     () => `https://www.gutenberg.org/ebooks/${this.texte()}`,
   );
-  private readonly abort = new AbortController();
+  /** Annule l'ouverture en cours quand on change de texte ou de page. */
+  private abort = new AbortController();
+  /** Échecs de suite sur ce texte. */
+  private failures = 0;
   private appliedStyle = '';
 
   constructor() {
-    afterNextRender(() => void this.open());
+    // Angular garde cette page quand seul le numéro change dans l'adresse (historique du navigateur).
+    afterRenderEffect(() => {
+      this.texte();
+      untracked(() => {
+        this.failures = 0;
+        void this.open();
+      });
+    });
     // Après l'affichage : les couleurs se lisent sur la page une fois le thème posé.
     afterRenderEffect(() => {
       const engine = this.engine();
@@ -90,6 +100,12 @@ export default class ReaderPage {
   }
 
   protected async open(): Promise<void> {
+    this.abort.abort();
+    this.abort = new AbortController();
+    const signal = this.abort.signal;
+    this.engine()?.destroy();
+    this.engine.set(null);
+    this.location.set(null);
     const id = /^\d{1,6}$/.test(this.texte()) ? Number(this.texte()) : null;
     if (id === null) {
       this.state.set({ type: 'unavailable' });
@@ -97,7 +113,6 @@ export default class ReaderPage {
     }
     this.state.set({ type: 'loading' });
     this.downloaded.set(null);
-    const signal = this.abort.signal;
     try {
       const file = await this.files.load(id, signal, (ratio) =>
         this.downloaded.set(Math.round(ratio * 100)),
@@ -107,8 +122,10 @@ export default class ReaderPage {
       const style = this.style();
       const engine = await EpubEngine.open(this.book().nativeElement, file.data, {
         style,
-        position: this.store.position(id),
+        // Deux échecs de suite : la position est peut-être en cause, on repart du début.
+        position: this.failures < 2 ? this.store.position(id) : null,
         onLocation: (location) => {
+          if (signal.aborted) return;
           this.location.set(location);
           this.store.savePosition(id, location.position);
         },
@@ -122,6 +139,7 @@ export default class ReaderPage {
       this.appliedStyle = JSON.stringify(style);
       this.engine.set(engine);
       this.state.set({ type: 'ready' });
+      this.failures = 0;
     } catch (error) {
       if (signal.aborted) return;
       if (error instanceof EpubFileError) {
@@ -129,8 +147,9 @@ export default class ReaderPage {
         return;
       }
       console.error('[lecture]', error);
-      // La position enregistrée peut être en cause : le prochain essai repartira du début.
-      this.store.forgetPosition(id);
+      this.failures++;
+      await this.files.forget();
+      if (signal.aborted) return;
       this.state.set({ type: 'unreadable' });
     }
   }

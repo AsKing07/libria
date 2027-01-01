@@ -18,6 +18,11 @@
   }
 }
 
+/* Cible du lien d'évitement, pas un élément à activer : pas de contour autour de toute la page. */
+main:focus {
+  outline: none;
+}
+
 .top {
   display: flex;
   align-items: center;

@@ -49,6 +49,15 @@ export class EpubFileService {
     return { data, illustrated: illustrated !== null };
   }
 
+  /** Copie illisible : sans cela, chaque nouvel essai la relirait au lieu de la retélécharger. */
+  async forget(): Promise<void> {
+    try {
+      await caches.delete(CURRENT_BOOK_CACHE);
+    } catch {
+      // Stockage refusé : il n'y avait pas de copie.
+    }
+  }
+
   /** null : fichier absent, trop lourd, ou réponse qui n'est pas un EPUB. */
   private async download(
     url: string,

@@ -343,7 +343,7 @@ Libria est une PWA. Chaque écran qui charge des données prévoit ses quatre é
 - **Do** réserver le bleu-violet (`--action`) à ce qui se clique, le lime (`--mark-others`) aux traces des autres lecteurs, le rose (`--mark-mine`) à mes traces.
 - **Do** mettre un seul bouton `primary` par écran ; les autres actions en `secondary` ou `ghost`.
 - **Do** donner au moins 44 px (`--tap`) à toute cible tactile.
-- **Do** utiliser Figtree pour l'interface et Source Serif 4 uniquement pour le texte des livres.
+- **Do** utiliser Figtree pour l'interface et Source Serif 4 uniquement pour le texte des livres. Exception : dans le lecteur d'ebooks, les polices de l'application n'entrent pas dans l'iframe du livre ; le texte prend le repli Georgia, serif.
 - **Do** passer par les composants de `shared/ui` avant d'écrire du style, et ajouter tout nouveau composant partagé sur `/design`.
 - **Do** prévoir les états chargement, vide, erreur et hors connexion de chaque écran.
 - **Do** tester chaque écran en FR et en EN et laisser les libellés prendre la place dont ils ont besoin.

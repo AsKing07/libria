@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,7 +21,7 @@ import { ReadingStore } from '../reading.store';
  */
 @Component({
   selector: 'lib-read-links',
-  imports: [RouterLink, TranslocoPipe, Button, Icon],
+  imports: [NgTemplateOutlet, RouterLink, TranslocoPipe, Button, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './read-links.html',
   styleUrl: './read-links.scss',
@@ -45,6 +46,11 @@ export class ReadLinks {
       percent: Math.floor(this.store.position(text.id)?.percent ?? 0),
     })),
   );
+  /** Emprunt ou aperçu, connu dès l'affichage de la fiche : inutile d'attendre la recherche. */
+  protected readonly onOpenLibrary = computed(() => {
+    const { ebook, preview } = this.book().formats;
+    return ebook === 'available' || preview === 'available';
+  });
   protected readonly openLibraryUrl = computed(
     () => `https://openlibrary.org/works/${this.book().sourceId}`,
   );

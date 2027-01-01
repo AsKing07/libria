@@ -15,6 +15,7 @@ import {
   normalizeOpenLibraryId,
   normalizePageCount,
   normalizePublishedYear,
+  readingHints,
 } from './book-detail.service';
 
 describe('identifiants Open Library', () => {
@@ -134,6 +135,22 @@ describe('recherche Open Library (année et formats)', () => {
   it('ne conclut rien sans information de disponibilité', () => {
     expect(formatsFromSearch({ first_publish_year: 1970 })).toBeNull();
     expect(formatsFromSearch(undefined)).toBeNull();
+  });
+});
+
+describe('indices pour la lecture (LIB-23)', () => {
+  it('garde les autres noms de l’auteur et les numéros Gutenberg valables', () => {
+    expect(
+      readingHints({
+        author_name: ['Фёдор Достоевский'],
+        author_alternative_name: ['Fyodor Dostoyevsky'],
+        id_project_gutenberg: ['2554', 'abc'],
+      }),
+    ).toEqual({
+      authorAliases: ['Фёдор Достоевский', 'Fyodor Dostoyevsky'],
+      gutenbergIds: ['2554'],
+    });
+    expect(readingHints(undefined)).toEqual({ authorAliases: [], gutenbergIds: [] });
   });
 });
 

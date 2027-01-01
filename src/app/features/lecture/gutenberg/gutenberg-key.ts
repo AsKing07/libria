@@ -4,7 +4,7 @@
  * Node lit ce fichier tel quel, il n'utilise donc que des types effaçables et aucun import.
  */
 
-/** Ligne de l'index : numéro Gutenberg, langue, tome (0 : texte entier), titre, noms des auteurs. */
+/** Ligne de l'index : numéro Gutenberg, langue, tome (0 : texte entier), titre, auteurs (« hugo|v »). */
 export type GutenbergRow = [
   id: number,
   lang: string,
@@ -30,8 +30,20 @@ export function normalizeText(value: string): string {
     .trim();
 }
 
-const VOLUME =
-  /[,.\-— ]*\(?\b(?:tome|volume|vol|partie|part|livre|t)\b\.?\s*([ivxlc]+|\d+|premi[eè]re?|deuxi[eè]me|seconde?|troisi[eè]me|quatri[eè]me)\b.*$/i;
+const NUMBER =
+  '[ivxlc]+|\\d+|premi[eè]re?|deuxi[eè]me|seconde?|troisi[eè]me|quatri[eè]me|cinqui[eè]me|one|two|three|four|five';
+const ORDINAL =
+  'premi[eè]re|premier|deuxi[eè]me|seconde?|troisi[eè]me|quatri[eè]me|cinqui[eè]me|first|second|third|fourth|fifth';
+/** Quatre écritures : « Tome II », « Première partie », « v. 1 » et « (1/3) ». */
+const VOLUME = new RegExp(
+  '[,.\\-—– ]*(?:' +
+    `\\(?\\b(?:tome|volume|vol|partie|part|livre|t)\\b\\.?\\s*(${NUMBER})\\b` +
+    `|\\(?(?<![\\p{L}\\d])(${ORDINAL})\\s+(?:partie|part|volume|tome)\\b(?!\\s+(?:of|de|du|des)\\b)` +
+    '|\\(?\\bv\\.\\s*(\\d+)\\b' +
+    '|\\((\\d+|[ivx]+)\\s*/\\s*(?:\\d+|[ivx]+)\\)' +
+    ').*$',
+  'iu',
+);
 const ORDINALS: Readonly<Record<string, number>> = {
   premier: 1,
   premiere: 1,
@@ -40,6 +52,16 @@ const ORDINALS: Readonly<Record<string, number>> = {
   seconde: 2,
   troisieme: 3,
   quatrieme: 4,
+  cinquieme: 5,
+  first: 1,
+  third: 3,
+  fourth: 4,
+  fifth: 5,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
 };
 const ROMAN: Readonly<Record<string, number>> = { i: 1, v: 5, x: 10, l: 50, c: 100 };
 
@@ -58,7 +80,8 @@ function volumeNumber(raw: string): number {
 /** Numéro du tome écrit dans le titre, 0 si c'est un texte entier. */
 export function titleVolume(title: string): number {
   const match = VOLUME.exec(firstLine(title));
-  return match?.[1] ? volumeNumber(match[1]) : 0;
+  const raw = match?.slice(1).find(Boolean);
+  return raw ? volumeNumber(raw) : 0;
 }
 
 /** Le catalogue met souvent le sous-titre à la ligne. */
@@ -66,11 +89,15 @@ function firstLine(title: string): string {
   return title.trim().split(/\r?\n/)[0] ?? '';
 }
 
+/** Mention finale d'une édition entière : « Tom Sawyer, Complete ». */
+const COMPLETE = /[\s,(—–-]+complete\W*$/i;
+
 /** Titre principal comparable : sans tome, sous-titre ni article de tête. Vide si rien n'est lisible. */
 export function titleKey(title: string): string {
   const main = firstLine(title)
     .replace(VOLUME, '')
-    .split(/\s*[:;([]|,\s+(?:ou|or)\s/i)[0];
+    .replace(COMPLETE, '')
+    .split(/\s*[:;([]|,\s+(?:ou|or)[\s,]/i)[0];
   return normalizeText(main ?? '').replace(/^(?:le|la|les|l|un|une|the|a|an) /, '');
 }
 

@@ -43,9 +43,34 @@ function firstOfEach(
   });
 }
 
+/** Mots qui accompagnent un nom de famille sans être un prénom : « comtesse de Ségur ». */
+const NOT_A_FIRST_NAME =
+  /^(?:de|du|des|d|la|le|von|van|comte|comtesse|marquis|marquise|baron|baronne|madame|mme|mrs|mr|lord|lady|sir|dr|saint)$/;
+
+/**
+ * L'auteur du catalogue (« gray|t ») est-il celui du livre ? Le nom de famille doit y être, et un
+ * autre mot du même nom doit commencer par l'initiale : Thomas Gray n'est pas Edward Thomas.
+ * Le premier nom qui donne un prénom décide : un auteur a parfois des dizaines d'autres graphies.
+ * Le nom de famille seul ne suffit que si aucun ne donne de prénom (« comtesse de Ségur »).
+ */
+function isAuthor(author: string, names: readonly string[]): boolean {
+  const [family = '', initial] = author.split('|');
+  const firstNames = names
+    .filter((name) => ` ${name} `.includes(` ${family} `))
+    .map((name) =>
+      ` ${name} `
+        .replace(` ${family} `, ' ')
+        .split(' ')
+        .filter((word) => word && !NOT_A_FIRST_NAME.test(word)),
+    );
+  if (!firstNames.length) return false;
+  const known = firstNames.find((words) => words.length);
+  return !initial || !known || known.some((word) => word.startsWith(initial));
+}
+
 /**
  * Textes à proposer pour un livre, parmi les lignes qui portent son titre.
- * Le nom de famille de l'auteur doit être reconnu : jamais le titre seul (deux livres peuvent
+ * L'auteur doit être reconnu : jamais le titre seul (deux livres peuvent
  * avoir le même). Plusieurs textes ne sortent que s'ils se complètent : tomes, ou parties que
  * seul leur sous-titre distingue (« Les Contemplations »).
  */
@@ -54,13 +79,11 @@ export function chooseTexts(
   book: { authors: readonly string[]; gutenbergIds: readonly string[] },
   lang: string,
 ): readonly GutenbergText[] {
-  const authors = book.authors.map((name) => ` ${normalizeText(name)} `);
+  const authors = book.authors.map(normalizeText);
   const preferred = new Set(book.gutenbergIds);
   const matching = rows
     .filter(
-      ([, rowLang, , , names]) =>
-        rowLang === lang &&
-        names.some((name) => authors.some((author) => author.includes(` ${name} `))),
+      ([, rowLang, , , names]) => rowLang === lang && names.some((name) => isAuthor(name, authors)),
     )
     // D'abord les numéros connus d'Open Library, puis le plus ancien : c'est l'édition de référence.
     .sort(

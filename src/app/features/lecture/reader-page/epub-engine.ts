@@ -1,5 +1,6 @@
 import type { ReadingPosition } from '../reading.store';
 import { finishChapter, sanitizeChapter, type ChapterStyle } from './epub-chapter';
+import { EpubFileError } from './epub-file.service';
 import { isCfi, readingPercent, swipeDirection, type SwipePoint } from './reading-progress';
 
 /*
@@ -55,6 +56,7 @@ interface EpubContents {
   window: Window;
   range(cfi: string): Range | null;
   cfiFromRange(range: Range): string;
+  cfiFromNode(node: Node): string;
 }
 interface EpubLocation {
   start: {
@@ -74,6 +76,8 @@ interface EpubRendition {
     stage?: { orientationChangeFunc?: EventListener };
   };
   hooks: { content: EpubHook<[EpubContents]> };
+  /** File interne : une tâche y attend la fin des affichages déjà demandés. */
+  q: { enqueue(task: () => void): Promise<unknown> };
   display(target?: string | number): Promise<unknown>;
   next(): Promise<unknown>;
   prev(): Promise<unknown>;
@@ -95,6 +99,9 @@ export interface Chapter {
 export interface PageLocation {
   position: ReadingPosition;
   chapter: Chapter | null;
+  /** Page dans le chapitre, à partir de 1. */
+  page: number;
+  pages: number;
   atStart: boolean;
   atEnd: boolean;
 }
@@ -110,6 +117,7 @@ export interface EngineOptions {
 const DISPLAY_TIMEOUT_MS = 15_000;
 const RELOCATED_TIMEOUT_MS = 1_500;
 const RESIZE_DELAY_MS = 150;
+const SNAP_DELAY_MS = 100;
 
 /** Livre ouvert dans un élément de la page : pagination, sommaire, réglages et position. */
 export class EpubEngine {
@@ -120,6 +128,10 @@ export class EpubEngine {
   private readonly rendition: EpubRendition;
   private readonly chapterSizes: readonly number[];
   private readonly resizeObserver: ResizeObserver;
+  /** Élément propre à ce livre : un livre fermé n'efface pas celui qui le remplace. */
+  private readonly host: HTMLElement;
+  /** Dernière taille appliquée. */
+  private size: { width: number; height: number };
   /**
    * Premier caractère visible de la page choisie par le lecteur. Un changement de taille, de couleurs
    * ou de fenêtre réaffiche ce point sans le déplacer : sinon la position dérive à chaque réglage.
@@ -129,6 +141,7 @@ export class EpubEngine {
   private queue: Promise<void> = Promise.resolve();
   private pending = 0;
   private resizeTimer: ReturnType<typeof setTimeout> | undefined;
+  private snapTimer: ReturnType<typeof setTimeout> | undefined;
   private destroyed = false;
 
   static async open(
@@ -136,7 +149,10 @@ export class EpubEngine {
     data: ArrayBuffer,
     options: EngineOptions,
   ): Promise<EpubEngine> {
-    const epub = (await import('epubjs')) as unknown as EpubModule;
+    // Hors connexion ou après une mise en ligne : le livre n'y est pour rien, on garde sa copie.
+    const epub = (await import('epubjs').catch(() => {
+      throw new EpubFileError('network');
+    })) as unknown as EpubModule;
     const book = epub.default();
     let engine: EpubEngine | null = null;
     try {
@@ -155,9 +171,15 @@ export class EpubEngine {
   private constructor(
     private readonly epub: EpubModule,
     private readonly book: EpubBook,
-    private readonly host: HTMLElement,
+    parent: HTMLElement,
     private readonly options: EngineOptions,
   ) {
+    const host = parent.ownerDocument.createElement('div');
+    host.style.height = '100%';
+    parent.append(host);
+    this.host = host;
+    this.size = { width: host.clientWidth, height: host.clientHeight };
+
     const metadata = book.packaging.metadata;
     this.title = metadata.title?.trim() ?? '';
     this.language = metadata.language?.trim() ?? '';
@@ -174,8 +196,7 @@ export class EpubEngine {
     });
 
     this.rendition = book.renderTo(host, {
-      width: host.clientWidth,
-      height: host.clientHeight,
+      ...this.size,
       flow: 'paginated',
       spread: 'auto',
       minSpreadWidth: 900,
@@ -210,16 +231,14 @@ export class EpubEngine {
 
   /** Ouvre un chapitre du sommaire. Une entrée qui ne mène nulle part laisse la page en place. */
   goTo(href: string): Promise<void> {
-    return this.move(() =>
-      this.book.spine.get(href) ? this.rendition.display(href).catch(() => null) : null,
-    );
+    return this.move(() => (this.book.spine.get(href) ? this.displayOrStay(href) : null));
   }
 
   setStyle(style: ChapterStyle): Promise<void> {
     return this.stay(async () => {
       this.options.style = style;
       this.rendition.clear();
-      await this.rendition.display(this.anchor ?? undefined);
+      await this.displayOrStay(this.anchor ?? undefined);
     });
   }
 
@@ -227,6 +246,7 @@ export class EpubEngine {
     if (this.destroyed) return;
     this.destroyed = true;
     clearTimeout(this.resizeTimer);
+    clearTimeout(this.snapTimer);
     this.resizeObserver.disconnect();
     // epub.js oublie ces deux nettoyages ; les adresses se lisent avant destroy(), qui vide les listes.
     const urls = [
@@ -237,7 +257,36 @@ export class EpubEngine {
     if (orientation) window.removeEventListener('orientationchange', orientation);
     this.book.destroy();
     for (const url of new Set(urls)) if (url) URL.revokeObjectURL(url);
-    this.host.replaceChildren();
+    this.host.remove();
+  }
+
+  /**
+   * Quand un chapitre ne se charge pas, epub.js l'annonce par un évènement mais ne termine jamais
+   * l'affichage : la file resterait bloquée, page blanche. On revient alors à la page précédente.
+   */
+  private async displayOrStay(target: string | undefined): Promise<void> {
+    const previous = this.anchor;
+    let listener: () => void = () => undefined;
+    const failed = new Promise<true>((resolve) => {
+      listener = () => resolve(true);
+    });
+    this.rendition.on('displayerror', listener);
+    try {
+      const shown = this.rendition.display(target).then(
+        () => false,
+        () => true,
+      );
+      if (!(await Promise.race([shown, failed]))) return;
+      console.error('[lecture] chapitre illisible', target);
+      // Ce nouvel appel débloque aussi la file interne d'epub.js.
+      if (previous && previous !== target) {
+        this.anchor = previous;
+        this.keepAnchor = true;
+        await withTimeout(this.rendition.display(previous));
+      }
+    } finally {
+      if (!this.destroyed) this.rendition.off('displayerror', listener);
+    }
   }
 
   /** Affiche la première page, ou reprend à la position enregistrée. */
@@ -252,8 +301,11 @@ export class EpubEngine {
       await this.settle(() => this.rendition.display(chapter?.spineIndex));
       if (chapter) await this.goToFraction(chapter.fraction);
     }
-    this.keepAnchor = false;
     this.resizeObserver.observe(this.host);
+    this.rendition.manager?.container.addEventListener('scroll', () => {
+      clearTimeout(this.snapTimer);
+      this.snapTimer = setTimeout(() => this.snapToPage(), SNAP_DELAY_MS);
+    });
   }
 
   /**
@@ -294,10 +346,7 @@ export class EpubEngine {
     if (!manager || !this.anchor) return;
     const range = this.rendition.getRange(this.anchor)?.cloneRange();
     const node = range?.startContainer;
-    if (!range || node?.nodeType !== Node.TEXT_NODE) return;
-    if (range.startOffset >= (node as Text).length) return;
-    range.setEnd(node, range.startOffset + 1);
-    const box = range.getClientRects()[0];
+    const box = range && node ? anchorBox(range, node) : undefined;
     if (!box) return;
     const { container, layout } = manager;
     const left = Math.floor((box.left + 1) / layout.delta) * layout.delta;
@@ -311,9 +360,14 @@ export class EpubEngine {
   private resize(): Promise<void> {
     const { clientWidth, clientHeight } = this.host;
     if (!clientWidth || !clientHeight) return Promise.resolve();
+    // Le ResizeObserver se déclenche dès son branchement : rien n'a changé, epub.js ne répondrait pas.
+    if (clientWidth === this.size.width && clientHeight === this.size.height) {
+      return Promise.resolve();
+    }
+    this.size = { width: clientWidth, height: clientHeight };
     return this.stay(() => {
       this.rendition.resize(clientWidth, clientHeight, this.anchor ?? undefined);
-      return Promise.resolve();
+      return this.rendition.q.enqueue(() => undefined);
     });
   }
 
@@ -328,13 +382,11 @@ export class EpubEngine {
   /** Nouvelle mise en page : le lecteur reste au même endroit du texte. */
   private stay(action: () => Promise<unknown>): Promise<void> {
     return this.enqueue(async () => {
+      // Jusqu'au prochain déplacement voulu : sur un gros chapitre, epub.js annonce parfois la page
+      // bien après l'avoir affichée, et la position reculerait à chaque rotation.
       this.keepAnchor = true;
-      try {
-        await this.settle(action);
-        await this.alignAnchor();
-      } finally {
-        this.keepAnchor = false;
-      }
+      await this.settle(action);
+      await this.alignAnchor();
     });
   }
 
@@ -358,14 +410,17 @@ export class EpubEngine {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const relocated = new Promise<void>((resolve) => {
       listener = resolve;
-      timer = setTimeout(resolve, RELOCATED_TIMEOUT_MS);
     });
     this.rendition.on('relocated', listener);
     try {
       const pending = action();
       if (!pending) return;
       await pending;
-      await relocated;
+      // Le délai part une fois la page affichée : un gros chapitre peut être long à mettre en page.
+      const late = new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, RELOCATED_TIMEOUT_MS);
+      });
+      await Promise.race([relocated, late]);
     } finally {
       clearTimeout(timer);
       if (!this.destroyed) this.rendition.off('relocated', listener);
@@ -376,6 +431,7 @@ export class EpubEngine {
     const location = this.rendition.location;
     if (!location || this.destroyed) return;
     if (!this.keepAnchor || !this.anchor) this.anchor = this.firstVisible(location);
+    this.limitTabStops();
     const { index, displayed } = location.start;
     const fraction = displayed.total > 0 ? (displayed.page - 1) / displayed.total : 0;
     this.options.onLocation({
@@ -387,6 +443,8 @@ export class EpubEngine {
         modified: this.modified,
       },
       chapter: this.currentChapter(location),
+      page: displayed.page,
+      pages: displayed.total,
       atStart: location.atStart === true,
       atEnd: location.atEnd === true,
     });
@@ -408,11 +466,53 @@ export class EpubEngine {
       if (offset < 0) return cfi;
       const start = text.ownerDocument.createRange();
       start.setStart(text, range.startOffset + offset);
+      start.setEnd(text, range.startOffset + offset + 1);
+      const box = start.getClientRects()[0];
+      // Page sans texte : epub.js donne un texte voisin. Une illustration sert alors de repère.
+      if (!box || !this.isOnPage(box)) {
+        const image = [...text.ownerDocument.querySelectorAll('img, svg')].find((element) =>
+          this.isOnPage(element.getBoundingClientRect()),
+        );
+        if (image) return contents.cfiFromNode(image);
+      }
       start.collapse(true);
       return contents.cfiFromRange(start);
     } catch {
       return cfi;
     }
+  }
+
+  /** Les mesures prises dans l'iframe, aussi large que le chapitre, se comparent au défilement. */
+  private isOnPage(box: DOMRect): boolean {
+    const manager = this.rendition.manager;
+    if (!manager || (!box.width && !box.height)) return false;
+    const { scrollLeft } = manager.container;
+    return box.left >= scrollLeft - 1 && box.left < scrollLeft + manager.layout.delta - 1;
+  }
+
+  /**
+   * La touche Tab n'atteint que les liens de la page affichée. Sinon le navigateur irait au premier
+   * lien du chapitre, des pages en arrière, et la page lue serait perdue.
+   */
+  private limitTabStops(): void {
+    for (const { document } of this.rendition.getContents()) {
+      for (const link of document.querySelectorAll('a, area')) {
+        if (this.isOnPage(link.getBoundingClientRect())) link.removeAttribute('tabindex');
+        else link.setAttribute('tabindex', '-1');
+      }
+    }
+  }
+
+  /** Le navigateur décale les colonnes pour montrer un mot cherché (Ctrl+F) : on se recale. */
+  private snapToPage(): void {
+    const manager = this.rendition.manager;
+    if (!manager || this.destroyed || this.pending) return;
+    const { container, layout } = manager;
+    const left = Math.round(container.scrollLeft / layout.delta) * layout.delta;
+    if (Math.abs(left - container.scrollLeft) < 1) return;
+    this.keepAnchor = false;
+    container.scrollLeft = left;
+    void this.rendition.reportLocation();
   }
 
   /** Dernière entrée du sommaire commencée à cette page ou avant, dans le chapitre affiché. */
@@ -461,28 +561,29 @@ export class EpubEngine {
     doc.addEventListener(
       'click',
       (event) => {
-        const link = (event.target as Element | null)?.closest?.('a[href]');
-        const href = link?.getAttribute('href') ?? '';
-        if (!/^(https?|mailto):/i.test(href)) return; // lien interne : epub.js s'en charge
+        const link = (event.target as Element | null)?.closest?.('a, area');
+        const href = link?.getAttribute('href') ?? link?.getAttribute('xlink:href') ?? '';
+        if (!/^(https?|mailto):/i.test(href)) {
+          // Lien interne : epub.js ne gère que <a href>. Les autres sortiraient du livre.
+          if (link?.matches('a[href]')) this.keepAnchor = false;
+          else if (link) event.preventDefault();
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         window.open(href, '_blank', 'noopener,noreferrer');
       },
       true,
     );
-    // Touche Tab vers un lien d'une autre page : le navigateur décale les colonnes, on se recale.
-    doc.addEventListener('focusin', (event) => {
-      const box = (event.target as Element).getBoundingClientRect();
-      requestAnimationFrame(() => {
-        const manager = this.rendition.manager;
-        if (!manager || this.destroyed) return;
-        const { container, layout } = manager;
-        if (container.scrollLeft % layout.delta < 1) return;
-        container.scrollLeft = Math.floor(box.left / layout.delta) * layout.delta;
-        void this.rendition.reportLocation();
-      });
-    });
   }
+}
+
+/** Cadre du repère : premier caractère, ou illustration entière. */
+function anchorBox(range: Range, node: Node): DOMRect | undefined {
+  if (node.nodeType === Node.ELEMENT_NODE) return (node as Element).getBoundingClientRect();
+  if (node.nodeType !== Node.TEXT_NODE || range.startOffset >= (node as Text).length) return;
+  range.setEnd(node, range.startOffset + 1);
+  return range.getClientRects()[0];
 }
 
 function flattenChapters(items: readonly NavItem[], depth = 0): Chapter[] {
@@ -492,15 +593,26 @@ function flattenChapters(items: readonly NavItem[], depth = 0): Chapter[] {
   ]);
 }
 
-/** epub.js ne répond parfois jamais sur un fichier abîmé : mieux vaut une erreur qu'une page blanche. */
+/**
+ * epub.js ne répond parfois jamais sur un fichier abîmé : mieux vaut une erreur qu'une page blanche.
+ * Seul le temps où l'onglet est visible compte : masqué, le navigateur suspend l'affichage.
+ */
 async function withTimeout<T>(promise: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let restart: () => void = () => undefined;
   const late = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => reject(new Error('epub.js ne répond pas')), DISPLAY_TIMEOUT_MS);
+    restart = () => {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      timer = setTimeout(() => reject(new Error('epub.js ne répond pas')), DISPLAY_TIMEOUT_MS);
+    };
   });
+  document.addEventListener('visibilitychange', restart);
+  restart();
   try {
     return await Promise.race([promise, late]);
   } finally {
+    document.removeEventListener('visibilitychange', restart);
     clearTimeout(timer);
   }
 }

@@ -93,12 +93,4 @@ export class ReadingStore {
   savePosition(id: number, position: ReadingPosition): void {
     write(positionKey(id), position);
   }
-
-  forgetPosition(id: number): void {
-    try {
-      localStorage.removeItem(positionKey(id));
-    } catch {
-      // Stockage refusé : il n'y avait rien à oublier.
-    }
-  }
 }
