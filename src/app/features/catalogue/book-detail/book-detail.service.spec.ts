@@ -207,6 +207,7 @@ describe('récupération HTTP', () => {
     expect(await promise).toEqual({
       title: "Harry Potter à l'école des sorciers",
       coverUrl: 'https://covers.openlibrary.org/b/id/15254226-L.jpg',
+      print: null,
     });
     expect(await service.localizedEdition('OL82563W', 'fr')).not.toBeNull();
   });

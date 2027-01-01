@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { TimeoutError, firstValueFrom, timeout } from 'rxjs';
 import { OPEN_LIBRARY_LANGUAGES, editionInLanguage } from '../book-search.model';
 import { genresFromSubjects } from '../catalogue-genres';
+import { isSingleLanguage, printEdition, type PrintEdition } from './buy-links/buy-links.model';
 import type { BookDetail, BookFormats, FormatAvailability } from './book-detail.model';
 
 interface OpenLibraryWork {
@@ -183,7 +184,7 @@ export function normalizeSubjects(value: unknown, title = ''): string[] {
   return subjects;
 }
 
-function firstSearchDoc(value: unknown): unknown {
+export function firstSearchDoc(value: unknown): unknown {
   return isRecord(value) && Array.isArray(value['docs']) ? (value['docs'][0] as unknown) : null;
 }
 
@@ -192,10 +193,16 @@ function editionsEntries(value: unknown): readonly unknown[] {
   return value['entries'];
 }
 
+/** Champs d'édition demandés à la recherche : affichage de la fiche et ISBN des liens d'achat. */
+export const EDITION_FIELDS =
+  'key,editions,editions.title,editions.language,editions.cover_i,editions.isbn,editions.publish_date,editions.publisher,editions.format';
+
 /** Édition d'un livre dans la langue de l'interface : titre et couverture (Open Library). */
 export interface LocalizedEdition {
   title: string | null;
   coverUrl: string | null;
+  /** La même édition si elle peut s'acheter neuve (LIB-21). */
+  print: PrintEdition | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -294,7 +301,7 @@ export class BookDetailService {
 
     const query = encodeURIComponent(`key:/works/${sourceId}`);
     const request = this.getJson(
-      `https://openlibrary.org/search.json?q=${query}&lang=${locale}&fields=key,editions,editions.title,editions.language,editions.cover_i&limit=1`,
+      `https://openlibrary.org/search.json?q=${query}&lang=${locale}&fields=${EDITION_FIELDS}&limit=1`,
     ).then(
       (value) => {
         const edition = editionInLanguage(firstSearchDoc(value), language);
@@ -302,6 +309,7 @@ export class BookDetailService {
           ? {
               title: edition.title,
               coverUrl: edition.coverId ? normalizeCoverUrl([String(edition.coverId)]) : null,
+              print: isSingleLanguage(edition.raw) ? printEdition(edition.raw, locale) : null,
             }
           : null;
       },

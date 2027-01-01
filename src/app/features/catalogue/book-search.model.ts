@@ -193,7 +193,7 @@ function matchingEdition(
 export function editionInLanguage(
   document: unknown,
   language: string,
-): { title: string | null; coverId: number | null } | null {
+): { title: string | null; coverId: number | null; raw: unknown } | null {
   if (!isRecord(document)) return null;
   const edition = matchingEdition(document, language);
   if (!edition) return null;
@@ -201,6 +201,7 @@ export function editionInLanguage(
   return {
     title: typeof title === 'string' && title.trim() ? title.trim() : null,
     coverId: firstNumber(edition['cover_i']),
+    raw: edition,
   };
 }
 
