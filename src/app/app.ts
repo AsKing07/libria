@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { filter, map } from 'rxjs';
 import { environment } from '../environments/environment';
 import { CurrentUserStore } from './core/access/current-user.store';
 import { AuthService } from './core/auth/auth.service';
@@ -18,6 +20,7 @@ interface NavItem {
   selector: 'lib-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, OfflineBanner, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.immersive]': 'immersive()' },
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -27,6 +30,19 @@ export class App {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected readonly locales = environment.locales;
+
+  /** Page plein écran, sans en-tête ni barre d'onglets : route avec `data: { immersive: true }`. */
+  protected readonly immersive = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => {
+        let route = this.router.routerState.snapshot.root;
+        while (route.firstChild) route = route.firstChild;
+        return route.data['immersive'] === true;
+      }),
+    ),
+    { initialValue: false },
+  );
 
   /** Les 5 espaces de Libria. Une fonctionnalité pas encore livrée affiche la page « à venir ». */
   protected readonly nav: readonly NavItem[] = [

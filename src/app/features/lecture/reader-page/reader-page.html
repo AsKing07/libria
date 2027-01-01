@@ -1,0 +1,188 @@
+<header class="bar">
+  <a class="round" [routerLink]="['/livre', id()]">
+    <lib-icon name="arrow-left" [label]="'reader.back' | transloco" />
+  </a>
+  <h1>{{ engine()?.title || ('reader.title' | transloco) }}</h1>
+  <button
+    class="round"
+    type="button"
+    [disabled]="!engine()?.chapters?.length"
+    [attr.title]="'reader.chapters' | transloco"
+    (click)="show('chapters')"
+  >
+    <lib-icon name="list" [label]="'reader.chapters' | transloco" />
+  </button>
+  <button
+    class="round"
+    type="button"
+    [attr.title]="'reader.settings' | transloco"
+    (click)="show('settings')"
+  >
+    <lib-icon name="text-size" [label]="'reader.settings' | transloco" />
+  </button>
+</header>
+
+<div class="stage">
+  <div
+    #book
+    class="book"
+    [class.hidden]="state().type !== 'ready'"
+    [attr.aria-busy]="state().type === 'loading'"
+  ></div>
+
+  @switch (state().type) {
+    @case ('ready') {}
+    @case ('loading') {
+      <div class="notice">
+        <p role="status">{{ 'reader.loading' | transloco }}</p>
+        <progress
+          max="100"
+          [attr.value]="downloaded()"
+          [attr.aria-label]="'reader.loading' | transloco"
+        ></progress>
+      </div>
+    }
+    @default {
+      <div class="notice">
+        <lib-error-state
+          [message]="'reader.errors.' + state().type | transloco"
+          [retryLabel]="'bookDetail.retry' | transloco"
+          (retry)="open()"
+        />
+        <a [href]="gutenbergUrl()" target="_blank" rel="noopener noreferrer">
+          {{ 'reader.onGutenberg' | transloco }}
+        </a>
+      </div>
+    }
+  }
+</div>
+
+<footer class="bar">
+  <button
+    class="round"
+    type="button"
+    [disabled]="!location() || location()?.atStart"
+    (click)="previous()"
+  >
+    <lib-icon name="chevron-left" [size]="24" [label]="'reader.previous' | transloco" />
+  </button>
+  <div class="progress">
+    @if (location(); as current) {
+      <p>
+        <span class="chapter" role="status">{{ current.chapter?.label }}</span>
+        <span class="num">{{ percent() }} %</span>
+      </p>
+    }
+    <!-- La source reste visible : Project Gutenberg interdit de présenter ses textes comme les nôtres. -->
+    <p class="source">
+      <a [href]="gutenbergUrl()" target="_blank" rel="noopener noreferrer">Project Gutenberg</a>
+      <button type="button" (click)="show('about')">{{ 'reader.licence' | transloco }}</button>
+    </p>
+  </div>
+  <button
+    class="round"
+    type="button"
+    [disabled]="!location() || location()?.atEnd"
+    (click)="next()"
+  >
+    <lib-icon name="chevron-right" [size]="24" [label]="'reader.next' | transloco" />
+  </button>
+</footer>
+
+<!-- <dialog> gère Échap, le focus et le fond ; le clic sur le fond s'y ajoute. -->
+<!-- eslint-disable @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<dialog #chaptersDialog aria-labelledby="chapters-heading" (click)="closeOnBackdrop($event)">
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="chapters-heading">{{ 'reader.chapters' | transloco }}</h2>
+      <button class="round" type="button" (click)="chaptersDialog.close()">
+        <lib-icon name="x" [label]="'reader.close' | transloco" />
+      </button>
+    </div>
+    <ol class="chapters">
+      @for (chapter of engine()?.chapters; track $index) {
+        <li>
+          <button
+            type="button"
+            [style.--depth]="chapter.depth"
+            [attr.aria-current]="chapter === location()?.chapter ? 'true' : null"
+            (click)="goTo(chapter)"
+          >
+            <span>{{ chapter.label }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+  </div>
+</dialog>
+
+<dialog #settingsDialog aria-labelledby="settings-heading" (click)="closeOnBackdrop($event)">
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="settings-heading">{{ 'reader.settings' | transloco }}</h2>
+      <button class="round" type="button" (click)="settingsDialog.close()">
+        <lib-icon name="x" [label]="'reader.close' | transloco" />
+      </button>
+    </div>
+    <div class="setting" role="group" aria-labelledby="size-label">
+      <span id="size-label">{{ 'reader.fontSize' | transloco }}</span>
+      <div class="stepper">
+        <button
+          class="round"
+          type="button"
+          [disabled]="prefs().fontSize <= sizes.min"
+          (click)="resizeText(-1)"
+        >
+          <lib-icon name="minus" [label]="'reader.smaller' | transloco" />
+        </button>
+        <output class="num">{{ prefs().fontSize }} %</output>
+        <button
+          class="round"
+          type="button"
+          [disabled]="prefs().fontSize >= sizes.max"
+          (click)="resizeText(1)"
+        >
+          <lib-icon name="plus" [label]="'reader.bigger' | transloco" />
+        </button>
+      </div>
+    </div>
+    <div class="setting" role="group" aria-labelledby="theme-label">
+      <span id="theme-label">{{ 'reader.theme' | transloco }}</span>
+      <div class="themes">
+        <button type="button" [attr.aria-pressed]="!prefs().night" (click)="setNight(false)">
+          {{ 'reader.day' | transloco }}
+        </button>
+        <button type="button" [attr.aria-pressed]="prefs().night" (click)="setNight(true)">
+          {{ 'reader.night' | transloco }}
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog #aboutDialog aria-labelledby="about-heading" (click)="closeOnBackdrop($event)">
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="about-heading">{{ 'reader.about.title' | transloco }}</h2>
+      <button class="round" type="button" (click)="aboutDialog.close()">
+        <lib-icon name="x" [label]="'reader.close' | transloco" />
+      </button>
+    </div>
+    <p>{{ 'reader.about.source' | transloco: { id: texte() } }}</p>
+    @if (!illustrated()) {
+      <p>{{ 'reader.about.light' | transloco }}</p>
+    }
+    <!-- Phrase exigée mot pour mot par l'article 1.E.1 de la licence : elle ne se traduit pas. -->
+    <blockquote lang="en">{{ 'reader.about.licenceText' | transloco }}</blockquote>
+    <a
+      libButton
+      variant="secondary"
+      href="https://www.gutenberg.org/policy/license.html"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {{ 'reader.about.fullLicence' | transloco }}
+      <lib-icon name="external-link" [size]="16" />
+    </a>
+  </div>
+</dialog>

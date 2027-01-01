@@ -197,6 +197,7 @@ export default class DesignPage {
     { name: '--surface', use: 'Cartes, champs, barre d’onglets' },
     { name: '--ink', use: 'Texte principal' },
     { name: '--ink-soft', use: 'Texte secondaire' },
+    { name: '--veil', use: 'Derrière un panneau ouvert' },
     { name: '--action', use: 'Tout ce qui se clique, et rien d’autre' },
     { name: '--action-soft', use: 'Action secondaire, élément sélectionné' },
     { name: '--mark-others', use: 'Surlignage des autres lecteurs' },

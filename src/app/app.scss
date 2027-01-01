@@ -180,3 +180,13 @@ main {
     }
   }
 }
+
+// Page plein écran (lecteur) : elle occupe toute la fenêtre et gère ses propres marges.
+:host(.immersive) {
+  padding: 0;
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+}

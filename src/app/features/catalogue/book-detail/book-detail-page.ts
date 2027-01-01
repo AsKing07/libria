@@ -13,6 +13,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { OnlineService } from '../../../core/network/online.service';
+import { ReadLinks } from '../../lecture/read-links/read-links';
 import { FavoriteButton } from '../../favoris/favorite-button/favorite-button';
 import {
   BookCover,
@@ -48,6 +49,7 @@ type DetailState =
   selector: 'lib-book-detail-page',
   imports: [
     FavoriteButton,
+    ReadLinks,
     TranslocoPipe,
     RouterLink,
     BookCover,
@@ -150,10 +152,6 @@ export default class BookDetailPage {
 
   protected retry(): void {
     void this.load(this.route.snapshot.paramMap.get('id'));
-  }
-
-  protected readUrl(book: BookDetail): string {
-    return `https://openlibrary.org/works/${book.sourceId}`;
   }
 
   protected formatKey(status: 'available' | 'unavailable' | 'unverified'): string {

@@ -18,7 +18,7 @@
     "skipToContent": "Aller au contenu"
   },
   "offline": {
-    "banner": "Vous êtes hors connexion. Les livres déjà ouverts restent lisibles ; la recherche et le partage demandent une connexion."
+    "banner": "Vous êtes hors connexion. Le dernier livre ouvert reste lisible ; la recherche et le partage demandent une connexion."
   },
   "catalogue": {
     "title": "Que lisez-vous aujourd’hui ?",
@@ -179,5 +179,41 @@
     "passwordRequired": "Indiquez votre mot de passe.",
     "offlineLogin": "Une connexion internet est nécessaire pour se connecter.",
     "logout": "Se déconnecter"
+  },
+  "reader": {
+    "title": "Lecture",
+    "back": "Retour à la fiche du livre",
+    "chapters": "Sommaire",
+    "settings": "Réglages de lecture",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "close": "Fermer",
+    "fontSize": "Taille du texte",
+    "smaller": "Réduire le texte",
+    "bigger": "Agrandir le texte",
+    "theme": "Fond",
+    "day": "Clair",
+    "night": "Sombre",
+    "loading": "Ouverture du livre…",
+    "licence": "Licence",
+    "onGutenberg": "Voir ce texte chez Project Gutenberg",
+    "errors": {
+      "network": "Impossible de charger le livre. Vérifiez votre connexion et réessayez.",
+      "unavailable": "Ce texte n’est pas disponible pour le moment.",
+      "unreadable": "Ce livre n’a pas pu s’ouvrir. Un nouvel essai repartira du début."
+    },
+    "about": {
+      "title": "À propos de ce texte",
+      "source": "Texte libre de droits fourni par Project Gutenberg, n° {{id}}. Libria n’en modifie pas le contenu.",
+      "light": "Version sans illustrations : la version illustrée est trop lourde.",
+      "licenceText": "This eBook is for the use of anyone anywhere in the United States and most other parts of the world at no cost and with almost no restrictions whatsoever. You may copy it, give it away or re-use it under the terms of the Project Gutenberg License included with this eBook or online at www.gutenberg.org. If you are not located in the United States, you will have to check the laws of the country where you are located before using this eBook.",
+      "fullLicence": "Lire la licence complète"
+    },
+    "links": {
+      "resume": "Reprendre à {{percent}} %",
+      "chooseVolume": "Lire ({{count}} parties)",
+      "onlyVolume": "Seul le tome {{volume}} est disponible.",
+      "otherLanguage": "Texte disponible en {{language}} seulement."
+    }
   }
 }

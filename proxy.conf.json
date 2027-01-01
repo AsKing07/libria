@@ -1,0 +1,10 @@
+{
+  "^/gutenberg/\\d{1,6}(-texte)?\\.epub$": {
+    "target": "https://www.gutenberg.org",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/gutenberg/(\\d{1,6})-texte\\.epub$": "/cache/epub/$1/pg$1.epub",
+      "^/gutenberg/(\\d{1,6})\\.epub$": "/cache/epub/$1/pg$1-images-3.epub"
+    }
+  }
+}

@@ -1,66 +1,70 @@
 <a class="skip" href="#contenu">{{ 'app.skipToContent' | transloco }}</a>
-<lib-offline-banner />
-<header class="top">
-  <a class="brand" routerLink="/">Libria</a>
-  <div class="top-actions">
-    @if (!user.restored()) {
-      <!-- Session en cours de restauration : on n'affiche ni « Se connecter » ni « Se déconnecter ». -->
-    } @else if (user.isLoggedIn()) {
-      <button type="button" class="account" (click)="signOut()">
-        {{ 'auth.logout' | transloco }}
-      </button>
-    } @else {
-      <a
-        class="account"
-        routerLink="/connexion"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        >{{ 'auth.login.cta' | transloco }}</a
-      >
-    }
-    <!-- Jusqu'à 2 langues : boutons côte à côte. Au-delà : liste déroulante (ajouter la langue dans environment.locales et public/i18n). -->
-    @if (locales.length <= 2) {
-      <div class="langs" role="group" [attr.aria-label]="'app.language' | transloco">
-        @for (locale of locales; track locale) {
-          <button
-            type="button"
-            [attr.aria-pressed]="language.locale() === locale"
-            [attr.lang]="locale"
-            [attr.title]="nativeName(locale)"
-            (click)="switchTo(locale)"
-          >
-            {{ locale.toUpperCase() }}
-          </button>
-        }
-      </div>
-    } @else {
-      <select
-        class="lang-select"
-        [attr.aria-label]="'app.language' | transloco"
-        (change)="onLanguageSelect($event)"
-      >
-        @for (locale of locales; track locale) {
-          <option [value]="locale" [selected]="language.locale() === locale" [attr.lang]="locale">
-            {{ nativeName(locale) }}
-          </option>
-        }
-      </select>
-    }
-  </div>
-</header>
+@if (!immersive()) {
+  <lib-offline-banner />
+  <header class="top">
+    <a class="brand" routerLink="/">Libria</a>
+    <div class="top-actions">
+      @if (!user.restored()) {
+        <!-- Session en cours de restauration : on n'affiche ni « Se connecter » ni « Se déconnecter ». -->
+      } @else if (user.isLoggedIn()) {
+        <button type="button" class="account" (click)="signOut()">
+          {{ 'auth.logout' | transloco }}
+        </button>
+      } @else {
+        <a
+          class="account"
+          routerLink="/connexion"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >{{ 'auth.login.cta' | transloco }}</a
+        >
+      }
+      <!-- Jusqu'à 2 langues : boutons côte à côte. Au-delà : liste déroulante (ajouter la langue dans environment.locales et public/i18n). -->
+      @if (locales.length <= 2) {
+        <div class="langs" role="group" [attr.aria-label]="'app.language' | transloco">
+          @for (locale of locales; track locale) {
+            <button
+              type="button"
+              [attr.aria-pressed]="language.locale() === locale"
+              [attr.lang]="locale"
+              [attr.title]="nativeName(locale)"
+              (click)="switchTo(locale)"
+            >
+              {{ locale.toUpperCase() }}
+            </button>
+          }
+        </div>
+      } @else {
+        <select
+          class="lang-select"
+          [attr.aria-label]="'app.language' | transloco"
+          (change)="onLanguageSelect($event)"
+        >
+          @for (locale of locales; track locale) {
+            <option [value]="locale" [selected]="language.locale() === locale" [attr.lang]="locale">
+              {{ nativeName(locale) }}
+            </option>
+          }
+        </select>
+      }
+    </div>
+  </header>
+}
 <main id="contenu">
   <router-outlet />
 </main>
-<nav class="tabs" [attr.aria-label]="'nav.label' | transloco">
-  @for (item of nav; track item.path) {
-    <a
-      [routerLink]="item.path"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      [routerLinkActiveOptions]="{ exact: item.path === '/' }"
-    >
-      <lib-icon [name]="item.icon" [size]="22" />
-      <span>{{ item.label | transloco }}</span>
-    </a>
-  }
-</nav>
+@if (!immersive()) {
+  <nav class="tabs" [attr.aria-label]="'nav.label' | transloco">
+    @for (item of nav; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+      >
+        <lib-icon [name]="item.icon" [size]="22" />
+        <span>{{ item.label | transloco }}</span>
+      </a>
+    }
+  </nav>
+}

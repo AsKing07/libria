@@ -24,4 +24,8 @@ export interface BookDetail {
   publishedYear: number | null;
   pageCount: number | null;
   formats: BookFormats;
+  /** Autres graphies des auteurs (« Dostoyevsky » pour « Фёдор Достоевский »), pour trouver le texte libre. */
+  authorAliases: readonly string[];
+  /** Numéros Project Gutenberg connus d'Open Library, toutes langues mêlées. */
+  gutenbergIds: readonly string[];
 }

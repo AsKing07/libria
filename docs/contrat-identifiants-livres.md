@@ -44,6 +44,7 @@ La fiche expose les métadonnées normalisées suivantes :
 - `publishedYear`
 - `pageCount`
 - `formats`
+- `authorAliases` et `gutenbergIds` : autres graphies des auteurs et numéros Project Gutenberg, utilisés seulement par le lecteur (LIB-23), jamais enregistrés
 
 Pour la table Supabase `books`, la correspondance est :
 

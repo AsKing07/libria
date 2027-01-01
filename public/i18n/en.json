@@ -18,7 +18,7 @@
     "skipToContent": "Skip to content"
   },
   "offline": {
-    "banner": "You are offline. Books you have already opened stay readable; search and sharing need a connection."
+    "banner": "You are offline. The last book you opened stays readable; search and sharing need a connection."
   },
   "catalogue": {
     "title": "What are you reading today?",
@@ -179,5 +179,41 @@
     "passwordRequired": "Enter your password.",
     "offlineLogin": "You need an internet connection to log in.",
     "logout": "Log out"
+  },
+  "reader": {
+    "title": "Reading",
+    "back": "Back to the book page",
+    "chapters": "Contents",
+    "settings": "Reading settings",
+    "previous": "Previous page",
+    "next": "Next page",
+    "close": "Close",
+    "fontSize": "Text size",
+    "smaller": "Smaller text",
+    "bigger": "Larger text",
+    "theme": "Background",
+    "day": "Light",
+    "night": "Dark",
+    "loading": "Opening the book…",
+    "licence": "License",
+    "onGutenberg": "See this text on Project Gutenberg",
+    "errors": {
+      "network": "Could not load the book. Check your connection and try again.",
+      "unavailable": "This text is not available right now.",
+      "unreadable": "This book could not be opened. Trying again will start from the beginning."
+    },
+    "about": {
+      "title": "About this text",
+      "source": "Public domain text from Project Gutenberg, no. {{id}}. Libria does not change its content.",
+      "light": "Version without illustrations: the illustrated one is too large.",
+      "licenceText": "This eBook is for the use of anyone anywhere in the United States and most other parts of the world at no cost and with almost no restrictions whatsoever. You may copy it, give it away or re-use it under the terms of the Project Gutenberg License included with this eBook or online at www.gutenberg.org. If you are not located in the United States, you will have to check the laws of the country where you are located before using this eBook.",
+      "fullLicence": "Read the full license"
+    },
+    "links": {
+      "resume": "Resume at {{percent}}%",
+      "chooseVolume": "Read ({{count}} parts)",
+      "onlyVolume": "Only volume {{volume}} is available.",
+      "otherLanguage": "Text available in {{language}} only."
+    }
   }
 }
