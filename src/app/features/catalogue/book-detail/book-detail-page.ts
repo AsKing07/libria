@@ -23,6 +23,7 @@ import {
   PageHeader,
   Icon,
 } from '../../../shared/ui';
+import { BuyLinks } from './buy-links/buy-links';
 import { BookDescriptionService, type BookDescription } from './book-description.service';
 import type { BookDetail } from './book-detail.model';
 import {
@@ -48,6 +49,7 @@ type DetailState =
   selector: 'lib-book-detail-page',
   imports: [
     FavoriteButton,
+    BuyLinks,
     TranslocoPipe,
     RouterLink,
     BookCover,

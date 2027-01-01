@@ -1,0 +1,40 @@
+h2 {
+  margin-bottom: var(--space-3);
+}
+
+ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--action-soft);
+  }
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+
+.note + ul,
+ul + .note {
+  margin-top: var(--space-2);
+}

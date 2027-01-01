@@ -118,7 +118,13 @@
     "descriptionOtherLanguage": "This summary is only available in {{language}}.",
     "sourceWikipedia": "Source: Wikipedia",
     "originalDescription": "Original summary (Open Library)",
-    "originalDescriptionIn": "Original summary in {{language}} (Open Library)"
+    "originalDescriptionIn": "Original summary in {{language}} (Open Library)",
+    "buy": {
+      "title": "Find this book in a bookshop",
+      "otherLanguage": "This edition is in {{language}}.",
+      "edition": "Edition found:",
+      "newTab": "(opens in a new tab)"
+    }
   },
   "bookCard": {
     "showSummary": "Show summary",

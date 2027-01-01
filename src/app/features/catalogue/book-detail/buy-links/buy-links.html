@@ -1,0 +1,28 @@
+@if (offer.value(); as found) {
+  <section aria-labelledby="buy-heading">
+    <h2 id="buy-heading">{{ 'bookDetail.buy.title' | transloco }}</h2>
+    @if (found.locale !== language.locale()) {
+      <p class="note">
+        {{ 'bookDetail.buy.otherLanguage' | transloco: { language: languageName(found.locale) } }}
+      </p>
+    }
+    <ul>
+      @for (link of found.links; track link.shop) {
+        <li>
+          <a [href]="link.url" target="_blank" rel="noopener noreferrer">
+            {{ link.shop }}
+            <span class="sr-only">{{ 'bookDetail.buy.newTab' | transloco }}</span>
+            <lib-icon name="external-link" [size]="16" />
+          </a>
+        </li>
+      }
+    </ul>
+    <p class="note">
+      {{ 'bookDetail.buy.edition' | transloco }}
+      @if (found.publisher) {
+        {{ found.publisher }},
+      }
+      {{ found.year }}, ISBN <span class="num">{{ found.isbn }}</span>
+    </p>
+  </section>
+}
